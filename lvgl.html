@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>「看股」模块 · A+B 融合版高保真原型 & LVGL 标注</title>
+  <style>
+  :root {
+    --background: #f6f6f3;
+    --foreground: #141412;
+    --card: #ffffff;
+    --border: #dcdcd6;
+    --muted-foreground: #62615a;
+    --primary: #141412;
+    --primary-foreground: #f6f6f3;
+    --accent: #ecece6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: #141413;
+      --foreground: #f0efe9;
+      --card: #1d1d1b;
+      --border: #32322e;
+      --muted-foreground: #a2a199;
+      --primary: #f0efe9;
+      --primary-foreground: #141412;
+      --accent: #2a2a27;
+    }
+  }
+
+  /* Preflight reset */
+  *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); }
+  html, body { margin: 0; padding: 0; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+  h1, h2, h3, p { margin: 0; }
+  button { font-family: inherit; font-size: 100%; font-weight: inherit; line-height: inherit; color: inherit; margin: 0; padding: 0; background-color: transparent; background-image: none; appearance: none; -webkit-appearance: none; }
+  table { text-indent: 0; border-color: inherit; border-collapse: collapse; }
+  svg { display: block; vertical-align: middle; }
+
+  /* Layout & sizing */
+  .block { display: block; }
+  .inline-block { display: inline-block; }
+  .flex { display: flex; }
+  .inline-flex { display: inline-flex; }
+  .grid { display: grid; }
+  .flex-1 { flex: 1 1 0%; }
+  .flex-col { flex-direction: column; }
+  .flex-wrap { flex-wrap: wrap; }
+  .shrink-0 { flex-shrink: 0; }
+  .items-start { align-items: flex-start; }
+  .items-center { align-items: center; }
+  .items-end { align-items: flex-end; }
+  .justify-start { justify-content: flex-start; }
+  .justify-center { justify-content: center; }
+  .justify-end { justify-content: flex-end; }
+  .justify-between { justify-content: space-between; }
+  .justify-evenly { justify-content: space-evenly; }
+
+  .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .grid-rows-3 { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+
+  .gap-0\.5 { gap: 0.125rem; }
+  .gap-1 { gap: 0.25rem; }
+  .gap-1\.5 { gap: 0.375rem; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-4 { gap: 1rem; }
+  .gap-6 { gap: 1.5rem; }
+  .gap-x-3 { column-gap: 0.75rem; }
+  .gap-y-1\.5 { row-gap: 0.375rem; }
+
+  .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+  .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+  .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+  .space-y-2\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.625rem; }
+  .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+  .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+  .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: 1.25rem; }
+
+  .min-h-screen { min-height: 100vh; }
+  .min-w-0 { min-width: 0; }
+  .min-w-\[480px\] { min-width: 480px; }
+  .max-w-\[1280px\] { max-width: 1280px; }
+  .max-w-\[332px\] { max-width: 332px; }
+  .max-h-\[126px\] { max-height: 126px; }
+  .w-full { width: 100%; }
+  .w-1 { width: 0.25rem; }
+  .w-2 { width: 0.5rem; }
+  .w-3 { width: 0.75rem; }
+  .w-5 { width: 1.25rem; }
+  .w-10 { width: 2.5rem; }
+  .w-12 { width: 3rem; }
+  .w-16 { width: 4rem; }
+  .h-2 { height: 0.5rem; }
+  .h-2\.5 { height: 0.625rem; }
+  .h-3 { height: 0.75rem; }
+  .h-4 { height: 1rem; }
+  .h-5 { height: 1.25rem; }
+  .h-10 { height: 2.5rem; }
+  .h-12 { height: 3rem; }
+  .h-16 { height: 4rem; }
+  .h-\[22px\] { height: 22px; }
+  .h-\[26px\] { height: 26px; }
+  .h-\[28px\] { height: 28px; }
+  .h-\[29px\] { height: 29px; }
+  .h-\[36px\] { height: 36px; }
+  .h-\[80px\] { height: 80px; }
+  .h-\[86px\] { height: 86px; }
+
+  /* Spacing */
+  .mx-auto { margin-left: auto; margin-right: auto; }
+  .mt-0\.5 { margin-top: 0.125rem; }
+  .mt-1 { margin-top: 0.25rem; }
+  .mb-0\.5 { margin-bottom: 0.125rem; }
+  .mb-1 { margin-bottom: 0.25rem; }
+  .mb-1\.5 { margin-bottom: 0.375rem; }
+  .ml-1 { margin-left: 0.25rem; }
+  .mr-1 { margin-right: 0.25rem; }
+
+  .p-1 { padding: 0.25rem; }
+  .p-2 { padding: 0.5rem; }
+  .p-4 { padding: 1rem; }
+  .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+  .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+  .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+  .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .px-4 { padding-left: 1rem; padding-right: 1rem; }
+  .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+  .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+  .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .py-\[7\.5px\] { padding-top: 7.5px; padding-bottom: 7.5px; }
+  .py-\[8px\] { padding-top: 8px; padding-bottom: 8px; }
+  .pt-1 { padding-top: 0.25rem; }
+  .pt-1\.5 { padding-top: 0.375rem; }
+  .pt-2 { padding-top: 0.5rem; }
+  .pb-1 { padding-bottom: 0.25rem; }
+  .pb-1\.5 { padding-bottom: 0.375rem; }
+  .pb-2 { padding-bottom: 0.5rem; }
+  .pb-4 { padding-bottom: 1rem; }
+  .pl-2 { padding-left: 0.5rem; }
+  .pr-3 { padding-right: 0.75rem; }
+
+  /* Borders & Dividers */
+  .border { border-width: 1px; }
+  .border-2 { border-width: 2px; }
+  .border-t { border-top-width: 1px; }
+  .border-t-2 { border-top-width: 2px; }
+  .border-b { border-bottom-width: 1px; }
+  .border-b-2 { border-bottom-width: 2px; }
+  .border-l-2 { border-left-width: 2px; }
+  .border-x { border-left-width: 1px; border-right-width: 1px; }
+  .border-dashed { border-style: dashed; }
+  .border-collapse { border-collapse: collapse; }
+  .border-\[var\(--border\)\] { border-color: var(--border); }
+  .border-\[var\(--primary\)\] { border-color: var(--primary); }
+  .border-black\/20 { border-color: rgba(0,0,0,0.2); }
+  .border-\[\#141412\] { border-color: #141412; }
+  .border-\[\#141412\]\/20 { border-color: rgba(20,20,18,0.20); }
+  .border-\[\#141412\]\/25 { border-color: rgba(20,20,18,0.25); }
+  .border-\[\#141412\]\/30 { border-color: rgba(20,20,18,0.30); }
+  .border-\[\#141412\]\/35 { border-color: rgba(20,20,18,0.35); }
+  .border-\[\#141412\]\/40 { border-color: rgba(20,20,18,0.40); }
+  .border-\[\#141412\]\/45 { border-color: rgba(20,20,18,0.45); }
+  .border-\[\#141412\]\/50 { border-color: rgba(20,20,18,0.50); }
+
+  .divide-x > :not([hidden]) ~ :not([hidden]) { border-left-width: 1px; }
+  .divide-y > :not([hidden]) ~ :not([hidden]) { border-top-width: 1px; }
+  .divide-\[var\(--border\)\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--border); }
+  .divide-\[\#141412\] > :not([hidden]) ~ :not([hidden]) { border-color: #141412; }
+  .divide-\[\#141412\]\/15 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(20,20,18,0.15); }
+  .divide-\[\#141412\]\/20 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(20,20,18,0.20); }
+  .divide-\[\#141412\]\/30 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(20,20,18,0.30); }
+
+  .rounded { border-radius: 0.25rem; }
+  .rounded-\[2px\] { border-radius: 2px; }
+  .rounded-md { border-radius: 0.375rem; }
+  .rounded-lg { border-radius: 0.5rem; }
+  .rounded-xl { border-radius: 0.75rem; }
+  .rounded-full { border-radius: 9999px; }
+
+  /* Colors */
+  .bg-\[var\(--background\)\] { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+  .bg-\[\#141412\] { background-color: #141412; }
+  .bg-\[\#dfded6\] { background-color: #dfded6; }
+
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .text-\[\#141412\] { color: #141412; }
+  .text-\[\#2a2a26\] { color: #2a2a26; }
+  .text-\[\#3a3933\] { color: #3a3933; }
+  .text-\[\#3e3d37\] { color: #3e3d37; }
+  .text-\[\#3f3e38\] { color: #3f3e38; }
+  .text-\[\#4a4942\] { color: #4a4942; }
+  .text-\[\#55544d\] { color: #55544d; }
+  .text-\[\#f2f1eb\] { color: #f2f1eb; }
+
+  /* Typography */
+  .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .font-bold { font-weight: 700; }
+  .font-extrabold { font-weight: 800; }
+  .text-xs { font-size: 0.75rem; line-height: 1rem; }
+  .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+  .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+  .text-\[8\.5px\] { font-size: 8.5px; }
+  .text-\[9px\] { font-size: 9px; }
+  .text-\[9\.5px\] { font-size: 9.5px; }
+  .text-\[10px\] { font-size: 10px; }
+  .text-\[10\.5px\] { font-size: 10.5px; }
+  .text-\[11px\] { font-size: 11px; }
+  .text-\[11\.5px\] { font-size: 11.5px; }
+  .text-\[12px\] { font-size: 12px; }
+  .text-\[12\.5px\] { font-size: 12.5px; }
+  .text-\[13px\] { font-size: 13px; }
+  .text-\[14\.5px\] { font-size: 14.5px; }
+  .text-\[15px\] { font-size: 15px; }
+  .text-\[22px\] { font-size: 22px; }
+  .text-left { text-align: left; }
+  .text-center { text-align: center; }
+  .text-right { text-align: right; }
+  .leading-none { line-height: 1; }
+  .leading-tight { line-height: 1.25; }
+  .leading-snug { line-height: 1.375; }
+  .leading-relaxed { line-height: 1.625; }
+  .leading-\[13px\] { line-height: 13px; }
+  .leading-\[1\.45\] { line-height: 1.45; }
+  .tracking-tight { letter-spacing: -0.025em; }
+  .tracking-wide { letter-spacing: 0.025em; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Overflow, opacity & interactivity */
+  .overflow-hidden { overflow: hidden; }
+  .overflow-x-auto { overflow-x: auto; }
+  .overflow-y-auto { overflow-y: auto; }
+  .opacity-35 { opacity: 0.35; }
+  .opacity-40 { opacity: 0.4; }
+  .cursor-pointer { cursor: pointer; }
+  .transition-colors { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease; }
+
+  .hover\:bg-\[var\(--accent\)\]:hover { background-color: var(--accent); }
+  .hover\:bg-\[\#141412\]\/5:hover { background-color: rgba(20,20,18,0.05); }
+  .hover\:text-\[\#141412\]:hover { color: #141412; }
+
+  /* Responsive breakpoints */
+  @media (min-width: 640px) {
+    .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (min-width: 768px) {
+    .md\:flex-row { flex-direction: row; }
+    .md\:items-center { align-items: center; }
+    .md\:justify-between { justify-content: space-between; }
+    .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .lg\:grid-cols-\[360px_1fr\] { grid-template-columns: 360px minmax(0, 1fr); }
+  }
+</style>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* Hardware chassis: scaled 480x800 -> 300x500 (exact 1.6x logical LVGL scale) */
+    .hw-shell {
+      position: relative;
+      width: 332px;
+      background: linear-gradient(155deg, #e7e7e3 0%, #d3d3ce 100%);
+      border-radius: 22px;
+      padding: 15px 15px 14px 15px;
+      border: 1.5px solid #b4b4ad;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.8);
+      user-select: none;
+    }
+    .hw-side-btns {
+      position: absolute;
+      right: -6px;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .hw-side-btn {
+      width: 6px;
+      height: 40px;
+      background: linear-gradient(90deg, #d75627, #ec6c3b);
+      border-radius: 0 3px 3px 0;
+      border: 0.5px solid #a93f18;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .hw-side-btn:hover { transform: translateX(1px); }
+    .hw-side-btn:active { transform: translateX(-1px); }
+
+    /* 300x500 CSS px = 480x800 LVGL px (scale 0.625) */
+    .eink-screen {
+      width: 300px;
+      height: 500px;
+      background-color: #eae9e2;
+      background-image: radial-gradient(rgba(20,20,18,0.03) 1px, transparent 0);
+      background-size: 4px 4px;
+      border-radius: 5px;
+      border: 1.5px solid #9c9b93;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.14);
+      color: #141412;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .eink-screen.refresh-partial::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #141412;
+      opacity: 0;
+      pointer-events: none;
+      animation: einkDU 180ms ease-out;
+    }
+    .eink-screen.refresh-full::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #141412;
+      opacity: 0;
+      pointer-events: none;
+      animation: einkGC16 420ms ease-in-out;
+    }
+    @keyframes einkDU {
+      0% { opacity: 0.22; }
+      100% { opacity: 0; }
+    }
+    @keyframes einkGC16 {
+      0% { opacity: 0; }
+      25% { opacity: 0.85; }
+      55% { opacity: 0.12; }
+      75% { opacity: 0.55; }
+      100% { opacity: 0; }
+    }
+
+    /* LVGL Spec Overlay Mode */
+    .spec-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .spec-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed #d9480f;
+      border-bottom: 1px dashed #d9480f;
+      background: rgba(217, 72, 15, 0.08);
+    }
+    .spec-tag {
+      position: absolute;
+      right: 2px;
+      top: 1px;
+      background: #d9480f;
+      color: #fff;
+      font-size: 9px;
+      line-height: 13px;
+      padding: 0 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-radius: 2px;
+    }
+    .spec-margin-l, .spec-margin-r {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 10px;
+      background: rgba(37, 99, 235, 0.12);
+      border-right: 1px dashed rgba(37, 99, 235, 0.5);
+    }
+    .spec-margin-r {
+      right: 0;
+      border-right: none;
+      border-left: 1px dashed rgba(37, 99, 235, 0.5);
+    }
+
+    /* Bottom chin physical buttons */
+    .hw-chin {
+      margin-top: 12px;
+      padding: 0 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hw-btn-orange {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #f07642, #d45124);
+      border: 1px solid #b44119;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.45), 0 2px 4px rgba(0,0,0,0.22);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .hw-btn-orange:active, .hw-btn-orange.pressing {
+      transform: scale(0.9);
+      box-shadow: 0 0 0 4px rgba(224, 98, 48, 0.3);
+    }
+    .hw-btn-pills { display: flex; gap: 12px; }
+    .hw-btn-pill {
+      width: 54px;
+      height: 19px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #9b9b96, #7a7a75);
+      border: 1px solid #686862;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 1px 2px rgba(0,0,0,0.18);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .hw-btn-pill:active { transform: scale(0.94); }
+
+    /* Monochrome E-Ink Tokens */
+    .ink-up { background: #141412; color: #f2f1eb; border: 1px solid #141412; }
+    .ink-down { background: transparent; color: #141412; border: 1px solid #141412; }
+    .ink-flat { background: transparent; color: #585750; border: 1px dashed #7f7e75; }
+    .hatch-mid {
+      background: repeating-linear-gradient(-45deg, #6e6d65, #6e6d65 2px, #eae9e2 2px, #eae9e2 4px);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-[1280px] mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Top Studio Bar -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight">「看股」模块 · A+B 融合版高保真交互稿</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          报刊极简视觉（A） × 自选盯盘与语音问股（B） · 逻辑基准 480×800 (4 阶灰度 E-Ink) · ESP32-S3 / LVGL 交付稿
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggleSpecBtn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium cursor-pointer transition-colors">
+          LVGL 尺寸标注层：关
+        </button>
+        <button id="fullRefreshBtn" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] text-xs font-medium cursor-pointer transition-colors">
+          触发 GC16 清残影
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Interactive Workbench -->
+    <div class="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6 items-start">
+
+      <!-- Left: Live Hardware Emulator -->
+      <section class="flex flex-col items-center gap-3">
+        <div class="hw-shell">
+          <!-- Right 3 orange physical buttons -->
+          <div class="hw-side-btns">
+            <div class="hw-side-btn" id="btnSideUp" title="侧上键 (KEY_SIDE_UP)：上一个 Tab"></div>
+            <div class="hw-side-btn" id="btnSideMid" title="侧中键 (KEY_SIDE_MID)：切换场景状态 / 确认"></div>
+            <div class="hw-side-btn" id="btnSideDown" title="侧下键 (KEY_SIDE_DOWN)：下一个 Tab"></div>
+          </div>
+
+          <!-- 300x500 simulated E-Ink screen (= 480x800 LVGL @ 0.625x) -->
+          <div id="einkScreen" class="eink-screen"></div>
+
+          <!-- Bottom physical buttons -->
+          <div class="hw-chin">
+            <button id="btnOrange" class="hw-btn-orange" title="左下橙键：短按刷新 / 长按语音问股"></button>
+            <div class="hw-btn-pills">
+              <button id="btnGreyL" class="hw-btn-pill" title="左灰键 (KEY_PREV)：上一页 / 上一榜 / 返回"></button>
+              <button id="btnGreyR" class="hw-btn-pill" title="右灰键 (KEY_NEXT)：下一页 / 下一榜"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Physical Button Triggers for Mouse/Touch Testing -->
+        <div class="w-full max-w-[332px] grid grid-cols-3 gap-1.5 text-[11px]">
+          <button id="simVoiceHold" class="px-1.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium cursor-pointer whitespace-nowrap">
+            长按橙键 · 语音
+          </button>
+          <button id="simPrevKey" class="px-1.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium cursor-pointer whitespace-nowrap">
+            左灰键 · 上页
+          </button>
+          <button id="simNextKey" class="px-1.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] font-medium cursor-pointer whitespace-nowrap">
+            右灰键 · 下页
+          </button>
+        </div>
+
+        <!-- E-Ink Telemetry Strip -->
+        <div class="w-full max-w-[332px] rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[11px] flex items-center justify-between tnum">
+          <span class="text-[var(--muted-foreground)]">局刷计数：<b id="duCounter" class="text-[var(--foreground)]">0 / 8</b></span>
+          <span class="text-[var(--muted-foreground)]">上次刷新：<b id="lastRefreshMode" class="text-[var(--foreground)]">GC16</b></span>
+          <span class="text-[var(--muted-foreground)]">Wi-Fi：<b id="wifiStateBadge" class="text-[var(--foreground)]">LP 休眠</b></span>
+        </div>
+      </section>
+
+      <!-- Right: Inspector, State Matrix & LVGL Handoff Controls -->
+      <section class="space-y-4 min-w-0">
+
+        <!-- 1. Page & Edge State Switcher -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold">页面与边界态模拟（实时同步左侧硬件）</h2>
+            <span class="text-[11px] text-[var(--muted-foreground)]">点击自选股 / 榜单行可进个股快查页</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mb-1.5">主页面路由</div>
+              <div id="pageBtns" class="grid grid-cols-4 gap-1">
+                <button data-nav="watch" class="nav-pill py-1.5 rounded-md border border-[var(--border)] font-medium cursor-pointer">盯盘</button>
+                <button data-nav="rankings" class="nav-pill py-1.5 rounded-md border border-[var(--border)] font-medium cursor-pointer">榜单</button>
+                <button data-nav="qa" class="nav-pill py-1.5 rounded-md border border-[var(--border)] font-medium cursor-pointer">问股</button>
+                <button data-nav="signals" class="nav-pill py-1.5 rounded-md border border-[var(--border)] font-medium cursor-pointer">信号</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mb-1.5">设备运行 / 边界状态</div>
+              <div id="modeBtns" class="flex flex-wrap gap-1">
+                <button data-mode="closed" class="mode-pill px-2.5 py-1.5 rounded-md border border-[var(--border)] font-medium cursor-pointer">已收盘</button>
+                <button data-mode="intraday" class="mode-pill px-2.5 py-1.5 rounded-md border border-[var(--border)] font-medium cursor-pointer">盘中实时</button>
+                <button data-mode="offline" class="mode-pill px-2.5 py-1.5 rounded-md border border-[var(--border)] font-medium cursor-pointer">离线缓存</button>
+                <button data-mode="empty" class="mode-pill px-2.5 py-1.5 rounded-md border border-[var(--border)] font-medium cursor-pointer">未绑自选</button>
+                <button data-mode="error" class="mode-pill px-2.5 py-1.5 rounded-md border border-[var(--border)] font-medium cursor-pointer">弱网失败</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Current Screen Pixel & LVGL Spec Card -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">当前页 LVGL 布局规格（480 × 800 逻辑坐标）</h2>
+            <span id="currentSpecTitle" class="text-[11px] font-mono text-[var(--muted-foreground)]">PAGE_WATCH</span>
+          </div>
+          <div id="specTableHost" class="overflow-x-auto"></div>
+        </div>
+
+        <!-- 3. Hardware Key Map + Event Log -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+            <h2 class="text-sm font-semibold">6 颗实体按键交互映射</h2>
+            <div class="space-y-1.5 text-xs">
+              <div class="flex justify-between gap-2 py-1 border-b border-[var(--border)]">
+                <span class="font-medium">左下橙键 · 短按</span>
+                <span class="text-[var(--muted-foreground)] text-right">局部刷新当前页行情</span>
+              </div>
+              <div class="flex justify-between gap-2 py-1 border-b border-[var(--border)]">
+                <span class="font-medium">左下橙键 · 长按</span>
+                <span class="text-[var(--muted-foreground)] text-right">任意页直达「语音问股」</span>
+              </div>
+              <div class="flex justify-between gap-2 py-1 border-b border-[var(--border)]">
+                <span class="font-medium">右下双灰键</span>
+                <span class="text-[var(--muted-foreground)] text-right">榜单切榜 / 问股翻页 / 详情返回</span>
+              </div>
+              <div class="flex justify-between gap-2 py-1">
+                <span class="font-medium">右侧 3 颗橙键</span>
+                <span class="text-[var(--muted-foreground)] text-right">上/下切换 Tab · 中键确定/全刷</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold">串口事件模拟日志</h2>
+              <span class="text-[11px] font-mono text-[var(--muted-foreground)]">ESP32-S3</span>
+            </div>
+            <div id="eventLog" class="font-mono text-[11px] leading-relaxed text-[var(--muted-foreground)] space-y-1 max-h-[126px] overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- 4. Monochrome E-Ink 4-Level Grayscale Tokens -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+          <h2 class="text-sm font-semibold">E-Ink 4 阶灰度 Token 与反白涨跌规则</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div class="p-2 rounded-lg border border-[var(--border)] flex items-center gap-2">
+              <span class="w-5 h-5 rounded border border-black/20 shrink-0" style="background:#000000;"></span>
+              <div><div class="font-mono font-semibold text-[11px]">INK_0 #000</div><div class="text-[10px] text-[var(--muted-foreground)]">主标题/涨胶囊/规则线</div></div>
+            </div>
+            <div class="p-2 rounded-lg border border-[var(--border)] flex items-center gap-2">
+              <span class="w-5 h-5 rounded border border-black/20 shrink-0" style="background:#555555;"></span>
+              <div><div class="font-mono font-semibold text-[11px]">INK_1 #555</div><div class="text-[10px] text-[var(--muted-foreground)]">代码/时间/免责注脚</div></div>
+            </div>
+            <div class="p-2 rounded-lg border border-[var(--border)] flex items-center gap-2">
+              <span class="w-5 h-5 rounded border border-black/20 shrink-0" style="background:#AAAAAA;"></span>
+              <div><div class="font-mono font-semibold text-[11px]">INK_2 #AAA</div><div class="text-[10px] text-[var(--muted-foreground)]">行分割线/未激活态</div></div>
+            </div>
+            <div class="p-2 rounded-lg border border-[var(--border)] flex items-center gap-2">
+              <span class="w-5 h-5 rounded border border-black/20 shrink-0" style="background:#EAE9E2;"></span>
+              <div><div class="font-mono font-semibold text-[11px]">INK_3 #FFF</div><div class="text-[10px] text-[var(--muted-foreground)]">纸底/跌胶囊填充</div></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {
+      indices: [
+        { short: "上证", name: "上证指数", price: "3667.76", pct: "+0.40%", up: true, vol: "8354亿" },
+        { short: "深证", name: "深证成指", price: "11062.43", pct: "+0.55%", up: true, vol: "9828亿" },
+        { short: "创业板", name: "创业板指", price: "2484.30", pct: "+0.62%", up: true, vol: "4911亿" }
+      ],
+      breadth: { up: 3508, flat: 169, down: 1541, limitUp: 83, limitDown: 0, totalVol: "1.82万亿" },
+      watchlist: [
+        { name: "宁德时代", code: "300750", price: "212.80", pct: "-3.27%", up: false, tag: "持仓", turn: "1.86%", vol: "89.2亿", high: "219.40", low: "211.90", series: [224, 222, 220, 218.5, 219.2, 215.4, 212.8], brief: "新能源权重回调，主力资金净流出 12.4 亿，回踩 20 日均线支撑。" },
+        { name: "华胜天成", code: "600410", price: "26.18", pct: "+10.00%", up: true, tag: "涨停", turn: "18.4%", vol: "48.1亿", high: "26.18", low: "23.95", series: [21.2, 21.8, 22.4, 23.1, 23.8, 24.9, 26.18], brief: "午后封板涨停，算力应用题材发酵，高换手资金承接强。" },
+        { name: "新易盛", code: "300502", price: "221.98", pct: "+0.48%", up: true, tag: "两融", turn: "3.12%", vol: "62.5亿", high: "225.10", low: "219.30", series: [216, 219, 218, 220.5, 222.4, 221.1, 221.98], brief: "光模块核心标的，两融成交居前，全天窄幅震荡收红。" },
+        { name: "中际旭创", code: "300308", price: "494.61", pct: "-0.04%", up: false, tag: "两融", turn: "2.45%", vol: "71.8亿", high: "501.20", low: "491.00", series: [490, 496, 499, 495, 497, 495.2, 494.61], brief: "高位十字星整理，早盘冲高 501 后回落平盘附近。" },
+        { name: "兆易创新", code: "603986", price: "245.95", pct: "+1.37%", up: true, tag: "观察", turn: "4.02%", vol: "54.3亿", high: "247.80", low: "241.50", series: [236, 238, 240, 239.5, 242.1, 244.0, 245.95], brief: "存储芯片板块轮动走强，量价配合温和放大。" }
+      ],
+      rankings: [
+        {
+          short: "涨幅", title: "今日涨幅榜",
+          items: [
+            { name: "N傲拓", code: "688XXX", price: "73.47", pct: "+304.1%", up: true, tag: "新股", turn: "76.2%", vol: "18.4亿", high: "78.00", low: "61.20", series: [18.2, 55, 64, 68, 70, 72, 73.47], brief: "上市首日无涨跌幅限制，盘中两次临停，换手充分。" },
+            { name: "创意信息", code: "300366", price: "7.19", pct: "+20.03%", up: true, tag: "涨停", turn: "14.8%", vol: "11.2亿", high: "7.19", low: "6.02", series: [5.8, 5.9, 5.95, 6.0, 6.4, 6.9, 7.19], brief: "早盘 20cm 涨停，国产数据库与信创方向领涨。" },
+            { name: "泛亚微透", code: "688386", price: "61.66", pct: "+20.01%", up: true, tag: "涨停", turn: "8.92%", vol: "6.8亿", high: "61.66", low: "51.90", series: [50.1, 50.8, 51.4, 53.2, 56.5, 59.8, 61.66], brief: "科创板新材料异动拉升封 20cm 涨停。" },
+            { name: "燧原科技", code: "688XXX", price: "472.69", pct: "+20.00%", up: true, tag: "涨停", turn: "11.3%", vol: "68.5亿", high: "472.69", low: "398.00", series: [380, 386, 394, 412, 438, 460, 472.69], brief: "国产算力芯片大票 20cm 封板，带动芯片产业链走强。" },
+            { name: "中威电子", code: "300270", price: "9.36", pct: "+20.00%", up: true, tag: "涨停", turn: "16.1%", vol: "4.5亿", high: "9.36", low: "7.85", series: [7.6, 7.7, 7.8, 8.1, 8.6, 9.1, 9.36], brief: "低价创业板题材补涨，封单稳固。" },
+            { name: "飞利信", code: "300287", price: "4.74", pct: "+20.00%", up: true, tag: "涨停", turn: "12.9%", vol: "7.9亿", high: "4.74", low: "3.98", series: [3.88, 3.92, 3.95, 4.15, 4.40, 4.62, 4.74], brief: "AI 应用与数据要素题材共振涨停。" },
+            { name: "先进数通", code: "300541", price: "11.34", pct: "+20.00%", up: true, tag: "涨停", turn: "15.4%", vol: "6.1亿", high: "11.34", low: "9.50", series: [9.2, 9.3, 9.45, 9.9, 10.5, 11.0, 11.34], brief: "金融 IT 叠加国产算力催化，放量涨停。" }
+          ]
+        },
+        {
+          short: "资金", title: "资金主战场",
+          items: [
+            { name: "新易盛", code: "300502", price: "221.98", pct: "+0.48%", up: true, tag: "两融" },
+            { name: "中际旭创", code: "300308", price: "494.61", pct: "-0.04%", up: false, tag: "两融" },
+            { name: "宁德时代", code: "300750", price: "212.80", pct: "-3.27%", up: false, tag: "两融" },
+            { name: "长盈科技", code: "300115", price: "39.45", pct: "+0.46%", up: true, tag: "活跃" },
+            { name: "东山精密", code: "002384", price: "89.08", pct: "+1.01%", up: true, tag: "两融" },
+            { name: "华胜天成", code: "600410", price: "26.18", pct: "+10.00%", up: true, tag: "涨停" },
+            { name: "兆易创新", code: "603986", price: "245.95", pct: "+1.37%", up: true, tag: "两融" }
+          ]
+        },
+        {
+          short: "换手", title: "高换手榜",
+          items: [
+            { name: "真视通", code: "002771", price: "19.05", pct: "-3.10%", up: false, tag: "高换手" },
+            { name: "证通电子", code: "002197", price: "10.33", pct: "+10.01%", up: true, tag: "涨停" },
+            { name: "天圣制药", code: "002872", price: "9.10", pct: "-2.05%", up: false, tag: "高换手" },
+            { name: "中嘉博创", code: "000889", price: "5.02", pct: "+2.66%", up: true, tag: "高换手" },
+            { name: "凡拓数创", code: "301313", price: "95.22", pct: "+7.76%", up: true, tag: "高换手" },
+            { name: "东方海洋", code: "002086", price: "4.68", pct: "+10.12%", up: true, tag: "涨停" },
+            { name: "华胜天成", code: "600410", price: "26.18", pct: "+10.00%", up: true, tag: "涨停" }
+          ]
+        },
+        {
+          short: "放量", title: "放量异动榜",
+          items: [
+            { name: "安邦护卫", code: "603373", price: "45.99", pct: "+5.36%", up: true, tag: "放量" },
+            { name: "绿康生化", code: "002868", price: "18.80", pct: "+4.33%", up: true, tag: "放量" },
+            { name: "上海亚虹", code: "603159", price: "20.02", pct: "+4.54%", up: true, tag: "放量" },
+            { name: "众望布艺", code: "605003", price: "22.02", pct: "-2.05%", up: false, tag: "放量" },
+            { name: "美邦股份", code: "605033", price: "16.43", pct: "-2.72%", up: false, tag: "放量" },
+            { name: "*ST西发", code: "000752", price: "8.12", pct: "+5.73%", up: true, tag: "涨停" },
+            { name: "天和磁材", code: "603072", price: "28.13", pct: "-0.57%", up: false, tag: "放量" }
+          ]
+        },
+        {
+          short: "情绪", title: "连板活跃榜",
+          items: [
+            { name: "华胜天成", code: "600410", price: "26.18", pct: "+10.00%", up: true, tag: "3连板" },
+            { name: "证通电子", code: "002197", price: "10.33", pct: "+10.01%", up: true, tag: "2连板" },
+            { name: "东方海洋", code: "002086", price: "4.68", pct: "+10.12%", up: true, tag: "2连板" },
+            { name: "创意信息", code: "300366", price: "7.19", pct: "+20.03%", up: true, tag: "首板" },
+            { name: "燧原科技", code: "688XXX", price: "472.69", pct: "+20.00%", up: true, tag: "首板" },
+            { name: "中威电子", code: "300270", price: "9.36", pct: "+20.00%", up: true, tag: "首板" },
+            { name: "先进数通", code: "300541", price: "11.34", pct: "+20.00%", up: true, tag: "首板" }
+          ]
+        }
+      ],
+      signals: [
+        { name: "征和工业", code: "003033", stars: 5, reason: "放量突破", pct: "+6.42%", up: true },
+        { name: "中原环保", code: "000544", stars: 4, reason: "资金净入", pct: "+2.18%", up: true },
+        { name: "襄阳轴承", code: "000678", stars: 3, reason: "换手活跃", pct: "+1.85%", up: true },
+        { name: "城地香江", code: "603887", stars: 3, reason: "趋势企稳", pct: "+0.94%", up: true },
+        { name: "海洋王", code: "002724", stars: 2, reason: "温和放量", pct: "+0.61%", up: true },
+        { name: "同庆楼", code: "605108", stars: 2, reason: "缩量回踩", pct: "-0.42%", up: false }
+      ],
+      qaItems: [
+        {
+          short: "今日大盘",
+          q: "今天大盘怎么样？",
+          pages: [
+            {
+              summary: "A股整体呈现「指数小涨、个股普涨、权重偏弱」结构性行情，超 3500 只个股收红。",
+              tableHead: ["指数", "收盘点位", "涨跌幅"],
+              rows: [
+                { c1: "上证指数", c2: "3667.76", pct: "+0.40%", up: true },
+                { c1: "深证成指", c2: "11062.43", pct: "+0.55%", up: true },
+                { c1: "创业板指", c2: "2484.30", pct: "+0.62%", up: true },
+                { c1: "沪深300", c2: "4076.09", pct: "-0.15%", up: false },
+                { c1: "上证50", c2: "2839.00", pct: "-0.10%", up: false }
+              ],
+              note: "按右灰键查看第 2 页：量能结构与资金主线。"
+            },
+            {
+              summary: "两市总成交 1.82 万亿，83 股涨停且 0 跌停，中小盘题材赚钱效应明显强于大盘蓝筹。",
+              tableHead: ["盘面维度", "实测数据", "状态"],
+              rows: [
+                { c1: "涨跌家数", c2: "3508 / 1541", pct: "普涨", up: true },
+                { c1: "涨停 / 跌停", c2: "83 / 0", pct: "强势", up: true },
+                { c1: "成交主线", c2: "算力 · 芯片", pct: "活跃", up: true },
+                { c1: "大盘权重", c2: "新能源承压", pct: "偏弱", up: false }
+              ],
+              note: "客观行情数据整理，仅供参考，不构成投资建议。"
+            }
+          ]
+        },
+        {
+          short: "热点资金",
+          q: "今日热点板块与资金流向？",
+          pages: [
+            {
+              summary: "主力资金围绕国产算力芯片与光模块硬件博弈，创业板 20cm 涨停梯队显著扩容。",
+              tableHead: ["方向", "代表标的", "板块"],
+              rows: [
+                { c1: "国产算力", c2: "燧原科技", pct: "+3.42%", up: true },
+                { c1: "光模块", c2: "新易盛", pct: "+1.85%", up: true },
+                { c1: "信创应用", c2: "创意信息", pct: "+2.64%", up: true },
+                { c1: "锂电权重", c2: "宁德时代", pct: "-1.92%", up: false }
+              ],
+              note: "资金集中在高流动性科技主线，注意高换手分歧。"
+            }
+          ]
+        },
+        {
+          short: "盘后复盘",
+          q: "盘后重点关注哪些数据变化？",
+          pages: [
+            {
+              summary: "情绪进入强势区间（0 跌停），后续重点跟踪两市量能能否稳住 1.8 万亿台阶。",
+              tableHead: ["观察项", "当前值", "评估"],
+              rows: [
+                { c1: "两市量能", c2: "1.82万亿", pct: "温和放大", up: true },
+                { c1: "封板高度", c2: "3连板", pct: "梯队完整", up: true },
+                { c1: "高换手股", c2: "分歧加大", pct: "防追高", up: false }
+              ],
+              note: "数据复盘仅供学习参考，不构成买卖建议。"
+            }
+          ]
+        },
+        {
+          short: "语音问股",
+          q: "宁德时代今天为什么跌了？",
+          isVoice: true,
+          pages: [
+            {
+              summary: "宁德时代收报 212.80（-3.27%），主要受沪深300 权重轮动与主力资金获利回吐影响。",
+              tableHead: ["关键指标", "当日值", "信号"],
+              rows: [
+                { c1: "收盘 / 跌幅", c2: "212.80", pct: "-3.27%", up: false },
+                { c1: "成交额", c2: "89.2亿", pct: "放量", up: false },
+                { c1: "主力净流", c2: "-12.4亿", pct: "流出", up: false },
+                { c1: "均线位置", c2: "20日线附近", pct: "观望", up: true }
+              ],
+              note: "语音识别自左下橙键 · 客观数据整理，非投资建议。"
+            }
+          ]
+        }
+      ]
+    };
+
+    const SPEC_TABLE = {
+      watch: {
+        id: "PAGE_WATCH (盯盘主页)",
+        rows: [
+          ["状态栏", "y: 0–42", "H: 42px", "18px 常规 + SVG 图标 · 1px 底线"],
+          ["4 Tab 导航", "y: 42–100", "H: 58px", "22px Bold · 反白选定态 · 2px 规则底线"],
+          ["市场状态条", "y: 100–144", "H: 44px", "18px 胶囊标签（已收盘/盘中）+ 时间戳"],
+          ["三大指数横排", "y: 144–272", "H: 128px", "3 列等宽 · 1px 竖线分隔 · 点位 24px Bold"],
+          ["我的自选列表", "y: 272–610", "H: 338px", "5 行 × 62px · 热区 ≥ 56px · 实心黑涨/空心框跌"],
+          ["涨跌占比 + 汇总", "y: 610–754", "H: 144px", "16px 进度条（黑/斜纹/白）+ 3 列等宽指标"],
+          ["实体键提示条", "y: 754–800", "H: 46px", "16px · 左橙键 / 右双灰键映射说明"]
+        ],
+        bands: [
+          { top: 0, h: 26, label: "42px 状态栏" },
+          { top: 26, h: 36, label: "58px Tab栏" },
+          { top: 62, h: 28, label: "44px 盘态" },
+          { top: 90, h: 80, label: "128px 指数" },
+          { top: 170, h: 211, label: "338px 自选" },
+          { top: 381, h: 90, label: "144px 广度" },
+          { top: 471, h: 29, label: "46px 键位" }
+        ]
+      },
+      rankings: {
+        id: "PAGE_RANKINGS (五榜快切)",
+        rows: [
+          ["状态栏 + Tab", "y: 0–100", "H: 100px", "复用全局顶栏组件，0 额外内存"],
+          ["5 榜快切条", "y: 100–156", "H: 56px", "5 等分规则格，替代原版巨型上一榜/下一榜"],
+          ["表头 + 7 行列表", "y: 156–720", "H: 564px", "每行 72px · 序号 + 名称 + 描边标签 + 现价 + 涨跌胶囊"],
+          ["口径注脚 + 键位", "y: 720–800", "H: 80px", "固定底栏 · 灰键切榜，点击行进快查"]
+        ],
+        bands: [
+          { top: 0, h: 62, label: "100px 顶栏" },
+          { top: 62, h: 35, label: "56px 5榜切页" },
+          { top: 97, h: 353, label: "564px 7行列表" },
+          { top: 450, h: 50, label: "80px 口径/键位" }
+        ]
+      },
+      qa: {
+        id: "PAGE_QA (AI 结构化问股)",
+        rows: [
+          ["状态栏 + Tab", "y: 0–100", "H: 100px", "联网时状态栏中段切为「Wi-Fi 连接中」"],
+          ["单行快捷问句", "y: 100–154", "H: 54px", "仅占 7% 高度（原版 3 框占 38%）"],
+          ["结论摘要块", "y: 154–274", "H: 120px", "20px Medium · 左侧 3px 黑竖线强调"],
+          ["原生栅格数据表", "y: 274–664", "H: 390px", "后端下发结构化 JSON，彻底消灭 Markdown 乱码"],
+          ["分页 + 语音键提示", "y: 664–800", "H: 136px", "长按橙键录音 · 双灰键上下翻页"]
+        ],
+        bands: [
+          { top: 0, h: 62, label: "100px 顶栏" },
+          { top: 62, h: 34, label: "54px 快捷问" },
+          { top: 96, h: 75, label: "120px 摘要" },
+          { top: 171, h: 244, label: "390px 原生表" },
+          { top: 415, h: 85, label: "136px 翻页/语音" }
+        ]
+      },
+      signals: {
+        id: "PAGE_SIGNALS (合规异动信号)",
+        rows: [
+          ["状态栏 + Tab", "y: 0–100", "H: 100px", "Tab 由「五星」更名为合规「信号」"],
+          ["标题 + 筛选条", "y: 100–156", "H: 56px", "支持「全部 / 仅看 4★+」切换，强制强度倒序"],
+          ["信号列表（6行）", "y: 156–706", "H: 550px", "名称 + 6位代码 + 星标 + 客观因子 + 涨跌胶囊"],
+          ["合规免责 + 键位", "y: 706–800", "H: 94px", "常驻「仅供参考，不构成投资建议」底栏"]
+        ],
+        bands: [
+          { top: 0, h: 62, label: "100px 顶栏" },
+          { top: 62, h: 35, label: "56px 筛选头" },
+          { top: 97, h: 344, label: "550px 信号行" },
+          { top: 441, h: 59, label: "94px 免责/键位" }
+        ]
+      },
+      detail: {
+        id: "PAGE_STOCK_DETAIL (个股快查抽屉)",
+        rows: [
+          ["顶部返回头", "y: 0–100", "H: 100px", "左灰键或点「‹ 返回」退出，不占额外栈深"],
+          ["标的核心价格区", "y: 100–218", "H: 118px", "36px Bold 现价 + 实心/空心涨跌胶囊"],
+          ["黑白 7 日折线图", "y: 218–368", "H: 150px", "2px 纯黑折线 + 虚线开盘参考线，1-bit 友好"],
+          ["2×2 关键数据格", "y: 368–490", "H: 122px", "最高/最低/换手/成交额 等宽栅格"],
+          ["AI 一句话异动 + 语音", "y: 490–800", "H: 310px", "自动摘要 + 长按橙键直接追问该个股"]
+        ],
+        bands: [
+          { top: 0, h: 62, label: "100px 返回头" },
+          { top: 62, h: 74, label: "118px 现价区" },
+          { top: 136, h: 94, label: "150px 折线图" },
+          { top: 230, h: 76, label: "122px 指标格" },
+          { top: 306, h: 194, label: "310px 简评/语音" }
+        ]
+      }
+    };
+
+    const app = {
+      tab: "watch",         // watch | rankings | qa | signals
+      mode: "closed",       // closed | intraday | offline | empty | error
+      specOverlay: false,
+      rankIdx: 0,
+      qaIdx: 0,
+      qaPage: 0,
+      qaPhase: "idle",      // idle | listening | loading
+      qaStep: 0,
+      signalFilterHigh: false,
+      detailStock: null,    // object when viewing stock detail
+      duCount: 0,
+      lastRefresh: "GC16",
+      wifi: "LP 休眠",
+      logs: []
+    };
+
+    const SVG = {
+      wifi: `<svg width="13" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.2C5.2 1 10.8 1 14.5 4.2"/><path d="M4.2 7C6.4 5.1 9.6 5.1 11.8 7"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+      wifiOff: `<svg width="13" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 4.2C5.5 1.3 10.5 1.3 14 4.2" opacity="0.35"/><path d="M5 7C6.8 5.6 9.2 5.6 11 7" opacity="0.35"/><path d="M2 10.5L14 1.5"/></svg>`,
+      battery: `<svg width="19" height="10" viewBox="0 0 20 11" fill="none"><rect x="0.8" y="1" width="15.5" height="9" rx="1.8" stroke="currentColor" stroke-width="1.3"/><rect x="2.5" y="2.7" width="12" height="5.6" rx="0.6" fill="currentColor"/><path d="M17.8 3.6v3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      mic: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0010 0M8 12.5v2M5.5 14.5h5"/></svg>`,
+      starF: `<svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><path d="M6 1l1.5 3.1 3.4.5-2.5 2.4.6 3.4L6 8.8 3 10.4l.6-3.4L1.1 4.6l3.4-.5L6 1z"/></svg>`,
+      starE: `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><path d="M6 1.4l1.3 2.8 3 .4-2.2 2.1.5 3L6 8.3 3.4 9.7l.5-3-2.2-2.1 3-.4L6 1.4z"/></svg>`
+    };
+
+    function addLog(msg) {
+      const t = new Date();
+      const stamp = `${String(t.getMinutes()).padStart(2,"0")}:${String(t.getSeconds()).padStart(2,"0")}`;
+      app.logs.unshift(`[${stamp}] ${msg}`);
+      if (app.logs.length > 14) app.logs.pop();
+      document.getElementById("eventLog").innerHTML = app.logs.map((l, i) =>
+        `<div class="${i === 0 ? "text-[var(--foreground)] font-medium" : ""}">${l}</div>`
+      ).join("");
+    }
+
+    function triggerRefresh(forceFull = false) {
+      const screen = document.getElementById("einkScreen");
+      let full = forceFull;
+      if (!full) {
+        app.duCount += 1;
+        if (app.duCount >= 8) {
+          full = true;
+          app.duCount = 0;
+        }
+      } else {
+        app.duCount = 0;
+      }
+      app.lastRefresh = full ? "GC16 全刷" : "DU 局刷";
+      screen.classList.remove("refresh-partial", "refresh-full");
+      void screen.offsetWidth;
+      screen.classList.add(full ? "refresh-full" : "refresh-partial");
+      document.getElementById("duCounter").textContent = `${app.duCount} / 8`;
+      document.getElementById("lastRefreshMode").textContent = app.lastRefresh;
+      document.getElementById("wifiStateBadge").textContent = app.wifi;
+    }
+
+    function pctBadge(pct, up, compact = false) {
+      const cls = up ? "ink-up" : "ink-down";
+      const arrow = up ? "▲" : "▽";
+      const size = compact ? "px-1 py-0.5 text-[10px]" : "px-1.5 py-0.5 text-[11px]";
+      return `<span class="${cls} ${size} rounded-[2px] font-bold tnum leading-none inline-flex items-center gap-0.5 whitespace-nowrap">${arrow}${pct}</span>`;
+    }
+
+    function starsHtml(n) {
+      let s = `<span class="inline-flex items-center gap-0.5">`;
+      for (let i = 1; i <= 5; i++) s += i <= n ? SVG.starF : `<span style="opacity:0.32">${SVG.starE}</span>`;
+      return s + `</span>`;
+    }
+
+    function renderSparkline(values, up) {
+      const w = 264, h = 68, pad = 8;
+      const min = Math.min(...values), max = Math.max(...values);
+      const span = max - min || 1;
+      const pts = values.map((v, i) => {
+        const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return [x.toFixed(1), y.toFixed(1)];
+      });
+      const baseY = pts[0][1];
+      const poly = pts.map(p => p.join(",")).join(" ");
+      const last = pts[pts.length - 1];
+      return `
+        <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="w-full block">
+          <line x1="${pad}" y1="${baseY}" x2="${w - pad}" y2="${baseY}" stroke="#141412" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3"/>
+          <polyline fill="none" stroke="#141412" stroke-width="2" stroke-linejoin="round" points="${poly}"/>
+          <circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${up ? "#141412" : "#eae9e2"}" stroke="#141412" stroke-width="1.8"/>
+        </svg>
+      `;
+    }
+
+    function renderStatusBar() {
+      const isOff = app.mode === "offline" || app.mode === "error";
+      const center = app.qaPhase === "listening"
+        ? "正在聆听..."
+        : app.qaPhase === "loading"
+          ? "Wi-Fi 已连 · 分析中"
+          : app.mode === "intraday" ? "14:32" : "16:15";
+      return `
+        <div class="h-[26px] px-2.5 flex items-center justify-between text-[10.5px] border-b border-[#141412]/25 shrink-0">
+          <div class="flex items-center gap-1.5 font-semibold">
+            ${isOff ? SVG.wifiOff : SVG.wifi}
+            <span class="text-[9.5px] tracking-wide">${isOff ? "离线" : "看股"}</span>
+          </div>
+          <span class="font-bold tnum">${center}</span>
+          <div class="flex items-center gap-1 tnum font-semibold">
+            <span>100%</span>${SVG.battery}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTopNav() {
+      const tabs = [
+        { k: "watch", l: "盯盘" },
+        { k: "rankings", l: "榜单" },
+        { k: "qa", l: "问股" },
+        { k: "signals", l: "信号" }
+      ];
+      return `
+        <div class="h-[36px] grid grid-cols-4 border-b-2 border-[#141412] shrink-0">
+          ${tabs.map(t => `
+            <button data-screen-tab="${t.k}"
+              class="text-[12px] tracking-wide cursor-pointer flex items-center justify-center ${
+                app.tab === t.k ? "bg-[#141412] text-[#f2f1eb] font-bold" : "text-[#4a4942] font-medium hover:text-[#141412]"
+              }">
+              ${t.l}
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderKeyBar(leftText, rightText) {
+      return `
+        <div class="h-[29px] px-2.5 border-t border-[#141412] bg-[#dfded6] flex items-center justify-between text-[9.5px] font-semibold shrink-0">
+          <span class="inline-flex items-center gap-1">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#141412]"></span>${leftText}
+          </span>
+          <span class="text-[#3a3933]">${rightText}</span>
+        </div>
+      `;
+    }
+
+    function renderWatchPage() {
+      const statusLabel = app.mode === "intraday"
+        ? `<span class="px-1.5 py-0.5 text-[9.5px] font-bold bg-[#141412] text-[#f2f1eb] leading-none">盘中实时</span><span class="text-[10px] tnum text-[#4a4942]">12/02 14:32</span>`
+        : app.mode === "offline"
+          ? `<span class="px-1.5 py-0.5 text-[9.5px] font-bold border border-dashed border-[#141412] leading-none">离线缓存</span><span class="text-[10px] tnum text-[#4a4942]">上次 12/02 15:00</span>`
+          : `<span class="px-1.5 py-0.5 text-[9.5px] font-bold border border-[#141412] leading-none">已收盘</span><span class="text-[10px] tnum text-[#4a4942]">2026-12-02 15:00</span>`;
+
+      if (app.mode === "error") {
+        return `
+          <div class="flex-1 px-3 py-4 flex flex-col items-center justify-center text-center gap-3">
+            <div class="w-10 h-10 border-2 border-[#141412] flex items-center justify-center text-lg font-bold">!</div>
+            <div>
+              <div class="text-[13px] font-bold">行情同步超时</div>
+              <div class="text-[10.5px] text-[#4a4942] mt-1 leading-relaxed">Wi-Fi（TP-LINK_51DE）响应超时<br/>当前可继续浏览上次缓存行情</div>
+            </div>
+            <div class="flex gap-2 mt-1">
+              <button data-action="retry" class="px-3 py-1.5 bg-[#141412] text-[#f2f1eb] text-[11px] font-bold cursor-pointer">短按橙键重试</button>
+              <button data-action="use-cache" class="px-3 py-1.5 border border-[#141412] text-[11px] font-bold cursor-pointer">看离线缓存</button>
+            </div>
+          </div>
+          ${renderKeyBar("橙键:重试联网", "侧键:切页")}
+        `;
+      }
+
+      const total = DATA.breadth.up + DATA.breadth.flat + DATA.breadth.down;
+      const upW = Math.round((DATA.breadth.up / total) * 100);
+      const flatW = 4;
+      const downW = 100 - upW - flatW;
+
+      const watchlistContent = app.mode === "empty"
+        ? `
+          <div class="flex-1 flex flex-col items-center justify-center text-center px-3 py-2 gap-2">
+            <div class="w-16 h-16 border-2 border-[#141412] p-1 grid grid-cols-3 grid-rows-3 gap-0.5">
+              <div class="bg-[#141412]"></div><div></div><div class="bg-[#141412]"></div>
+              <div></div><div class="bg-[#141412]"></div><div></div>
+              <div class="bg-[#141412]"></div><div class="bg-[#141412]"></div><div></div>
+            </div>
+            <div class="text-[12px] font-bold">尚未添加自选股</div>
+            <div class="text-[10px] text-[#4a4942] leading-snug">微信扫码进入小程序绑定自选<br/>盘中异动自动低功耗局部刷新</div>
+          </div>
+        `
+        : `
+          <div class="flex-1 flex flex-col justify-start py-1.5">
+            <div class="flex items-center justify-between pb-1 border-b border-[#141412]/40 shrink-0">
+              <span class="text-[10.5px] font-bold tracking-wide">我的自选 · 5</span>
+              <span class="text-[9.5px] text-[#55544d]">点选看快查 ›</span>
+            </div>
+            <div class="flex-1 flex flex-col justify-evenly divide-y divide-[#141412]/20">
+              ${DATA.watchlist.map((w, i) => `
+                <button data-open-stock="watch:${i}" class="w-full py-[8px] flex items-center justify-between gap-1 text-left cursor-pointer hover:bg-[#141412]/5">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-[12px] font-bold truncate">${w.name}</span>
+                    <span class="text-[8.5px] px-1 border border-[#141412]/50 leading-[13px] shrink-0">${w.tag}</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-[12px] font-bold tnum">${w.price}</span>
+                    ${pctBadge(w.pct, w.up, true)}
+                  </div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+      return `
+        <div class="flex-1 px-2.5 flex flex-col justify-between overflow-hidden">
+          <!-- Market Status Hairline -->
+          <div class="h-[28px] flex items-center justify-between border-b border-[#141412]/30 shrink-0">
+            <div class="flex items-center gap-1.5">${statusLabel}</div>
+            <span class="text-[10px] font-bold tnum">额 ${DATA.breadth.totalVol}</span>
+          </div>
+
+          <!-- 3 Indices Frameless Horizontal Strip (A's lines + B's density!) -->
+          <div class="h-[80px] grid grid-cols-3 divide-x divide-[#141412]/30 border-b-2 border-[#141412] shrink-0">
+            ${DATA.indices.map(idx => `
+              <div class="flex flex-col items-center justify-center px-1">
+                <span class="text-[10px] font-bold text-[#3f3e38]">${idx.short}</span>
+                <span class="text-[14.5px] font-extrabold tnum tracking-tight leading-tight mt-0.5">${idx.price}</span>
+                <div class="mt-1">${pctBadge(idx.pct, idx.up, true)}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Watchlist Hero Zone -->
+          ${watchlistContent}
+
+          <!-- Market Breadth Bar + 3-Col Summary -->
+          <div class="h-[86px] pt-1.5 pb-1 border-t-2 border-[#141412] flex flex-col justify-between shrink-0">
+            <div>
+              <div class="flex justify-between text-[10px] font-bold tnum mb-1">
+                <span>涨 ${DATA.breadth.up}</span>
+                <span class="text-[#55544d]">平 ${DATA.breadth.flat}</span>
+                <span>跌 ${DATA.breadth.down}</span>
+              </div>
+              <div class="w-full h-2.5 border border-[#141412] flex overflow-hidden">
+                <div style="width:${upW}%;background:#141412;"></div>
+                <div style="width:${flatW}%;" class="hatch-mid"></div>
+                <div style="width:${downW}%;background:#eae9e2;"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 pt-1 border-t border-[#141412]/20 text-center tnum">
+              <div><span class="text-[9px] text-[#55544d] mr-1">涨停</span><b class="text-[11.5px]">${DATA.breadth.limitUp}</b></div>
+              <div class="border-x border-[#141412]/20"><span class="text-[9px] text-[#55544d] mr-1">跌停</span><b class="text-[11.5px]">${DATA.breadth.limitDown}</b></div>
+              <div><span class="text-[9px] text-[#55544d] mr-1">成交</span><b class="text-[11.5px]">${DATA.breadth.totalVol}</b></div>
+            </div>
+          </div>
+        </div>
+        ${renderKeyBar("短按刷新 · 长按语音问", "侧键切页")}
+      `;
+    }
+
+    function renderRankingsPage() {
+      const list = DATA.rankings[app.rankIdx];
+      return `
+        <div class="flex-1 px-2.5 flex flex-col justify-between overflow-hidden">
+          <!-- 5-list frameless editorial sub-nav -->
+          <div class="pt-1.5 pb-1 shrink-0">
+            <div class="grid grid-cols-5 border border-[#141412] divide-x divide-[#141412]">
+              ${DATA.rankings.map((r, i) => `
+                <button data-rank-idx="${i}" class="py-1 text-[10.5px] cursor-pointer ${app.rankIdx === i ? "bg-[#141412] text-[#f2f1eb] font-bold" : "font-medium text-[#2a2a26]"}">
+                  ${r.short}
+                </button>
+              `).join("")}
+            </div>
+            <div class="flex items-center justify-between pt-1.5 pb-1 border-b border-[#141412] text-[10px]">
+              <span class="font-bold">${list.title}</span>
+              <span class="text-[#55544d] tnum">${app.rankIdx + 1}/5 · 15:00 收盘</span>
+            </div>
+          </div>
+
+          <!-- 7 crisp tabular rows -->
+          <div class="flex-1 divide-y divide-[#141412]/20 overflow-hidden">
+            ${list.items.map((it, idx) => `
+              <button data-open-stock="rank:${app.rankIdx}:${idx}" class="w-full py-[7.5px] flex items-center justify-between gap-1 text-left cursor-pointer hover:bg-[#141412]/5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[10px] font-bold tnum w-3 text-[#55544d]">${idx + 1}</span>
+                  <span class="text-[12px] font-bold truncate">${it.name}</span>
+                  <span class="text-[8.5px] px-1 border border-[#141412]/45 leading-[13px] shrink-0">${it.tag}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[11.5px] font-bold tnum">${it.price}</span>
+                  ${pctBadge(it.pct, it.up, true)}
+                </div>
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="h-[22px] flex items-center justify-between border-t border-[#141412]/25 text-[9px] text-[#55544d] shrink-0">
+            <span>点个股查看快查</span>
+            <span>GB2312+A股生僻字全覆盖</span>
+          </div>
+        </div>
+        ${renderKeyBar("短按刷新 · 长按语音问", "灰键:切换榜单")}
+      `;
+    }
+
+    function renderQaPage() {
+      const qa = DATA.qaItems[app.qaIdx];
+      const page = qa.pages[app.qaPage] || qa.pages[0];
+      const totalPages = qa.pages.length;
+
+      let mainArea = "";
+      if (app.qaPhase === "listening") {
+        mainArea = `
+          <div class="flex-1 flex flex-col items-center justify-center text-center gap-3 px-2">
+            <div class="w-12 h-12 rounded-full bg-[#141412] text-[#f2f1eb] flex items-center justify-center">
+              <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0010 0M8 12.5v2M5.5 14.5h5"/></svg>
+            </div>
+            <div class="text-[13px] font-bold">正在收音 · 请说出股票或问题</div>
+            <div class="flex items-end gap-1 h-5">
+              <span class="w-1 h-2 bg-[#141412]"></span>
+              <span class="w-1 h-4 bg-[#141412]"></span>
+              <span class="w-1 h-5 bg-[#141412]"></span>
+              <span class="w-1 h-3 bg-[#141412]"></span>
+              <span class="w-1 h-5 bg-[#141412]"></span>
+              <span class="w-1 h-2 bg-[#141412]"></span>
+            </div>
+            <div class="text-[10.5px] text-[#4a4942]">示例：「宁德时代今天为什么跌了？」</div>
+          </div>
+        `;
+      } else if (app.qaPhase === "loading") {
+        mainArea = `
+          <div class="flex-1 flex flex-col justify-center gap-3 px-1">
+            <div class="text-[12.5px] font-bold border-b border-[#141412] pb-1.5">Q: ${qa.q}</div>
+            <div class="space-y-2 text-[11px]">
+              <div class="flex items-center gap-2 font-semibold"><span>■</span><span>1. 唤醒 Wi-Fi 并连接行情接口</span></div>
+              <div class="flex items-center gap-2 ${app.qaStep >= 2 ? "font-semibold" : "opacity-40"}"><span>${app.qaStep >= 2 ? "■" : "□"}</span><span>2. 检索实时行情与资金流向</span></div>
+              <div class="flex items-center gap-2 ${app.qaStep >= 3 ? "font-semibold" : "opacity-40"}"><span>${app.qaStep >= 3 ? "■" : "□"}</span><span>3. 生成结构化结论（非 Markdown）</span></div>
+            </div>
+            <div class="text-[9.5px] text-[#55544d] pt-2 border-t border-[#141412]/25">已屏蔽底层协议字段（无 tool_start 裸露）</div>
+          </div>
+        `;
+      } else {
+        mainArea = `
+          <div class="flex-1 flex flex-col justify-between py-1.5 overflow-hidden">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <div class="text-[12px] font-bold leading-snug truncate">Q: ${qa.q}</div>
+                ${qa.isVoice ? `<span class="text-[8.5px] px-1 border border-[#141412] shrink-0 font-bold">语音</span>` : ""}
+              </div>
+              <p class="text-[11px] leading-[1.45] border-l-2 border-[#141412] pl-2 font-medium">${page.summary}</p>
+              <div class="border-t-2 border-b border-[#141412]">
+                <div class="grid grid-cols-3 text-[9.5px] font-bold py-1 border-b border-[#141412]/35 text-[#4a4942]">
+                  <span>${page.tableHead[0]}</span>
+                  <span class="text-right">${page.tableHead[1]}</span>
+                  <span class="text-right">${page.tableHead[2]}</span>
+                </div>
+                <div class="divide-y divide-[#141412]/15">
+                  ${page.rows.map(r => `
+                    <div class="grid grid-cols-3 items-center py-1.5 text-[11px] tnum">
+                      <span class="font-bold truncate">${r.c1}</span>
+                      <span class="text-right font-medium">${r.c2}</span>
+                      <span class="text-right">${pctBadge(r.pct, r.up, true)}</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+              <p class="text-[9.5px] text-[#4a4942] leading-snug">${page.note}</p>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 border-t border-[#141412]/25 text-[10px]">
+              <button data-action="voice-qa" class="px-2 py-0.5 bg-[#141412] text-[#f2f1eb] font-bold inline-flex items-center gap-1 cursor-pointer">
+                ${SVG.mic} 语音问个股
+              </button>
+              <div class="flex items-center gap-1.5 tnum">
+                <button data-qa-page="-1" class="px-1.5 border border-[#141412] cursor-pointer ${app.qaPage === 0 ? "opacity-35" : ""}">‹</button>
+                <span class="font-bold">${app.qaPage + 1}/${totalPages}</span>
+                <button data-qa-page="1" class="px-1.5 border border-[#141412] cursor-pointer ${app.qaPage >= totalPages - 1 ? "opacity-35" : ""}">›</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex-1 px-2.5 flex flex-col justify-between overflow-hidden">
+          <!-- Single compact row of preset prompts (leaves 80%+ for reading!) -->
+          <div class="pt-1.5 pb-1 border-b border-[#141412]/35 shrink-0">
+            <div class="grid grid-cols-3 gap-1">
+              ${DATA.qaItems.slice(0, 3).map((item, i) => `
+                <button data-qa-pick="${i}" class="py-1 text-[10px] border cursor-pointer ${app.qaIdx === i ? "bg-[#141412] text-[#f2f1eb] border-[#141412] font-bold" : "border-[#141412]/50 font-medium"}">
+                  ${item.short}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          ${mainArea}
+        </div>
+        ${renderKeyBar("长按橙键:语音问股", "灰键:上下翻页")}
+      `;
+    }
+
+    function renderSignalsPage() {
+      const items = app.signalFilterHigh
+        ? DATA.signals.filter(s => s.stars >= 4)
+        : DATA.signals;
+      return `
+        <div class="flex-1 px-2.5 flex flex-col justify-between overflow-hidden">
+          <div class="pt-1.5">
+            <div class="flex items-center justify-between pb-1.5 border-b border-[#141412]">
+              <div>
+                <span class="text-[12px] font-bold">盘面异动信号</span>
+                <span class="text-[9.5px] text-[#55544d] ml-1 tnum">12/02</span>
+              </div>
+              <button data-action="toggle-signal-filter" class="px-1.5 py-0.5 text-[9.5px] border border-[#141412] font-bold cursor-pointer ${app.signalFilterHigh ? "bg-[#141412] text-[#f2f1eb]" : ""}">
+                ${app.signalFilterHigh ? "仅 4★+ ✓" : "全部 · 强→弱"}
+              </button>
+            </div>
+
+            <div class="divide-y divide-[#141412]/20">
+              ${items.map(s => `
+                <div class="py-2 flex items-center justify-between gap-1">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[12px] font-bold">${s.name}</span>
+                      <span class="text-[9.5px] text-[#55544d] tnum">${s.code}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      ${starsHtml(s.stars)}
+                      <span class="text-[9.5px] text-[#3e3d37] font-medium">${s.reason}</span>
+                    </div>
+                  </div>
+                  ${pctBadge(s.pct, s.up, true)}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="py-1.5 border-t border-[#141412]/30 text-[9px] text-[#4a4942] text-center">
+            量化客观指标整理 · 仅供参考，不构成投资建议
+          </div>
+        </div>
+        ${renderKeyBar("短按刷新 · 长按语音问", "灰键:切筛选")}
+      `;
+    }
+
+    function renderDetailPage() {
+      const s = app.detailStock;
+      const series = s.series || [10, 10.2, 10.1, 10.4, 10.3, 10.6, 10.8];
+      return `
+        <div class="h-[36px] px-2.5 flex items-center justify-between border-b-2 border-[#141412] shrink-0">
+          <button data-action="close-detail" class="text-[11.5px] font-bold cursor-pointer">‹ 返回</button>
+          <span class="text-[11px] font-mono text-[#4a4942]">${s.code}</span>
+          <span class="text-[9.5px] px-1.5 py-0.5 border border-[#141412] font-bold">${s.tag || "A股"}</span>
+        </div>
+
+        <div class="flex-1 px-2.5 py-2 flex flex-col justify-between overflow-hidden">
+          <!-- Name + Large Price -->
+          <div class="flex items-end justify-between pb-2 border-b border-[#141412]/30">
+            <div>
+              <div class="text-[15px] font-extrabold leading-tight">${s.name}</div>
+              <div class="text-[9.5px] text-[#55544d] mt-0.5">2026-12-02 15:00 收盘</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[22px] font-extrabold tnum leading-none">${s.price}</div>
+              <div class="mt-1 flex justify-end">${pctBadge(s.pct, s.up)}</div>
+            </div>
+          </div>
+
+          <!-- 1-Bit Friendly Sparkline -->
+          <div class="py-1 border-b border-[#141412]/30">
+            <div class="flex items-center justify-between text-[9px] text-[#55544d] mb-0.5 tnum">
+              <span>近 7 日走势（黑白极简线）</span>
+              <span>高 ${Math.max(...series).toFixed(2)} · 低 ${Math.min(...series).toFixed(2)}</span>
+            </div>
+            ${renderSparkline(series, s.up)}
+          </div>
+
+          <!-- 2x2 Key Metrics -->
+          <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 py-1.5 border-b border-[#141412]/30 text-[10.5px] tnum">
+            <div class="flex justify-between"><span class="text-[#55544d]">最高</span><b>${s.high || s.price}</b></div>
+            <div class="flex justify-between"><span class="text-[#55544d]">最低</span><b>${s.low || s.price}</b></div>
+            <div class="flex justify-between"><span class="text-[#55544d]">换手</span><b>${s.turn || "3.24%"}</b></div>
+            <div class="flex justify-between"><span class="text-[#55544d]">成交</span><b>${s.vol || "24.6亿"}</b></div>
+          </div>
+
+          <!-- AI 1-line brief + Voice CTA -->
+          <div class="space-y-2 pt-1">
+            <p class="text-[10.5px] leading-snug border-l-2 border-[#141412] pl-2">
+              <b>AI 盘面摘要：</b>${s.brief || "盘面交投活跃，量能较前日温和放大。"}
+            </p>
+            <button data-action="voice-qa" class="w-full py-1.5 bg-[#141412] text-[#f2f1eb] text-[10.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              ${SVG.mic} 长按橙键追问「${s.name}」
+            </button>
+          </div>
+        </div>
+        ${renderKeyBar("长按橙键:问该股", "左灰键:返回")}
+      `;
+    }
+
+    function renderSpecOverlay() {
+      if (!app.specOverlay) return "";
+      const key = app.detailStock ? "detail" : app.tab;
+      const spec = SPEC_TABLE[key];
+      return `
+        <div class="spec-overlay">
+          <div class="spec-margin-l"></div>
+          <div class="spec-margin-r"></div>
+          ${spec.bands.map(b => `
+            <div class="spec-band" style="top:${b.top}px;height:${b.h}px;">
+              <span class="spec-tag">${b.label}</span>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderSpecPanel() {
+      const key = app.detailStock ? "detail" : app.tab;
+      const spec = SPEC_TABLE[key];
+      document.getElementById("currentSpecTitle").textContent = spec.id;
+      document.getElementById("specTableHost").innerHTML = `
+        <table class="w-full text-xs border-collapse min-w-[480px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+              <th class="py-1.5 pr-3 font-medium">区块</th>
+              <th class="py-1.5 pr-3 font-medium font-mono">Y 坐标</th>
+              <th class="py-1.5 pr-3 font-medium font-mono">高度</th>
+              <th class="py-1.5 font-medium">LVGL 实现要点</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            ${spec.rows.map(r => `
+              <tr>
+                <td class="py-1.5 pr-3 font-medium whitespace-nowrap">${r[0]}</td>
+                <td class="py-1.5 pr-3 font-mono text-[11px] text-[var(--muted-foreground)] whitespace-nowrap">${r[1]}</td>
+                <td class="py-1.5 pr-3 font-mono text-[11px] whitespace-nowrap">${r[2]}</td>
+                <td class="py-1.5 text-[var(--muted-foreground)]">${r[3]}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function updateControlsHighlight() {
+      document.querySelectorAll(".nav-pill").forEach(b => {
+        const active = !app.detailStock && b.dataset.nav === app.tab;
+        b.className = `nav-pill py-1.5 rounded-md border font-medium cursor-pointer transition-colors ${
+          active ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]"
+        }`;
+      });
+      document.querySelectorAll(".mode-pill").forEach(b => {
+        const active = b.dataset.mode === app.mode;
+        b.className = `mode-pill px-2.5 py-1.5 rounded-md border font-medium cursor-pointer transition-colors ${
+          active ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]"
+        }`;
+      });
+      const specBtn = document.getElementById("toggleSpecBtn");
+      specBtn.textContent = app.specOverlay ? "LVGL 尺寸标注层：开" : "LVGL 尺寸标注层：关";
+    }
+
+    function render(refresh = false, forceFull = false) {
+      const screen = document.getElementById("einkScreen");
+      let inner = renderStatusBar();
+      if (app.detailStock) {
+        inner += renderDetailPage();
+      } else {
+        inner += renderTopNav();
+        if (app.tab === "watch") inner += renderWatchPage();
+        else if (app.tab === "rankings") inner += renderRankingsPage();
+        else if (app.tab === "qa") inner += renderQaPage();
+        else inner += renderSignalsPage();
+      }
+      inner += renderSpecOverlay();
+      screen.innerHTML = inner;
+      renderSpecPanel();
+      updateControlsHighlight();
+      if (refresh) triggerRefresh(forceFull);
+    }
+
+    function runQaFlow(qaIdx, isVoice = false) {
+      app.detailStock = null;
+      app.tab = "qa";
+      app.qaIdx = qaIdx;
+      app.qaPage = 0;
+
+      if (isVoice) {
+        app.qaPhase = "listening";
+        app.wifi = "唤醒中";
+        addLog("KEY_ORANGE_LONG -> MIC_START (ASR 聆听中)");
+        render(true);
+        setTimeout(() => {
+          app.qaPhase = "loading";
+          app.qaStep = 1;
+          app.wifi = "已连 TP-LINK";
+          addLog('ASR: "宁德时代今天为什么跌了？" -> WifiStation resumed');
+          render(true);
+        }, 700);
+        setTimeout(() => { app.qaStep = 2; addLog("Agent: fetch_stock_quote(300750) OK"); render(false); }, 1150);
+        setTimeout(() => { app.qaStep = 3; addLog("Agent: render_structured_json()"); render(false); }, 1550);
+        setTimeout(() => {
+          app.qaPhase = "idle";
+          app.wifi = "LP 休眠";
+          addLog("HttpClient closed -> WifiStation enter LP");
+          render(true);
+        }, 1950);
+      } else {
+        app.qaPhase = "loading";
+        app.qaStep = 1;
+        app.wifi = "已连 TP-LINK";
+        addLog(`QA_PRESET[${qaIdx}] -> WifiStation resumed`);
+        render(true);
+        setTimeout(() => { app.qaStep = 2; render(false); }, 380);
+        setTimeout(() => { app.qaStep = 3; render(false); }, 760);
+        setTimeout(() => {
+          app.qaPhase = "idle";
+          app.wifi = "LP 休眠";
+          addLog("Structured JSON rendered -> Wi-Fi LP");
+          render(true);
+        }, 1150);
+      }
+    }
+
+    function switchTab(t) {
+      app.detailStock = null;
+      app.tab = t;
+      addLog(`NAV -> ${t.toUpperCase()}`);
+      render(true);
+    }
+
+    function handlePrevKey() {
+      if (app.detailStock) {
+        app.detailStock = null;
+        addLog("KEY_GREY_L -> EXIT_DETAIL");
+        render(true);
+        return;
+      }
+      if (app.tab === "rankings") {
+        app.rankIdx = (app.rankIdx - 1 + DATA.rankings.length) % DATA.rankings.length;
+        addLog(`KEY_GREY_L -> RANK[${app.rankIdx}]`);
+        render(true);
+      } else if (app.tab === "qa") {
+        if (app.qaPage > 0) { app.qaPage -= 1; addLog("KEY_GREY_L -> QA_PREV_PAGE"); render(true); }
+      } else if (app.tab === "signals") {
+        app.signalFilterHigh = !app.signalFilterHigh;
+        addLog("KEY_GREY_L -> TOGGLE_SIGNAL_FILTER");
+        render(true);
+      } else {
+        const order = ["watch", "rankings", "qa", "signals"];
+        switchTab(order[(order.indexOf(app.tab) - 1 + 4) % 4]);
+      }
+    }
+
+    function handleNextKey() {
+      if (app.detailStock) return;
+      if (app.tab === "rankings") {
+        app.rankIdx = (app.rankIdx + 1) % DATA.rankings.length;
+        addLog(`KEY_GREY_R -> RANK[${app.rankIdx}]`);
+        render(true);
+      } else if (app.tab === "qa") {
+        const max = DATA.qaItems[app.qaIdx].pages.length - 1;
+        if (app.qaPage < max) { app.qaPage += 1; addLog("KEY_GREY_R -> QA_NEXT_PAGE"); render(true); }
+      } else if (app.tab === "signals") {
+        app.signalFilterHigh = !app.signalFilterHigh;
+        addLog("KEY_GREY_R -> TOGGLE_SIGNAL_FILTER");
+        render(true);
+      } else {
+        const order = ["watch", "rankings", "qa", "signals"];
+        switchTab(order[(order.indexOf(app.tab) + 1) % 4]);
+      }
+    }
+
+    // Event bindings
+    document.addEventListener("click", (e) => {
+      const st = e.target.closest("[data-screen-tab]");
+      if (st) { switchTab(st.dataset.screenTab); return; }
+
+      const nav = e.target.closest("[data-nav]");
+      if (nav) { switchTab(nav.dataset.nav); return; }
+
+      const mode = e.target.closest("[data-mode]");
+      if (mode) {
+        app.mode = mode.dataset.mode;
+        app.detailStock = null;
+        if (app.mode === "empty" || app.mode === "error") app.tab = "watch";
+        app.wifi = (app.mode === "offline" || app.mode === "error") ? "离线" : "LP 休眠";
+        addLog(`MODE -> ${app.mode.toUpperCase()}`);
+        render(true);
+        return;
+      }
+
+      const rk = e.target.closest("[data-rank-idx]");
+      if (rk) {
+        app.rankIdx = Number(rk.dataset.rankIdx);
+        addLog(`RANK_TAB -> ${DATA.rankings[app.rankIdx].title}`);
+        render(true);
+        return;
+      }
+
+      const openS = e.target.closest("[data-open-stock]");
+      if (openS) {
+        const parts = openS.dataset.openStock.split(":");
+        if (parts[0] === "watch") app.detailStock = DATA.watchlist[Number(parts[1])];
+        else app.detailStock = DATA.rankings[Number(parts[1])].items[Number(parts[2])];
+        addLog(`OPEN_DETAIL -> ${app.detailStock.name}`);
+        render(true);
+        return;
+      }
+
+      const qp = e.target.closest("[data-qa-pick]");
+      if (qp) { runQaFlow(Number(qp.dataset.qaPick), false); return; }
+
+      const qpg = e.target.closest("[data-qa-page]");
+      if (qpg) {
+        const next = app.qaPage + Number(qpg.dataset.qaPage);
+        const max = DATA.qaItems[app.qaIdx].pages.length - 1;
+        if (next >= 0 && next <= max) { app.qaPage = next; render(true); }
+        return;
+      }
+
+      const act = e.target.closest("[data-action]");
+      if (act) {
+        const a = act.dataset.action;
+        if (a === "close-detail") { app.detailStock = null; addLog("CLOSE_DETAIL"); render(true); }
+        else if (a === "voice-qa") { runQaFlow(3, true); }
+        else if (a === "toggle-signal-filter") { app.signalFilterHigh = !app.signalFilterHigh; addLog("SIGNAL_FILTER toggled"); render(true); }
+        else if (a === "retry") { app.mode = "intraday"; app.wifi = "LP 休眠"; addLog("NET_RETRY -> OK"); render(true, true); }
+        else if (a === "use-cache") { app.mode = "offline"; addLog("FALLBACK -> OFFLINE_CACHE"); render(true); }
+        return;
+      }
+    });
+
+    document.getElementById("toggleSpecBtn").addEventListener("click", () => {
+      app.specOverlay = !app.specOverlay;
+      addLog(`LVGL_SPEC_OVERLAY -> ${app.specOverlay ? "ON" : "OFF"}`);
+      render(false);
+    });
+    document.getElementById("fullRefreshBtn").addEventListener("click", () => {
+      addLog("MANUAL -> EPD_GC16_FULL_REFRESH");
+      triggerRefresh(true);
+    });
+
+    // Orange button supports short click (refresh) & long press (voice QA)
+    let orangeTimer = null, orangeLong = false;
+    const orangeBtn = document.getElementById("btnOrange");
+    orangeBtn.addEventListener("pointerdown", () => {
+      orangeLong = false;
+      orangeBtn.classList.add("pressing");
+      orangeTimer = setTimeout(() => {
+        orangeLong = true;
+        runQaFlow(3, true);
+      }, 450);
+    });
+    orangeBtn.addEventListener("pointerup", () => {
+      clearTimeout(orangeTimer);
+      orangeBtn.classList.remove("pressing");
+      if (!orangeLong) {
+        addLog("KEY_ORANGE_SHORT -> PARTIAL_REFRESH");
+        render(true);
+      }
+    });
+    orangeBtn.addEventListener("pointerleave", () => { clearTimeout(orangeTimer); orangeBtn.classList.remove("pressing"); });
+
+    document.getElementById("btnGreyL").addEventListener("click", handlePrevKey);
+    document.getElementById("btnGreyR").addEventListener("click", handleNextKey);
+    document.getElementById("simPrevKey").addEventListener("click", handlePrevKey);
+    document.getElementById("simNextKey").addEventListener("click", handleNextKey);
+    document.getElementById("simVoiceHold").addEventListener("click", () => runQaFlow(3, true));
+
+    const tabOrder = ["watch", "rankings", "qa", "signals"];
+    document.getElementById("btnSideUp").addEventListener("click", () => {
+      const i = tabOrder.indexOf(app.tab);
+      switchTab(tabOrder[(i - 1 + 4) % 4]);
+    });
+    document.getElementById("btnSideDown").addEventListener("click", () => {
+      const i = tabOrder.indexOf(app.tab);
+      switchTab(tabOrder[(i + 1) % 4]);
+    });
+    document.getElementById("btnSideMid").addEventListener("click", () => {
+      addLog("KEY_SIDE_MID -> EPD_GC16_CLEAR");
+      triggerRefresh(true);
+    });
+
+    // URL params for verification (?tab=watch|rankings|qa|signals&spec=1&detail=1&mode=...)
+    const sp = new URLSearchParams(location.search);
+    if (["watch", "rankings", "qa", "signals"].includes(sp.get("tab"))) app.tab = sp.get("tab");
+    if (["closed", "intraday", "offline", "empty", "error"].includes(sp.get("mode"))) app.mode = sp.get("mode");
+    if (sp.get("spec") === "1") app.specOverlay = true;
+    if (sp.get("detail") === "1") app.detailStock = DATA.watchlist[0];
+
+    addLog("BOOT: ESP32-S3 StockUI v2.0 (A+B Fused)");
+    addLog("MEM: PSRAM 12.8MB | RAM 84KB | DMA 52KB");
+    render(false);
+  </script>
+</body>
+</html>
