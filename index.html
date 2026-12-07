@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>高能看股 · 墨水屏终端与管理后台一体化原型</title>
+  <title>高能看股 · 墨水屏终端与管理后台原型</title>
   <style>
     :root {
       --bg: #f5f7fa;
@@ -12,7 +12,6 @@
       --ink-2: #374151;
       --muted: #6b7280;
       --border: #e5e7eb;
-      --border-light: #f1f3f6;
       --primary: #2563eb;
       --primary-bg: #eff6ff;
       --primary-border: #bfdbfe;
@@ -34,24 +33,24 @@
       line-height: 1.45;
     }
     h1, h2, h3, h4, p { margin: 0; }
-    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button, input, select { font-family: inherit; color: inherit; }
     button { cursor: pointer; background: transparent; border: 0; padding: 0; }
     .tnum { font-variant-numeric: tabular-nums; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
 
-    /* ==================== TOP PORTAL SWITCHER (MATCHING USER REFERENCE) ==================== */
+    /* ==================== TOP HEADER (2-PILL SWITCHER MATCHING REFERENCE) ==================== */
     .global-header {
       position: sticky; top: 0; z-index: 50;
       height: 58px; background: var(--white);
       border-bottom: 1px solid var(--border);
-      padding: 0 20px;
-      display: grid; grid-template-columns: 240px 1fr 240px; align-items: center; gap: 12px;
+      padding: 0 22px;
+      display: grid; grid-template-columns: 260px 1fr 260px; align-items: center; gap: 12px;
     }
-    @media (max-width: 960px) {
-      .global-header { height: auto; padding: 10px 12px; grid-template-columns: 1fr; justify-items: center; gap: 8px; }
+    @media (max-width: 900px) {
+      .global-header { height: auto; padding: 10px 14px; grid-template-columns: 1fr; justify-items: center; gap: 8px; }
       .gh-left, .gh-right { width: 100%; justify-content: center; }
     }
-    .gh-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .gh-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .gh-logo {
       width: 28px; height: 28px; border-radius: 7px;
       background: #141412; color: #f6f6f0;
@@ -60,17 +59,15 @@
     .gh-name { font-size: 14px; font-weight: 700; white-space: nowrap; }
     .gh-ver { font-size: 11px; color: var(--muted); white-space: nowrap; }
 
-    /* Pill segmented switcher matching uploaded screenshot */
     .portal-track {
       justify-self: center;
       display: inline-flex; align-items: center; gap: 4px;
       padding: 4px; border-radius: 9999px;
       background: #eef1f6;
-      max-width: 100%; overflow-x: auto;
     }
     .portal-pill {
       display: inline-flex; align-items: center; gap: 7px;
-      padding: 7px 18px; border-radius: 9999px;
+      padding: 7px 22px; border-radius: 9999px;
       font-size: 13.5px; font-weight: 500; color: #4b5563;
       white-space: nowrap; transition: all 0.16s ease;
     }
@@ -79,9 +76,8 @@
       background: #ffffff; color: var(--primary); font-weight: 600;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04);
     }
-    @media (max-width: 520px) {
-      .portal-pill { padding: 6px 10px; font-size: 11.5px; gap: 4px; }
-      .portal-pill svg { width: 13px; height: 13px; }
+    @media (max-width: 480px) {
+      .portal-pill { padding: 7px 16px; font-size: 12.5px; }
     }
 
     .gh-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
@@ -102,18 +98,16 @@
     .btn:hover { background: #f9fafb; border-color: #d1d5db; color: var(--ink); }
     .btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn.primary:hover { background: #1d4ed8; }
-    .btn.dark { background: #141412; color: #f5f4ef; border-color: #141412; }
-    .btn.dark:hover { background: #2b2b27; }
     .btn.accent { background: var(--hw-orange); color: #fff; border-color: #c24b1d; }
     .btn.accent:hover { background: #c94e20; }
     .btn.sm { padding: 4px 9px; font-size: 11.5px; border-radius: 5px; }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    .input, .select {
+    .input {
       height: 35px; padding: 0 11px; border: 1px solid #d1d5db; border-radius: 7px;
       background: var(--white); font-size: 12.5px; color: var(--ink); outline: none;
     }
-    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+    .input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
 
     .tag {
       display: inline-flex; align-items: center; gap: 4px;
@@ -125,25 +119,22 @@
     .tag.err { background: var(--err-bg); color: var(--err); border: 1px solid #fecaca; }
     .tag.gray { background: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; }
 
-    /* ==================== PORTAL 1: TERMINAL + PHONE APP ==================== */
-    .terminal-stage {
-      max-width: 1220px; margin: 0 auto; padding: 22px 20px 44px;
-      display: flex; flex-direction: column; gap: 18px;
-    }
-    .stage-toolbar {
-      background: var(--white); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .device-duo {
-      display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 28px; align-items: start;
-    }
-    @media (max-width: 920px) { .device-duo { grid-template-columns: 1fr; justify-items: center; } }
+    .switch { width: 38px; height: 21px; border-radius: 999px; background: #d1d5db; position: relative; transition: background 0.15s; flex-shrink: 0; }
+    .switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+    .switch.on { background: var(--primary); }
+    .switch.on::after { transform: translateX(17px); }
 
-    .device-box { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+    /* ==================== PORTAL 1: 墨水屏终端 ==================== */
+    .terminal-stage {
+      max-width: 1140px; margin: 0 auto; padding: 22px 20px 44px;
+      display: grid; grid-template-columns: 368px minmax(0, 1fr); gap: 26px; align-items: start;
+    }
+    @media (max-width: 900px) { .terminal-stage { grid-template-columns: 1fr; justify-items: center; } }
+
+    .device-box { display: flex; flex-direction: column; align-items: center; gap: 11px; width: 100%; }
     .device-caption { width: 332px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
     .device-caption b { color: var(--ink); font-size: 13px; }
 
-    /* 4-inch Monochrome E-Ink Chassis */
     .hw-shell {
       position: relative; width: 332px;
       background: linear-gradient(155deg, #e7e7e3 0%, #d2d2cd 100%);
@@ -185,32 +176,10 @@
     .ek-tag { font-size: 8.5px; padding: 0 3.5px; border: 1px solid rgba(20,20,18,0.48); line-height: 13px; flex-shrink: 0; }
     .hatch-mid { background: repeating-linear-gradient(-45deg, #6e6d65, #6e6d65 2px, #eae9e2 2px, #eae9e2 4px); }
 
-    /* Companion Phone Frame + Voice Panel */
-    .companion-grid { display: grid; grid-template-columns: 356px minmax(0, 1fr); gap: 18px; width: 100%; align-items: start; }
-    @media (max-width: 1180px) { .companion-grid { grid-template-columns: 1fr; } }
+    .term-controls { width: 100%; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-    .phone-frame {
-      width: 100%; max-width: 356px; margin: 0 auto;
-      background: #1f242d; border-radius: 34px; padding: 11px;
-      box-shadow: 0 18px 36px rgba(15,23,42,0.16);
-    }
-    .phone-screen {
-      background: #f5f7fa; border-radius: 24px; overflow: hidden;
-      min-height: 556px; display: flex; flex-direction: column;
-    }
-    .phone-notch { height: 24px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 10.5px; font-weight: 600; }
-    .phone-appbar { background: #fff; padding: 8px 14px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-    .phone-body { flex: 1; padding: 11px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; max-height: 468px; }
-    .phone-tabs { background: #fff; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); height: 46px; }
-    .phone-tab { font-size: 11px; font-weight: 500; color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-    .phone-tab.active { color: var(--primary); font-weight: 700; }
-    .p-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 11px; }
-
-    /* ==================== PORTAL 2 & 3: FULL-SCREEN ENTERPRISE ADMIN ==================== */
-    .admin-shell {
-      display: grid; grid-template-columns: 226px minmax(0, 1fr);
-      min-height: calc(100vh - 58px);
-    }
+    /* ==================== PORTAL 2: UNIFIED ADMIN CONSOLE ==================== */
+    .admin-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: calc(100vh - 58px); }
     @media (max-width: 860px) { .admin-shell { grid-template-columns: 1fr; } }
 
     .admin-sidebar {
@@ -219,9 +188,12 @@
     }
     @media (max-width: 860px) {
       .admin-sidebar { border-right: 0; border-bottom: 1px solid var(--border); padding: 10px 12px; }
-      .side-menu { display: flex; flex-wrap: wrap; gap: 6px; }
-      .side-foot { display: none; }
+      .side-groups { display: flex; flex-wrap: wrap; gap: 6px; }
+      .side-group-label, .side-foot { display: none; }
+      .side-group { display: contents; }
+      .side-item { width: auto; margin-bottom: 0; padding: 7px 10px; font-size: 12px; }
     }
+    .side-group { margin-bottom: 14px; }
     .side-group-label { font-size: 11px; font-weight: 600; color: #9ca3af; padding: 0 10px 6px; letter-spacing: 0.03em; }
     .side-item {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -248,10 +220,7 @@
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
-    .kpi-card {
-      background: var(--white); border: 1px solid var(--border); border-radius: 11px;
-      padding: 15px 16px; display: flex; flex-direction: column; gap: 6px;
-    }
+    .kpi-card { background: var(--white); border: 1px solid var(--border); border-radius: 11px; padding: 15px 16px; display: flex; flex-direction: column; gap: 6px; }
     .kpi-label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
     .kpi-val { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
     .kpi-delta { font-size: 11.5px; color: var(--ok); }
@@ -270,22 +239,17 @@
     .tbl th { text-align: left; padding: 9px 10px; background: #f8fafc; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 600; font-size: 11.5px; white-space: nowrap; }
     .tbl td { padding: 10px; border-bottom: 1px solid #f1f3f6; vertical-align: middle; }
     .tbl tr:hover td { background: #fafbfd; }
+    .tbl tr.selected-row td { background: #eff6ff; }
 
-    .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 120px; padding-top: 12px; }
-    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
-    .bar-fill { width: 100%; max-width: 34px; border-radius: 5px 5px 0 0; background: var(--primary); opacity: 0.85; transition: height 0.2s; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 126px; padding-top: 12px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; justify-content: flex-end; }
+    .bar-fill { width: 100%; max-width: 34px; border-radius: 5px 5px 0 0; background: var(--primary); opacity: 0.88; }
     .bar-lbl { font-size: 10.5px; color: var(--muted); }
     .bar-val { font-size: 10.5px; font-weight: 600; color: var(--ink-2); }
 
-    .code-pane {
-      background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 12px;
-      font-size: 11.5px; line-height: 1.55; overflow-x: auto; white-space: pre-wrap; margin: 0;
-    }
-
-    .switch { width: 38px; height: 21px; border-radius: 999px; background: #d1d5db; position: relative; transition: background 0.15s; flex-shrink: 0; }
-    .switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; transition: transform 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
-    .switch.on { background: var(--primary); }
-    .switch.on::after { transform: translateX(17px); }
+    .code-pane { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 12px; font-size: 11.5px; line-height: 1.55; overflow-x: auto; white-space: pre-wrap; margin: 0; }
+    .latency-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; font-size: 10.5px; font-weight: 600; color: #fff; }
+    .latency-seg { display: flex; align-items: center; justify-content: center; white-space: nowrap; padding: 0 6px; }
 
     .toast-bar {
       position: fixed; right: 20px; bottom: 20px; z-index: 80;
@@ -302,42 +266,36 @@
 </head>
 <body>
 
-  <!-- TOP NAVIGATION BAR MATCHING REFERENCE SCREENSHOT -->
+  <!-- TOP NAVIGATION BAR: PURE 2-PORTAL SWITCHER (NO APP, NO MULTI-TENANT) -->
   <header class="global-header">
     <div class="gh-left">
       <div class="gh-logo">高</div>
       <div>
         <div class="gh-name">高能看股 · 墨水屏产品</div>
-        <div class="gh-ver">一期全量交付 · 交互演示原型</div>
+        <div class="gh-ver">4 寸墨水屏终端 × 统一 Web 管理后台</div>
       </div>
     </div>
 
-    <nav class="portal-track" id="portalTrack" aria-label="三端工作台切换">
+    <nav class="portal-track" aria-label="墨水屏终端与管理后台切换">
       <button class="portal-pill" data-portal="terminal">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
-        <span>终端与 App</span>
+        <span>墨水屏终端</span>
       </button>
-      <button class="portal-pill active" data-portal="biz">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1M10 21v-3h4v3"/></svg>
-        <span>业务管理后台</span>
-      </button>
-      <button class="portal-pill" data-portal="ops">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 3 3 8 12 13 21 8 12 3"/><polyline points="3 13 12 18 21 13"/><polyline points="3 17.5 12 22 21 17.5"/></svg>
-        <span>运营方管理后台</span>
+      <button class="portal-pill active" data-portal="admin">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+        <span>管理后台</span>
       </button>
     </nav>
 
     <div class="gh-right">
-      <span class="sync-chip"><span class="sync-dot"></span>三端数据实时互通</span>
+      <span class="sync-chip"><span class="sync-dot"></span>端云数据实时互通</span>
     </div>
   </header>
 
-  <!-- MAIN VIEWPORT HOST -->
   <div id="appHost"></div>
   <div id="toast" class="toast-bar"></div>
 
   <script>
-    /* ==================== SHARED REACTIVE PRODUCT STATE ==================== */
     const CATALOG = [
       { code: "300750", name: "宁德时代", py: "ndsd", price: "212.80", pct: "-3.27%", dir: -1, tag: "持仓", turn: "1.86%", vol: "89.2亿", high: "219.40", low: "211.90", series: [224,222,220,218.5,219.2,215.4,212.8], brief: "新能源权重回调，主力资金净流出 12.4 亿，回踩 20 日均线支撑。" },
       { code: "600410", name: "华胜天成", py: "hstc", price: "26.18", pct: "+10.00%", dir: 1, tag: "涨停", turn: "18.4%", vol: "48.1亿", high: "26.18", low: "23.95", series: [21.2,21.8,22.4,23.1,23.8,24.9,26.18], brief: "午后封板涨停，算力应用题材发酵，高换手资金承接强。" },
@@ -382,39 +340,39 @@
     ];
 
     const state = {
-      portal: "biz",         // terminal | biz | ops (starts on 业务管理后台 like user's screenshot!)
-      bizMenu: "overview",   // overview | devices | market | asr | compliance
-      opsMenu: "channels",   // channels | ota | quota | audit
+      portal: "admin",       // terminal | admin
+      adminMenu: "overview", // overview | devices | asr | compliance | market | ota | logs
 
-      // Terminal + Phone App state
-      phoneTab: "watchlist", // watchlist | provision | voice
+      // E-Ink terminal state
       einkTab: "watch",      // watch | rankings | qa | signals
       detailCode: null,
       rankIdx: 0,
       signalHighOnly: false,
       specOverlay: false,
       provisioned: true,
-      provStep: 3,
       duCount: 0,
       lastRefresh: "GC16",
       wifiState: "LP休眠",
-      phoneSearch: "",
 
-      // Shared Business Data (mutated in Admin or Phone, reflected everywhere!)
-      marketMode: "closed",  // closed | intraday | auction | offline
+      // Shared Business Config & Data
+      marketMode: "closed",
       disclaimer: "量化客观指标整理 · 仅供参考，不构成投资建议",
       blockRecommend: true,
       stripMarkdown: true,
       quickPrompts: ["今日大盘", "热点资金", "盘后复盘"],
 
-      devices: [
-        { sn: "EINK-2026-001", user: "殷海东 (演示机)", channel: "高能联合首批", status: "LP休眠", fw: "v2.0.0-ab", ram: "84 KB", dma: "52 KB", battery: "100%", active: true },
-        { sn: "EINK-2026-002", user: "方涛 (工程机)", channel: "内部研发测试", status: "在线", fw: "v2.0.0-ab", ram: "81 KB", dma: "49 KB", battery: "96%", active: true },
-        { sn: "EINK-2026-003", user: "大海 (串口调试)", channel: "内部研发测试", status: "在线", fw: "v2.0.0-rc2", ram: "78 KB", dma: "47 KB", battery: "100%", active: true },
-        { sn: "EINK-2026-004", user: "未绑定样机 #04", channel: "声云自有渠道", status: "待配网", fw: "v2.0.0-ab", ram: "--", dma: "--", battery: "88%", active: false },
-        { sn: "EINK-2026-005", user: "高能渠道评审机", channel: "高能联合首批", status: "离线", fw: "v1.9.4", ram: "74 KB", dma: "44 KB", battery: "62%", active: true }
-      ],
+      selectedSn: "EINK-2026-001",
       devFilter: "",
+      adminStockSearch: "",
+      logFilter: "ALL",
+
+      devices: [
+        { sn: "EINK-2026-001", user: "殷海东 (演示真机)", bindStatus: "已配网", net: "LP休眠", fw: "v2.0.0-ab", font: "全量字库 v2", ram: "84 KB", dma: "52 KB", battery: "100%", wifi: "TP-LINK_51DE", lastSync: "16:15" },
+        { sn: "EINK-2026-002", user: "方涛 (评审样机)", bindStatus: "已配网", net: "在线", fw: "v2.0.0-ab", font: "全量字库 v2", ram: "81 KB", dma: "49 KB", battery: "96%", wifi: "Office-5G", lastSync: "16:12" },
+        { sn: "EINK-2026-003", user: "大海 (串口调试机)", bindStatus: "已配网", net: "在线", fw: "v2.0.0-rc2", font: "全量字库 v2", ram: "78 KB", dma: "47 KB", battery: "100%", wifi: "TP-LINK_51DE", lastSync: "16:10" },
+        { sn: "EINK-2026-004", user: "新机 #04", bindStatus: "待配网", net: "离线", fw: "v2.0.0-ab", font: "全量字库 v2", ram: "--", dma: "--", battery: "88%", wifi: "--", lastSync: "--" },
+        { sn: "EINK-2026-005", user: "内测机 #05", bindStatus: "已配网", net: "离线", fw: "v1.9.4-demo", font: "旧版精简字库", ram: "74 KB", dma: "44 KB", battery: "62%", wifi: "Home-WiFi", lastSync: "昨日 15:02" }
+      ],
 
       watchlist: [
         { code: "300750", tag: "持仓" },
@@ -434,6 +392,20 @@
       ],
       asrTestInput: "随缘科技今天为什么涨停了？",
       asrTestResult: null,
+      termVoiceInput: "随缘科技今天为什么涨停了？",
+
+      otaList: [
+        { ver: "v2.0.0-ab", desc: "A+B 报刊极简 UI + 6 键映射 + BFF 结构化 JSON 接入", font: "GB2312+A股生僻字 v2 (1.1MB PSRAM)", coverage: "80% (4/5 台)", status: "线上稳定" },
+        { ver: "v2.1.0-voice", desc: "长按橙键录音 + 并行唤醒 Wi-Fi + 声云语音问股/语音加自选", font: "GB2312+A股生僻字 v2 (1.1MB PSRAM)", coverage: "内测待发布", status: "灰度中" },
+        { ver: "v1.9.4-demo", desc: "早期直连样机固件（存在 15:60 / 缺字 / Markdown 裸露）", font: "旧版精简字库（缺「燧」等字）", coverage: "20% (1/5 台)", status: "待升级" }
+      ],
+
+      logs: [
+        { time: "16:15:08", sn: "EINK-2026-001", type: "语音问股", summary: "随缘科技 → 燧原科技今天涨停原因", action: "声云热词纠偏 + BFF分页清洗", ms: "6.2s", result: "正常" },
+        { time: "16:11:24", sn: "EINK-2026-002", type: "合规拦截", summary: "问句命中「明天必涨推荐」", action: "拦截荐股词，降级返回客观量能复盘", ms: "1.1s", result: "已拦截" },
+        { time: "16:04:51", sn: "EINK-2026-001", type: "自选同步", summary: "终端语音添加自选「宁德时代」", action: "写入绑定库 + 局刷同步首页", ms: "0.42s", result: "正常" },
+        { time: "15:01:10", sn: "EINK-2026-003", type: "异常清洗", summary: "上游返回 tool_start 与开盘 15:60", action: "BFF 拦截协议字段并修正已收盘态", ms: "0.08s", result: "已清洗" }
+      ],
 
       voiceStage: 0,
       voiceRaw: "",
@@ -469,26 +441,7 @@
             note: "量化客观指标整理 · 仅供参考，不构成投资建议"
           }
         ]
-      },
-
-      auditLogs: [
-        { time: "18:42:11", sn: "EINK-2026-001", type: "语音问股", query: "随缘科技 → 燧原科技今天涨停原因", action: "热词纠偏 + Markdown清洗", ms: "6.4s", status: "正常" },
-        { time: "18:35:04", sn: "EINK-2026-002", type: "合规拦截", query: "明天推荐买哪只必定涨停？", action: "触发荐股词拦截 → 转客观复盘", ms: "1.2s", status: "已拦截" },
-        { time: "18:20:49", sn: "EINK-2026-001", type: "自选同步", query: "H5 更新自选股（5 只）", action: "写入 SQLite + 下发局刷", ms: "0.18s", status: "正常" },
-        { time: "16:15:02", sn: "EINK-2026-003", type: "异常清洗", query: "上游返回 tool_start + 15:60", action: "BFF 拦截协议字段并修正收盘态", ms: "0.09s", status: "已清洗" }
-      ],
-
-      channels: [
-        { name: "高能联合首批（定制版）", quota: "2,000 台", active: 642, bindRate: "89.4%", asrPlan: "声云热词增强", status: "运行中" },
-        { name: "声云自有电商渠道", quota: "5,000 台", active: 1128, bindRate: "84.1%", asrPlan: "声云热词增强", status: "运行中" },
-        { name: "内部研发测试批次", quota: "50 台", active: 18, bindRate: "94.4%", asrPlan: "内部联调通道", status: "联调中" }
-      ],
-
-      otaReleases: [
-        { ver: "v2.0.0-ab", target: "ESP32-S3 固件", font: "GB2312+A股生僻字 v2", roll: "100% 灰度完成", size: "1.84 MB", status: "线上稳定" },
-        { ver: "v2.1.0-voice", target: "ESP32-S3 固件", font: "GB2312+A股生僻字 v2", roll: "10% 内测灰度", size: "1.92 MB", status: "灰度中" },
-        { ver: "v1.9.4-demo", target: "ESP32-S3 旧版", font: "精简字库（缺生僻字）", roll: "待淘汰", size: "1.52 MB", status: "已弃用" }
-      ]
+      }
     };
 
     const SVG = {
@@ -500,12 +453,11 @@
       starE: `<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><path d="M6 1.4l1.3 2.8 3 .4-2.2 2.1.5 3L6 8.3 3.4 9.7l.5-3-2.2-2.1 3-.4L6 1.4z"/></svg>`,
       icDash: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>`,
       icDev: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2.5"/><circle cx="10" cy="18" r="1" fill="currentColor"/></svg>`,
-      icChart: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4 17 9 11 13 14 20 6"/><polyline points="15 6 20 6 20 11"/></svg>`,
       icVoice: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v4M8 21h8"/></svg>`,
       icShield: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-3z"/><polyline points="9 12 11 14 15 10"/></svg>`,
-      icLayers: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 3 3 8 12 13 21 8 12 3"/><polyline points="3 13 12 18 21 13"/></svg>`,
-      icUpload: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>`,
-      icCpu: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></svg>`
+      icChart: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="4 17 9 11 13 14 20 6"/><polyline points="15 6 20 6 20 11"/></svg>`,
+      icOta: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>`,
+      icLog: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`
     };
 
     let toastTimer = null;
@@ -514,7 +466,13 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function pushLog(type, summary, action, ms = "0.14s", result = "正常") {
+      const now = new Date();
+      const ts = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}:${String(now.getSeconds()).padStart(2,"0")}`;
+      state.logs.unshift({ time: ts, sn: "EINK-2026-001", type, summary, action, ms, result });
     }
 
     function badgeHtml(pct, dir) {
@@ -622,7 +580,6 @@
       el.classList.add(full ? "refresh-gc16" : "refresh-du");
     }
 
-    /* ==================== PORTAL 1: 终端与 App ==================== */
     function renderSparkline(series, dir) {
       const w = 264, h = 62, pad = 8;
       const min = Math.min(...series), max = Math.max(...series), span = max - min || 1;
@@ -631,6 +588,7 @@
       return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="width:100%;display:block;"><line x1="${pad}" y1="${pts[0][1]}" x2="${w-pad}" y2="${pts[0][1]}" stroke="#141412" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 3"/><polyline fill="none" stroke="#141412" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>p.join(",")).join(" ")}"/><circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${dir>=0?"#141412":"#eae9e2"}" stroke="#141412" stroke-width="1.8"/></svg>`;
     }
 
+    /* ==================== PORTAL 1: 墨水屏终端（无 App，端上直操 + 语音加自选） ==================== */
     function buildEinkInnerHtml() {
       const isOff = state.marketMode === "offline" || !state.provisioned;
       const midClock = !state.provisioned ? "待配网" :
@@ -639,35 +597,33 @@
         state.voiceStage === 3 ? "高小能分析中" :
         state.marketMode === "intraday" ? "14:32" : state.marketMode === "auction" ? "09:22" : "16:15";
 
-      const statusHtml = `
-        <div class="ek-status">
-          <span style="display:flex;align-items:center;gap:5px;font-weight:600;">${isOff ? SVG.wifiOff : SVG.wifi}<span style="font-size:9.5px;">${!state.provisioned ? "配网" : isOff ? "离线" : "看股"}</span></span>
-          <span class="tnum" style="font-weight:700;">${midClock}</span>
-          <span class="tnum" style="display:flex;align-items:center;gap:4px;font-weight:600;">100%${SVG.bat}</span>
-        </div>
-      `;
+      const statusHtml = `<div class="ek-status"><span style="display:flex;align-items:center;gap:5px;font-weight:600;">${isOff?SVG.wifiOff:SVG.wifi}<span style="font-size:9.5px;">${!state.provisioned?"配网":isOff?"离线":"看股"}</span></span><span class="tnum" style="font-weight:700;">${midClock}</span><span class="tnum" style="display:flex;align-items:center;gap:4px;font-weight:600;">100%${SVG.bat}</span></div>`;
 
       if (!state.provisioned) {
         return statusHtml + `
           <div class="ek-body" style="justify-content:center;align-items:center;text-align:center;gap:12px;padding:18px;">
-            <div style="font-size:14px;font-weight:800;">首次开机 · 扫码配网绑定</div>
+            <div style="font-size:14px;font-weight:800;">首次开机 · 扫码网页配网</div>
             <div style="width:110px;height:110px;border:2px solid #141412;padding:7px;background:#f7f6f0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:2px;">
               ${[1,1,1,0,1, 1,0,1,1,0, 1,1,1,0,1, 0,1,0,1,1, 1,0,1,1,1].map(v => `<div style="background:${v?"#141412":"transparent"};"></div>`).join("")}
             </div>
             <div class="mono" style="font-size:11px;font-weight:700;padding:2px 8px;border:1px solid #141412;">SN: EINK-2026-001</div>
-            <div style="font-size:10.5px;color:#4a4942;line-height:1.5;">使用右侧手机 App 扫描二维码<br/>自动完成 BLE 配网与自选同步</div>
+            <div style="font-size:10.5px;color:#4a4942;line-height:1.5;">免装任何 App · 浏览器扫码配 Wi-Fi<br/>配网后可在终端语音或后台管理自选</div>
           </div>
-          <div class="ek-keybar"><span>● 等待手机端配网</span><span>BLE 广播中</span></div>
+          <div class="ek-keybar"><span>● 扫码打开网页配网</span><span>热点 / BLE 就绪</span></div>
         `;
       }
 
+      // Stock Quick View — NOW WITH ON-DEVICE ☆/★ WATCHLIST TOGGLE (No App needed!)
       if (state.detailCode && byCode[state.detailCode]) {
         const s = byCode[state.detailCode];
+        const isWatched = state.watchlist.some(w => w.code === s.code);
         return statusHtml + `
           <div style="height:36px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #141412;flex-shrink:0;">
             <button data-act="ek-close-detail" style="font-size:11.5px;font-weight:700;">‹ 返回</button>
             <span class="mono" style="font-size:11px;color:#4a4942;">${s.code}</span>
-            <span class="ek-tag" style="font-weight:700;">${s.tag}</span>
+            <button data-act="ek-toggle-watch" data-code="${s.code}" style="padding:2px 7px;font-size:10px;font-weight:700;border:1px solid #141412;${isWatched?"background:#141412;color:#f2f1eb;":"background:transparent;color:#141412;"}">
+              ${isWatched ? "★ 已自选" : "☆ 加自选"}
+            </button>
           </div>
           <div class="ek-body" style="padding-top:8px;padding-bottom:8px;">
             <div style="display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid rgba(20,20,18,0.3);">
@@ -698,7 +654,7 @@
       }
 
       const navHtml = `<div class="ek-nav">${[["watch","盯盘"],["rankings","榜单"],["qa","问股"],["signals","信号"]].map(([k,l]) => `<button data-ek-tab="${k}" class="${state.einkTab===k?"active":""}">${l}</button>`).join("")}</div>`;
-      let body = "", keybar = `<div class="ek-keybar"><span>● 短按刷新 · 长按语音问</span><span>侧键切页</span></div>`;
+      let body = "", keybar = `<div class="ek-keybar"><span>● 短按刷新 · 长按语音问/加自选</span><span>侧键切页</span></div>`;
 
       if (state.einkTab === "watch") {
         const stBadge = state.marketMode === "intraday"
@@ -716,13 +672,7 @@
               <span class="tnum" style="font-size:10px;font-weight:700;">额 1.82万亿</span>
             </div>
             <div style="height:80px;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:2px solid #141412;flex-shrink:0;">
-              ${INDICES.map((ix, i) => `
-                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;${i>0?"border-left:1px solid rgba(20,20,18,0.28);":""}">
-                  <span style="font-size:10px;font-weight:700;color:#3f3e38;">${ix.short}</span>
-                  <span class="tnum" style="font-size:14.5px;font-weight:800;line-height:1.2;margin:2px 0;">${ix.price}</span>
-                  ${badgeHtml(ix.pct, ix.dir)}
-                </div>
-              `).join("")}
+              ${INDICES.map((ix, i) => `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;${i>0?"border-left:1px solid rgba(20,20,18,0.28);":""}"><span style="font-size:10px;font-weight:700;color:#3f3e38;">${ix.short}</span><span class="tnum" style="font-size:14.5px;font-weight:800;line-height:1.2;margin:2px 0;">${ix.price}</span>${badgeHtml(ix.pct, ix.dir)}</div>`).join("")}
             </div>
             <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding:5px 0;">
               <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:4px;border-bottom:1px solid rgba(20,20,18,0.4);">
@@ -741,12 +691,8 @@
             </div>
             <div style="height:84px;padding:6px 0 4px;border-top:2px solid #141412;display:flex;flex-direction:column;justify-content:space-between;flex-shrink:0;">
               <div>
-                <div class="tnum" style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;margin-bottom:4px;">
-                  <span>涨 3508</span><span style="color:#55544d;">平 169</span><span>跌 1541</span>
-                </div>
-                <div style="height:10px;border:1px solid #141412;display:flex;overflow:hidden;">
-                  <div style="width:67%;background:#141412;"></div><div style="width:4%;" class="hatch-mid"></div><div style="width:29%;background:#eae9e2;"></div>
-                </div>
+                <div class="tnum" style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;margin-bottom:4px;"><span>涨 3508</span><span style="color:#55544d;">平 169</span><span>跌 1541</span></div>
+                <div style="height:10px;border:1px solid #141412;display:flex;overflow:hidden;"><div style="width:67%;background:#141412;"></div><div style="width:4%;" class="hatch-mid"></div><div style="width:29%;background:#eae9e2;"></div></div>
               </div>
               <div class="tnum" style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-top:1px solid rgba(20,20,18,0.2);padding-top:4px;font-size:10px;">
                 <div><span style="color:#55544d;">涨停</span> <b>83</b></div>
@@ -764,9 +710,7 @@
               <div style="display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #141412;">
                 ${RANKINGS.map((r, i) => `<button data-ek-rank="${i}" style="padding:4px 0;font-size:10.5px;${i>0?"border-left:1px solid #141412;":""}${state.rankIdx===i?"background:#141412;color:#f2f1eb;font-weight:700;":"font-weight:500;"}">${r.short}</button>`).join("")}
               </div>
-              <div style="display:flex;justify-content:space-between;padding:6px 0 4px;border-bottom:1px solid #141412;font-size:10px;">
-                <b>${rk.title}</b><span class="tnum" style="color:#55544d;">${state.rankIdx+1}/5 · 15:00 收盘</span>
-              </div>
+              <div style="display:flex;justify-content:space-between;padding:6px 0 4px;border-bottom:1px solid #141412;font-size:10px;"><b>${rk.title}</b><span class="tnum" style="color:#55544d;">${state.rankIdx+1}/5 · 15:00 收盘</span></div>
             </div>
             <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;">
               ${rk.codes.map((c, idx) => {
@@ -777,9 +721,7 @@
                 </button>`;
               }).join("")}
             </div>
-            <div style="height:22px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(20,20,18,0.22);font-size:9px;color:#55544d;">
-              <span>点个股进 7 日快查</span><span>全量汉字库无缺字</span>
-            </div>
+            <div style="height:22px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(20,20,18,0.22);font-size:9px;color:#55544d;"><span>点个股进快查可加自选</span><span>全量字库无缺字</span></div>
           </div>
         `;
         keybar = `<div class="ek-keybar"><span>● 短按刷新 · 长按语音问</span><span>灰键:切榜单</span></div>`;
@@ -843,150 +785,97 @@
     }
 
     function renderTerminalPortal() {
-      const q = state.phoneSearch.trim().toLowerCase();
-      const searchHits = CATALOG.filter(s => !q || s.name.toLowerCase().includes(q) || s.code.includes(q) || s.py.includes(q)).slice(0, 5);
-      const existing = new Set(state.watchlist.map(w => w.code));
-
-      let phoneContent = "";
-      if (state.phoneTab === "watchlist") {
-        phoneContent = `
-          <div class="p-card">
-            <div style="font-size:12px;font-weight:700;margin-bottom:6px;">搜索添加 A 股自选</div>
-            <div style="display:flex;gap:6px;margin-bottom:6px;">
-              <input id="phoneSearchInput" class="input" style="flex:1;height:32px;font-size:12px;" value="${state.phoneSearch}" placeholder="简称 / 代码 / 拼音（如 sykj）" />
-            </div>
-            ${searchHits.map(s => {
-              const has = existing.has(s.code);
-              return `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #f1f3f6;font-size:12px;">
-                <div><b>${s.name}</b> <span class="mono" style="font-size:10.5px;color:var(--muted);">${s.code}</span></div>
-                <button data-add-wl="${s.code}" class="btn sm ${has?"":"primary"}" ${has?"disabled":""}>${has?"已添加":"+ 加入"}</button>
-              </div>`;
-            }).join("")}
-          </div>
-          <div class="p-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span style="font-size:12px;font-weight:700;">已同步自选（${state.watchlist.length}/10）</span>
-              <span style="font-size:10.5px;color:var(--primary);">前 5 只直显左屏</span>
-            </div>
-            ${state.watchlist.map((w, idx) => {
-              const s = byCode[w.code] || { name: w.code, pct: "" };
-              return `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #f1f3f6;font-size:11.5px;">
-                <div style="display:flex;align-items:center;gap:5px;"><span class="tag ${idx<5?"blue":"gray"}" style="padding:1px 5px;font-size:10px;">#${idx+1}</span><b>${s.name}</b></div>
-                <div style="display:flex;gap:3px;">
-                  <button data-wl-tag="${idx}" class="btn sm" style="padding:2px 6px;">${w.tag}</button>
-                  <button data-wl-up="${idx}" class="btn sm" style="padding:2px 6px;" ${idx===0?"disabled":""}>↑</button>
-                  <button data-wl-del="${idx}" class="btn sm" style="padding:2px 6px;">×</button>
-                </div>
-              </div>`;
-            }).join("")}
-          </div>
-        `;
-      } else if (state.phoneTab === "provision") {
-        phoneContent = `
-          <div class="p-card" style="display:flex;flex-direction:column;gap:10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <b style="font-size:12.5px;">BLE + Wi-Fi 扫码配网</b>
-              <span class="tag ${state.provisioned?"ok":"warn"}">${state.provisioned?"已绑定":"待配网"}</span>
-            </div>
-            <div style="font-size:11.5px;color:var(--muted);line-height:1.5;">
-              1. 微信扫描墨水屏开机二维码<br/>
-              2. 自动读取设备 <span class="mono">EINK-2026-001</span><br/>
-              3. 下发 Wi-Fi（TP-LINK_51DE）完成绑定
-            </div>
-            <button data-act="sim-unprov" class="btn">切至全新未配网开机态</button>
-            <button data-act="sim-prov-ok" class="btn primary">模拟手机扫码一键绑定</button>
-          </div>
-        `;
-      } else {
-        phoneContent = `
-          <div class="p-card" style="display:flex;flex-direction:column;gap:8px;">
-            <b style="font-size:12.5px;">声云 ASR 语音问股模拟</b>
-            <div style="font-size:11px;color:var(--muted);">点选带错音/俗称的口语，观察左屏并行唤醒 + 热词纠偏上屏：</div>
-            ${["随缘科技今天为什么涨停了？", "宁王今天怎么跌了？", "新一胜资金流向怎么样？"].map(t => `
-              <button data-voice-run="${t}" class="btn" style="justify-content:flex-start;text-align:left;white-space:normal;font-size:11.5px;">🎤 ${t}</button>
-            `).join("")}
-          </div>
-        `;
-      }
-
       return `
         <div class="terminal-stage">
-          <div class="stage-toolbar">
-            <div>
-              <b style="font-size:14px;">终端与配套 App 实时联动演练台</b>
-              <span style="font-size:12px;color:var(--muted);margin-left:8px;">在手机 App 或「业务管理后台」改配置，左侧 4 寸墨水屏实时局刷同步</span>
+          <!-- Left: 4-inch E-Ink Hardware Terminal -->
+          <div class="device-box">
+            <div class="device-caption">
+              <b>4 寸黑白触控墨水屏</b>
+              <span class="tnum">DU ${state.duCount}/8 · ${state.wifiState}</span>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button data-act="toggle-spec" class="btn sm">${state.specOverlay?"LVGL 标注层：开":"LVGL 标注层：关"}</button>
-              <button data-act="run-voice-demo" class="btn sm accent">▶ 模拟长按橙键声云语音问股</button>
-              <button data-portal="biz" class="btn sm primary">去「业务管理后台」配置 ›</button>
+            <div class="hw-shell">
+              <div class="hw-side-btns">
+                <div class="hw-side-btn" data-act="hw-up" title="右侧上键：上切 Tab"></div>
+                <div class="hw-side-btn" data-act="hw-mid" title="右侧中键：GC16 清残影"></div>
+                <div class="hw-side-btn" data-act="hw-dn" title="右侧下键：下切 Tab"></div>
+              </div>
+              <div id="einkScreen" class="eink-screen">${buildEinkInnerHtml()}</div>
+              <div class="hw-chin">
+                <button class="hw-btn-orange" data-act="hw-orange" title="短按刷新"></button>
+                <div class="hw-btn-pills">
+                  <button class="hw-btn-pill" data-act="hw-prev" title="左灰键：上页/返回"></button>
+                  <button class="hw-btn-pill" data-act="hw-next" title="右灰键：下页/下榜"></button>
+                </div>
+              </div>
+            </div>
+            <div style="width:332px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+              <button data-act="run-voice-demo" class="btn sm">长按橙键·语音</button>
+              <button data-act="hw-prev" class="btn sm">左灰键·上页</button>
+              <button data-act="hw-next" class="btn sm">右灰键·下页</button>
             </div>
           </div>
 
-          <div class="device-duo">
-            <!-- Left: 4-inch E-Ink Terminal -->
-            <div class="device-box">
-              <div class="device-caption">
-                <b>4 寸黑白触控墨水屏</b>
-                <span class="tnum">DU ${state.duCount}/8 · ${state.wifiState}</span>
-              </div>
-              <div class="hw-shell">
-                <div class="hw-side-btns">
-                  <div class="hw-side-btn" data-act="hw-up" title="上切 Tab"></div>
-                  <div class="hw-side-btn" data-act="hw-mid" title="GC16 全刷"></div>
-                  <div class="hw-side-btn" data-act="hw-dn" title="下切 Tab"></div>
+          <!-- Right: Pure Terminal Demo Controls (NO fake phone App!) -->
+          <div class="term-controls">
+            <!-- 1. Terminal View & Provisioning State Switcher -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">墨水屏真机演练控制台（纯硬件终端 · 无独立 App）</div>
+                  <div class="card-sub">直接点击左屏或下方按钮演示全部交互；终端与「管理后台」共用同一套云端数据</div>
                 </div>
-                <div id="einkScreen" class="eink-screen">${buildEinkInnerHtml()}</div>
-                <div class="hw-chin">
-                  <button class="hw-btn-orange" data-act="hw-orange" title="短按刷新 / 体验语音问股"></button>
-                  <div class="hw-btn-pills">
-                    <button class="hw-btn-pill" data-act="hw-prev" title="上一页/返回"></button>
-                    <button class="hw-btn-pill" data-act="hw-next" title="下一页/下榜"></button>
-                  </div>
-                </div>
+                <button data-act="toggle-spec" class="btn sm">${state.specOverlay?"LVGL 标注层：开":"LVGL 标注层：关"}</button>
               </div>
-              <div style="width:332px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-                <button data-act="run-voice-demo" class="btn sm">长按橙键·语音</button>
-                <button data-act="hw-prev" class="btn sm">左灰键·上页</button>
-                <button data-act="hw-next" class="btn sm">右灰键·下页</button>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                ${[["watch","盯盘主页"],["rankings","5 榜快切"],["qa","AI 问股"],["signals","合规信号"]].map(([k,l]) => `
+                  <button data-ek-tab="${k}" class="btn sm ${state.provisioned&&!state.detailCode&&state.einkTab===k?"primary":""}">${l}</button>
+                `).join("")}
+                <button data-act="sim-unprov" class="btn sm ${!state.provisioned?"primary":""}">开机扫码配网态</button>
+                ${!state.provisioned ? `<button data-act="sim-prov-ok" class="btn sm accent">模拟扫码完成配网</button>` : ""}
+                <button data-portal="admin" class="btn sm">打开「管理后台」配自选/热词 ›</button>
               </div>
             </div>
 
-            <!-- Right: Phone Mini-App + Live Sync Status Card -->
-            <div class="companion-grid">
-              <div class="phone-frame">
-                <div class="phone-screen">
-                  <div class="phone-notch tnum"><span>16:15</span><span>5G · 100%</span></div>
-                  <div class="phone-appbar">
-                    <div><b style="font-size:13.5px;">高能看股小程序</b><div class="mono" style="font-size:10px;color:var(--muted);">已连 SN: EINK-2026-001</div></div>
-                    <span class="tag ok">同步中</span>
-                  </div>
-                  <div class="phone-body">${phoneContent}</div>
-                  <div class="phone-tabs">
-                    <button data-phone-tab="watchlist" class="phone-tab ${state.phoneTab==="watchlist"?"active":""}"><span>★</span><span>自选管理</span></button>
-                    <button data-phone-tab="provision" class="phone-tab ${state.phoneTab==="provision"?"active":""}"><span>◎</span><span>配网绑定</span></button>
-                    <button data-phone-tab="voice" class="phone-tab ${state.phoneTab==="voice"?"active":""}"><span>◉</span><span>语音联调</span></button>
-                  </div>
+            <!-- 2. Voice QA & Voice Add-to-Watchlist Simulator (ShengYun ASR + GaoXiaoNeng) -->
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <div class="card-title">声云 ASR 语音交互演练（问股 + 语音加自选）</div>
+                  <div class="card-sub">无 App 场景下，长按左下橙键说一句话即可查个股或直接把股票加入自选</div>
+                </div>
+                <span class="tag blue">声云热词 + 高小能</span>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                <input id="termVoiceInput" class="input" style="flex:1;min-width:220px;" value="${state.termVoiceInput}" placeholder="输入口语指令，如：把随缘科技加入自选 / 宁王今天怎么跌了" />
+                <button data-act="run-term-voice" class="btn accent">▶ 模拟长按橙键说话</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button data-voice-run="随缘科技今天为什么涨停了？" class="btn sm">语音问股：随缘科技今天为什么涨停？</button>
+                <button data-voice-run="宁王今天怎么跌了？" class="btn sm">语音问股：宁王今天怎么跌了？</button>
+                <button data-voice-add="把随缘科技加入自选" class="btn sm primary">语音加自选：「把随缘科技加入自选」</button>
+                <button data-voice-add="把茅王加入自选" class="btn sm primary">语音加自选：「把茅王加入自选」</button>
+              </div>
+            </div>
+
+            <!-- 3. How Watchlist Works Without an App + Current Synced Policy -->
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-head"><span class="card-title">无 App 场景下的自选股维护闭环</span></div>
+                <div style="font-size:12px;color:var(--muted);line-height:1.75;">
+                  <div><b style="color:var(--ink);">1. 端上触屏直加：</b>在左屏「榜单」或「信号」点任意股票进快查页，点右上角 <b style="color:var(--ink);">☆ 加自选</b> 即刻同步云端。</div>
+                  <div><b style="color:var(--ink);">2. 端上语音直加：</b>长按左下橙键说「把燧原科技加入自选」，走声云 ASR 热词识别后自动写入。</div>
+                  <div><b style="color:var(--ink);">3. Web 后台批量管：</b>在顶部 <b style="color:var(--primary);">管理后台 → 设备与用户自选</b> 检索、排序或下发设备自选。</div>
                 </div>
               </div>
 
-              <div style="display:flex;flex-direction:column;gap:12px;">
-                <div class="card">
-                  <div class="card-head"><span class="card-title">当前从后台下发的实时策略</span><span class="tag blue">BFF 驱动</span></div>
-                  <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
-                    <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">盘面运行状态</span><b>${state.marketMode==="intraday"?"盘中实时":state.marketMode==="auction"?"集合竞价":state.marketMode==="offline"?"离线缓存":"已收盘"}</b></div>
-                    <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">已启声云热词</span><b class="tnum">${state.hotwords.filter(h=>h.enabled).length} 条</b></div>
-                    <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">问股快捷词</span><b>${state.quickPrompts.join(" / ")}</b></div>
-                    <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">荐股违规拦截</span><b>${state.blockRecommend?"已开启":"已关闭"}</b></div>
-                  </div>
-                </div>
-                <div class="card">
-                  <div class="card-head"><span class="card-title">跨端联动演示路径</span></div>
-                  <div style="font-size:12px;color:var(--muted);line-height:1.7;">
-                    1. 在中间手机小程序搜 <b style="color:var(--ink);">sykj（燧原科技）</b> 加入自选并置顶，看左屏秒级局刷。<br/>
-                    2. 切到顶部 <b style="color:var(--primary);">业务管理后台</b>，在「声云 ASR 与热词库」新增一条错词或改「盘中实时」态。<br/>
-                    3. 切回 <b style="color:var(--ink);">终端与 App</b>，左屏墨水屏已同步生效。
-                  </div>
+              <div class="card">
+                <div class="card-head"><span class="card-title">当前由管理后台下发的策略</span><span class="tag ok">已同步</span></div>
+                <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
+                  <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">设备序列号</span><b class="mono">EINK-2026-001</b></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">当前盘面状态</span><b>${state.marketMode==="intraday"?"盘中实时":state.marketMode==="auction"?"集合竞价":state.marketMode==="offline"?"离线缓存":"已收盘"}</b></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">已绑自选股</span><b class="tnum">${state.watchlist.length} 只（首屏显示前 5）</b></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">生效声云热词</span><b class="tnum">${state.hotwords.filter(h=>h.enabled).length} 条</b></div>
+                  <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">合规荐股拦截</span><b>${state.blockRecommend?"已开启":"已关闭"}</b></div>
                 </div>
               </div>
             </div>
@@ -995,18 +884,30 @@
       `;
     }
 
-    /* ==================== PORTAL 2: 业务管理后台 (FULL-SCREEN SAAS ADMIN) ==================== */
-    function renderBizPortal() {
-      const menus = [
-        { k: "overview", l: "数据概览看板", ic: SVG.icDash },
-        { k: "devices", l: "设备与自选绑定", ic: SVG.icDev, cnt: state.devices.length },
-        { k: "market", l: "行情源与数据清洗", ic: SVG.icChart },
-        { k: "asr", l: "声云 ASR 热词库", ic: SVG.icVoice, cnt: state.hotwords.length },
-        { k: "compliance", l: "问股与合规运营", ic: SVG.icShield }
+    /* ==================== PORTAL 2: UNIFIED WEB ADMIN CONSOLE ==================== */
+    function renderAdminPortal() {
+      const groups = [
+        {
+          label: "业务运营",
+          items: [
+            { k: "overview", l: "运行概览", ic: SVG.icDash },
+            { k: "devices", l: "设备与用户自选", ic: SVG.icDev, cnt: state.devices.length },
+            { k: "asr", l: "声云语音与热词库", ic: SVG.icVoice, cnt: state.hotwords.length },
+            { k: "compliance", l: "内容与合规运营", ic: SVG.icShield }
+          ]
+        },
+        {
+          label: "系统与硬件",
+          items: [
+            { k: "market", l: "行情与数据清洗", ic: SVG.icChart },
+            { k: "ota", l: "固件 OTA 与字库", ic: SVG.icOta, cnt: state.otaList.length },
+            { k: "logs", l: "调用与合规日志", ic: SVG.icLog, cnt: state.logs.length }
+          ]
+        }
       ];
 
       let main = "";
-      if (state.bizMenu === "overview") {
+      if (state.adminMenu === "overview") {
         const trend = [
           { d: "12/01", v: 3120, h: 48 }, { d: "12/02", v: 4680, h: 72 }, { d: "12/03", v: 4210, h: 65 },
           { d: "12/04", v: 5390, h: 83 }, { d: "12/05", v: 5840, h: 90 }, { d: "12/06", v: 4920, h: 76 }, { d: "今日", v: 6480, h: 100 }
@@ -1014,42 +915,42 @@
         main = `
           <div class="page-head">
             <div>
-              <h1 class="page-title">业务数据概览</h1>
-              <p class="page-sub">高能看股 · 墨水屏 Web 业务中台（BFF）核心运行指标</p>
+              <h1 class="page-title">运行概览</h1>
+              <p class="page-sub">高能看股墨水屏统一 Web 业务后台（设备管理 · 自选同步 · 声云 ASR · 高小能数据清洗）</p>
             </div>
             <div style="display:flex;gap:8px;">
-              <button data-biz-menu="devices" class="btn">查看设备列表</button>
-              <button data-portal="terminal" class="btn primary">预览墨水屏端效果</button>
+              <button data-admin-menu="devices" class="btn">管理设备与自选</button>
+              <button data-portal="terminal" class="btn primary">预览墨水屏终端</button>
             </div>
           </div>
 
           <div class="kpi-grid tnum">
             <div class="kpi-card">
-              <div class="kpi-label"><span>已绑定活跃设备</span><span class="tag ok">健康</span></div>
+              <div class="kpi-label"><span>已配网活跃设备</span><span class="tag ok">正常</span></div>
               <div class="kpi-val">1,788 台</div>
-              <div class="kpi-delta">自选股绑定率 87.2% · 较上周 +6.4%</div>
+              <div class="kpi-delta">自选配置率 87.2% · D30 留存 71.4%</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label"><span>今日 AI 问股调用</span><span class="tag blue">高小能</span></div>
               <div class="kpi-val">6,480 次</div>
-              <div class="kpi-delta">语音问股占比 61.5% · 均值 6.4s</div>
+              <div class="kpi-delta">语音问股占 61.5% · 均值耗时 6.2s</div>
             </div>
             <div class="kpi-card">
               <div class="kpi-label"><span>声云 ASR 股票识别率</span><span class="tag ok">热词生效</span></div>
               <div class="kpi-val">98.6%</div>
-              <div class="kpi-delta">今日热词自动纠偏 908 次</div>
+              <div class="kpi-delta">今日自动纠偏生僻股/俗称 908 次</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label"><span>BFF 清洗 & 合规拦截</span><span class="tag warn">防炸版</span></div>
-              <div class="kpi-val">100%</div>
-              <div class="kpi-delta muted">已清除 Markdown/tool_start 异常 412 次</div>
+              <div class="kpi-label"><span>单台月均 AI+ASR 成本</span><span class="tag gray">毛利可控</span></div>
+              <div class="kpi-val">¥1.85</div>
+              <div class="kpi-delta muted">BFF 拦截 Markdown/tool_start 100%</div>
             </div>
           </div>
 
           <div class="grid-2">
             <div class="card">
               <div class="card-head">
-                <div><div class="card-title">近 7 日端侧问股调用趋势</div><div class="card-sub">含预设快捷问股与声云语音问股</div></div>
+                <div><div class="card-title">近 7 日端侧问股调用趋势</div><div class="card-sub">快捷问股 + 长按橙键声云语音问股</div></div>
                 <span class="tag blue">日均 4,948 次</span>
               </div>
               <div class="bar-chart tnum">
@@ -1059,11 +960,11 @@
 
             <div class="card">
               <div class="card-head">
-                <div><div class="card-title">全网热门自选股 Top 5</div><div class="card-sub">汇总自已绑定设备的自选池（A 股红涨绿跌）</div></div>
-                <span class="card-sub">更新时间 15:00</span>
+                <div><div class="card-title">全网最常自选股票 Top 5</div><div class="card-sub">汇总自已配网设备的自选池（A 股红涨绿跌）</div></div>
+                <span class="card-sub">15:00 收盘</span>
               </div>
               <table class="tbl tnum" style="min-width:0;">
-                <thead><tr><th>股票简称</th><th>绑定设备数</th><th>当日涨跌</th><th>主流标签</th></tr></thead>
+                <thead><tr><th>股票简称</th><th>关注设备数</th><th>当日涨跌</th><th>常用标签</th></tr></thead>
                 <tbody>
                   <tr><td><b>宁德时代</b> <span class="mono" style="color:var(--muted);">300750</span></td><td>684 台</td><td><span class="tag ok">-3.27%</span></td><td>持仓</td></tr>
                   <tr><td><b>新易盛</b> <span class="mono" style="color:var(--muted);">300502</span></td><td>592 台</td><td><span class="tag err">+0.48%</span></td><td>两融</td></tr>
@@ -1075,17 +976,22 @@
             </div>
           </div>
         `;
-      } else if (state.bizMenu === "devices") {
+      } else if (state.adminMenu === "devices") {
         const q = state.devFilter.trim().toLowerCase();
         const rows = state.devices.filter(d => !q || d.sn.toLowerCase().includes(q) || d.user.toLowerCase().includes(q));
+        const curDev = state.devices.find(d => d.sn === state.selectedSn) || state.devices[0];
+        const sq = state.adminStockSearch.trim().toLowerCase();
+        const stockHits = CATALOG.filter(s => !sq || s.name.toLowerCase().includes(sq) || s.code.includes(sq) || s.py.includes(sq)).slice(0, 5);
+        const existing = new Set(state.watchlist.map(w => w.code));
+
         main = `
           <div class="page-head">
             <div>
-              <h1 class="page-title">设备与自选绑定管理</h1>
-              <p class="page-sub">管理 ESP32-S3 墨水屏 SN 绑定关系、片内 RAM/DMA 内存水位与自选股下发</p>
+              <h1 class="page-title">设备与用户自选管理</h1>
+              <p class="page-sub">管理墨水屏 SN 配网状态、片内 RAM/DMA 内存水位，并直接维护设备自选股池（无 App 闭环）</p>
             </div>
             <div style="display:flex;gap:8px;">
-              <input id="devSearch" class="input" style="width:220px;" value="${state.devFilter}" placeholder="搜索设备 SN / 用户名" />
+              <input id="devSearch" class="input" style="width:220px;" value="${state.devFilter}" placeholder="搜索设备 SN / 使用人" />
               <button data-act="add-device" class="btn primary">+ 录入新设备 SN</button>
             </div>
           </div>
@@ -1093,24 +999,22 @@
           <div class="card">
             <div class="table-wrap">
               <table class="tbl tnum">
-                <thead>
-                  <tr><th>设备 SN</th><th>归属用户</th><th>渠道批次</th><th>连接态</th><th>已绑自选</th><th>片内 RAM / DMA</th><th>固件版本</th><th>操作</th></tr>
-                </thead>
+                <thead><tr><th>设备 SN</th><th>使用人 / 备注</th><th>配网态</th><th>网络态</th><th>自选股数</th><th>片内 RAM / DMA</th><th>固件 / 字库</th><th>操作</th></tr></thead>
                 <tbody>
-                  ${rows.map((d, i) => {
-                    const wlCount = d.sn === "EINK-2026-001" ? state.watchlist.length : d.status === "待配网" ? 0 : 4;
-                    const stCls = d.status === "在线" ? "ok" : d.status === "LP休眠" ? "blue" : d.status === "待配网" ? "warn" : "gray";
-                    return `<tr>
+                  ${rows.map(d => {
+                    const wlCnt = d.sn === "EINK-2026-001" ? state.watchlist.length : d.bindStatus === "待配网" ? 0 : 4;
+                    const netCls = d.net === "在线" ? "ok" : d.net === "LP休眠" ? "blue" : "gray";
+                    return `<tr class="${state.selectedSn===d.sn?"selected-row":""}">
                       <td class="mono"><b>${d.sn}</b></td>
                       <td>${d.user}</td>
-                      <td>${d.channel}</td>
-                      <td><span class="tag ${stCls}">${d.status}</span></td>
-                      <td><b>${wlCount} 只</b>${d.sn==="EINK-2026-001" ? ` <span style="font-size:11px;color:var(--muted);">(${state.watchlist.slice(0,2).map(w=>byCode[w.code]?.name).join("、")}...)</span>` : ""}</td>
+                      <td><span class="tag ${d.bindStatus==="已配网"?"ok":"warn"}">${d.bindStatus}</span></td>
+                      <td><span class="tag ${netCls}">${d.net}</span></td>
+                      <td><b>${wlCnt} 只</b></td>
                       <td class="mono">${d.ram} / ${d.dma}</td>
-                      <td class="mono">${d.fw}</td>
+                      <td class="mono" style="font-size:11.5px;">${d.fw} · ${d.font}</td>
                       <td style="white-space:nowrap;">
+                        <button data-sel-sn="${d.sn}" class="btn sm ${state.selectedSn===d.sn?"primary":""}">管理自选</button>
                         <button data-act="remote-refresh" data-sn="${d.sn}" class="btn sm">远程局刷</button>
-                        <button data-portal="terminal" class="btn sm">查真机</button>
                       </td>
                     </tr>`;
                   }).join("")}
@@ -1118,16 +1022,166 @@
               </table>
             </div>
           </div>
+
+          <!-- Selected Device Watchlist Manager (Real CRUD synced with E-Ink!) -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">设备自选股配置 · <span class="mono">${curDev.sn}</span>（${curDev.user}）</div>
+                <div class="card-sub">Wi-Fi：${curDev.wifi} · 电量：${curDev.battery} · 最近同步：${curDev.lastSync}${curDev.sn==="EINK-2026-001"?" · 改动实时同步至「墨水屏终端」":""}</div>
+              </div>
+              <button data-portal="terminal" class="btn sm primary">去「墨水屏终端」查效果 ›</button>
+            </div>
+
+            ${curDev.sn === "EINK-2026-001" ? `
+              <div class="grid-2">
+                <div>
+                  <div style="font-size:12px;font-weight:700;margin-bottom:8px;">搜索添加 A 股到该设备（支持简称/代码/拼音如 sykj）</div>
+                  <input id="adminStockSearch" class="input" style="width:100%;margin-bottom:8px;" value="${state.adminStockSearch}" placeholder="搜股票，如 燧原 / 600519 / gzmt" />
+                  ${stockHits.map(s => {
+                    const has = existing.has(s.code);
+                    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid #f1f3f6;font-size:12px;">
+                      <div><b>${s.name}</b> <span class="mono" style="color:var(--muted);">${s.code}</span> <span class="tnum" style="color:var(--muted);margin-left:6px;">${s.price} (${s.pct})</span></div>
+                      <button data-add-wl="${s.code}" class="btn sm ${has?"":"primary"}" ${has?"disabled":""}>${has?"已在自选":"+ 下发自选"}</button>
+                    </div>`;
+                  }).join("")}
+                </div>
+
+                <div>
+                  <div style="font-size:12px;font-weight:700;margin-bottom:8px;">当前设备自选池（${state.watchlist.length}/10 · 前 5 只显示在墨水屏首页）</div>
+                  ${state.watchlist.map((w, idx) => {
+                    const s = byCode[w.code] || { name: w.code };
+                    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid #f1f3f6;font-size:12px;">
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="tag ${idx<5?"blue":"gray"}">#${idx+1}${idx<5?" 首屏":""}</span>
+                        <b>${s.name}</b> <span class="mono" style="color:var(--muted);">${w.code}</span>
+                      </div>
+                      <div style="display:flex;gap:4px;">
+                        <button data-wl-tag="${idx}" class="btn sm">${w.tag}</button>
+                        <button data-wl-up="${idx}" class="btn sm" ${idx===0?"disabled":""}>↑</button>
+                        <button data-wl-del="${idx}" class="btn sm">移除</button>
+                      </div>
+                    </div>`;
+                  }).join("")}
+                </div>
+              </div>
+            ` : `<div style="font-size:12.5px;color:var(--muted);">${curDev.bindStatus==="待配网"?"该设备尚未扫码配网，墨水屏当前停留在开机配网二维码页。":"已配置 4 只默认自选股（宁德时代、新易盛、中际旭创、贵州茅台）。点选 EINK-2026-001 可实时体验端云联动。"}</div>`}
+          </div>
         `;
-      } else if (state.bizMenu === "market") {
+      } else if (state.adminMenu === "asr") {
+        const res = state.asrTestResult;
         main = `
           <div class="page-head">
             <div>
-              <h1 class="page-title">行情源与高小能数据清洗（BFF 核心能力）</h1>
-              <p class="page-sub">统一代理高小能接口，在云端剔除 tool_start、原始 Markdown 与异常时间戳，保住端侧 ~47KB DMA 余量</p>
+              <h1 class="page-title">声云语音（ASR）与 A 股热词库</h1>
+              <p class="page-sub">负责「长按橙键录音 → 声云 ASR 识别 + A 股热词纠偏 → 高小能问股 / 语音加自选」全链路配置</p>
+            </div>
+            <span class="tag ok">已挂载 A 股 5,342 只全量基础词表</span>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">端到端耗时拆分（并行唤醒 Wi-Fi 优化后均值 6.2 秒）</div><div class="card-sub">按住橙键边录音边恢复 Wi-Fi LP 态，相比串行等待（12–15s）压缩约 50%</div></div>
+            </div>
+            <div class="latency-bar tnum">
+              <div class="latency-seg" style="width:18%;background:#1e3a8a;">录音+并行唤醒(0s额外)</div>
+              <div class="latency-seg" style="width:18%;background:#2563eb;">声云ASR+热词 0.9s</div>
+              <div class="latency-seg" style="width:56%;background:#3b82f6;">高小能分析+BFF清洗分页 4.8s</div>
+              <div class="latency-seg" style="width:8%;background:#111827;">局刷 0.2s</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">在线热词纠偏联调</span></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <input id="adminAsrInput" class="input" style="flex:1;min-width:240px;" value="${state.asrTestInput}" placeholder="输入带错音/俗称的口语，如：新一胜今天主力资金怎么样？" />
+              <button data-act="test-asr-admin" class="btn primary">测试热词纠偏</button>
+              <button data-act="push-asr-to-terminal" class="btn">推送到「墨水屏终端」演练</button>
+            </div>
+            ${res ? `
+              <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--primary-bg);border:1px solid var(--primary-border);font-size:12.5px;">
+                <b>识别原文：</b>「${res.raw}」 → <b>纠偏后发给高小能：</b>「<b>${res.fixed}</b>」
+                ${res.fixes.length ? `<span class="tag ok" style="margin-left:8px;">命中：${res.fixes.map(f=>`${f.wrong}→${f.right}`).join("、")}</span>` : `<span class="tag gray" style="margin-left:8px;">无需纠偏</span>`}
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div><div class="card-title">自定义错词 / 俗称纠偏词典（${state.hotwords.length} 条）</div><div class="card-sub">热更新实时生效，无需重新烧录墨水屏固件</div></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <input id="newHwWrong" class="input" style="width:150px;" placeholder="误识别/俗称" />
+                <input id="newHwRight" class="input" style="width:150px;" placeholder="标准 A 股简称" />
+                <button data-act="add-hw" class="btn primary">+ 新增热词</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="tbl tnum">
+                <thead><tr><th>误识别 / 俗称</th><th>标准股票简称</th><th>分类</th><th>7 日命中</th><th>启用状态</th><th>操作</th></tr></thead>
+                <tbody>
+                  ${state.hotwords.map((h, i) => `
+                    <tr>
+                      <td class="mono">${h.wrong}</td>
+                      <td><b>${h.right}</b></td>
+                      <td><span class="tag gray">${h.category}</span></td>
+                      <td>${h.hits} 次</td>
+                      <td><button data-toggle-hw="${i}" class="switch ${h.enabled?"on":""}"></button></td>
+                      <td><button data-del-hw="${i}" class="btn sm">删除</button></td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (state.adminMenu === "compliance") {
+        main = `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">内容与合规运营</h1>
+              <p class="page-sub">严守国内证券投资咨询合规底线：去荐股化文案、信号池强制排序与免责声明统一管控</p>
+            </div>
+            <button data-act="save-compliance" class="btn primary">保存并下发到终端</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="card-title">合规风控拦截策略</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid var(--border);border-radius:8px;">
+                <div><b style="font-size:12.5px;">拦截非法荐股 / 明日走势预测</b><div style="font-size:11.5px;color:var(--muted);">自动拒答“买哪只/必涨股”，转为客观数据复盘</div></div>
+                <button data-act="toggle-rec-block" class="switch ${state.blockRecommend?"on":""}"></button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid var(--border);border-radius:8px;">
+                <div><b style="font-size:12.5px;">信号池强制按量化强度倒序</b><div style="font-size:11.5px;color:var(--muted);">修复旧版「五星」混杂 2–5 星且无序的问题</div></div>
+                <button data-act="toggle-md-strip" class="switch ${state.stripMarkdown?"on":""}"></button>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:600;margin-bottom:5px;">全局常驻免责声明（信号页 & 问股页底栏）</div>
+                <input id="compDisclaimer" class="input" style="width:100%;" value="${state.disclaimer}" />
+              </div>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="card-title">问股页 3 条合规快捷问句</div>
+              <div class="card-sub">已移除旧版高危「明天大盘走势怎么看？」</div>
+              ${state.quickPrompts.map((p, i) => `
+                <div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">快捷按钮 #${i+1}（建议 ≤ 4 字）</div>
+                  <input data-comp-prompt="${i}" class="input" style="width:100%;" value="${p}" />
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (state.adminMenu === "market") {
+        main = `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">行情通道与 BFF 数据清洗</h1>
+              <p class="page-sub">统一代理高小能接口，云端洗掉 tool_start、Markdown 表格与 15:60 时间异常，保护端侧 ~47KB DMA</p>
             </div>
             <div style="display:flex;gap:6px;">
-              ${[["closed","已收盘"],["intraday","盘中实时"],["auction","集合竞价"],["offline","离线兜底"]].map(([k,l]) => `
+              ${[["closed","已收盘"],["intraday","盘中实时"],["auction","集合竞价"],["offline","离线缓存"]].map(([k,l]) => `
                 <button data-set-mkt="${k}" class="btn sm ${state.marketMode===k?"primary":""}">${l}</button>
               `).join("")}
             </div>
@@ -1135,9 +1189,7 @@
 
           <div class="grid-2">
             <div class="card">
-              <div class="card-head">
-                <div><div class="card-title" style="color:var(--err);">✗ 高小能原始返回（直连固件会错乱）</div><div class="card-sub">存在内部事件字段、Markdown 表格与 15:60 异常时间</div></div>
-              </div>
+              <div class="card-head"><div><div class="card-title" style="color:var(--err);">✗ 高小能原始返回（直连固件会炸版）</div><div class="card-sub">含内部协议字段、裸 Markdown 表格与异常时间</div></div></div>
               <pre class="code-pane mono">event: tool_start
 data: {"tool": "get_market_index"}
 status_text: "开盘 15:60"
@@ -1151,9 +1203,7 @@ status_text: "开盘 15:60"
             </div>
 
             <div class="card">
-              <div class="card-head">
-                <div><div class="card-title" style="color:var(--ok);">✓ BFF 清洗后下发给 ESP32-S3（结构化分页）</div><div class="card-sub">固件 0 正则解析，按 dir 枚举直接画实心黑涨/空心框跌</div></div>
-              </div>
+              <div class="card-head"><div><div class="card-title" style="color:var(--ok);">✓ BFF 清洗后下发给 ESP32-S3（结构化分页）</div><div class="card-sub">固件 0 正则解析，按 dir 枚举直接画实心黑涨/空心框跌</div></div></div>
               <pre class="code-pane mono">{
   "market_status": "${state.marketMode.toUpperCase()}",
   "update_time": "2026-12-02 15:00",
@@ -1171,259 +1221,94 @@ status_text: "开盘 15:60"
           </div>
 
           <div class="card">
-            <div class="card-head"><span class="card-title">端云统一网关接口监控（8 个核心 API）</span><span class="tag ok">全部正常</span></div>
+            <div class="card-head"><span class="card-title">端云网关核心接口监控</span><span class="tag ok">高小能连通正常</span></div>
             <div class="table-wrap">
               <table class="tbl tnum">
-                <thead><tr><th>接口路径</th><th>调用方</th><th>职责说明</th><th>P95 延迟</th><th>24h 成功率</th></tr></thead>
+                <thead><tr><th>接口路径</th><th>调用方</th><th>职责说明</th><th>P95 延迟</th><th>成功率</th></tr></thead>
                 <tbody>
-                  <tr><td class="mono">GET /api/v1/device/{sn}/dashboard</td><td>墨水屏</td><td>1 次请求拿齐指数 + 自选前 5 + 广度</td><td>142 ms</td><td><span class="tag ok">99.94%</span></td></tr>
-                  <tr><td class="mono">GET /api/v1/rankings?type=*</td><td>墨水屏</td><td>5 类榜单统一格式化与缺字校验</td><td>118 ms</td><td><span class="tag ok">99.98%</span></td></tr>
-                  <tr><td class="mono">GET /api/v1/signals?min_star=*</td><td>墨水屏</td><td>强制按强度降序 + 注入合规免责声明</td><td>126 ms</td><td><span class="tag ok">99.96%</span></td></tr>
-                  <tr><td class="mono">POST /api/v1/qa/voice</td><td>墨水屏</td><td>声云 ASR 热词纠偏 → 高小能 → 分页 JSON</td><td>6,240 ms</td><td><span class="tag ok">99.41%</span></td></tr>
-                  <tr><td class="mono">PUT /api/v1/h5/device/{sn}/watchlist</td><td>手机 App</td><td>校验签名 Token，更新自选并触发设备同步</td><td>64 ms</td><td><span class="tag ok">100.0%</span></td></tr>
+                  <tr><td class="mono">GET /api/v1/device/{sn}/dashboard</td><td>墨水屏终端</td><td>1 次请求拿齐指数 + 自选前 5 + 涨跌广度</td><td>142 ms</td><td><span class="tag ok">99.94%</span></td></tr>
+                  <tr><td class="mono">GET /api/v1/rankings?type=*</td><td>墨水屏终端</td><td>5 类榜单格式化 + 生僻字校验</td><td>118 ms</td><td><span class="tag ok">99.98%</span></td></tr>
+                  <tr><td class="mono">GET /api/v1/signals?min_star=*</td><td>墨水屏终端</td><td>强制强度降序 + 注入免责声明</td><td>126 ms</td><td><span class="tag ok">99.96%</span></td></tr>
+                  <tr><td class="mono">POST /api/v1/device/{sn}/watchlist</td><td>终端 / 后台</td><td>端上 ☆ 加自选、语音加自选或后台增删改排序</td><td>68 ms</td><td><span class="tag ok">100.0%</span></td></tr>
+                  <tr><td class="mono">POST /api/v1/qa/voice</td><td>墨水屏终端</td><td>声云 ASR 热词纠偏 → 高小能 → 分页 JSON</td><td>6,240 ms</td><td><span class="tag ok">99.41%</span></td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         `;
-      } else if (state.bizMenu === "asr") {
-        const res = state.asrTestResult;
+      } else if (state.adminMenu === "ota") {
         main = `
           <div class="page-head">
             <div>
-              <h1 class="page-title">声云 ASR 与 A 股热词库管理</h1>
-              <p class="page-sub">解决「燧原/新易盛/中际旭创/宁王」等股票专有名词语音识别纠偏，热更新无需固件升级</p>
+              <h1 class="page-title">ESP32-S3 固件 OTA 与全量字库管理</h1>
+              <p class="page-sub">统一发布固件升级包与 PSRAM 托管 GB2312+A 股生僻字库（根治实拍图里的「□原科技」缺字）</p>
             </div>
-            <span class="tag ok">已挂载 A 股 5,342 只全量基础词表</span>
+            <button data-act="ota-toast" class="btn primary">+ 上传新固件 / 字库包</button>
           </div>
 
           <div class="card">
-            <div class="card-head"><span class="card-title">在线联调测试（验证热词纠偏并同步到终端）</span></div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              <input id="adminAsrInput" class="input" style="flex:1;min-width:240px;" value="${state.asrTestInput}" placeholder="输入带谐音或俗称的口语，如：新一胜今天主力资金怎么样？" />
-              <button data-act="test-asr-admin" class="btn primary">运行声云热词测试</button>
-              <button data-act="push-asr-to-terminal" class="btn">推送到「终端与 App」演示</button>
-            </div>
-            ${res ? `
-              <div style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--primary-bg);border:1px solid var(--primary-border);font-size:12.5px;">
-                <b>识别原文：</b>「${res.raw}」 → <b>纠偏输出：</b>「<b>${res.fixed}</b>」
-                ${res.fixes.length ? `<span class="tag ok" style="margin-left:8px;">命中：${res.fixes.map(f=>`${f.wrong}→${f.right}`).join("、")}</span>` : `<span class="tag gray" style="margin-left:8px;">无需纠偏</span>`}
-              </div>
-            ` : ""}
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <div><div class="card-title">自定义纠偏词典（共 ${state.hotwords.length} 条）</div><div class="card-sub">新增或停用后立即影响「终端与 App」语音问股</div></div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <input id="newHwWrong" class="input" style="width:150px;" placeholder="误识别/俗称" />
-                <input id="newHwRight" class="input" style="width:150px;" placeholder="标准 A 股简称" />
-                <button data-act="add-hw" class="btn primary">+ 新增规则</button>
-              </div>
-            </div>
             <div class="table-wrap">
               <table class="tbl tnum">
-                <thead><tr><th>口语误识别 / 俗称</th><th>标准股票简称</th><th>分类</th><th>7 日命中</th><th>启用状态</th><th>操作</th></tr></thead>
+                <thead><tr><th>固件版本</th><th>更新内容说明</th><th>配套中文字库包</th><th>当前覆盖</th><th>状态</th></tr></thead>
                 <tbody>
-                  ${state.hotwords.map((h, i) => `
+                  ${state.otaList.map(o => `
                     <tr>
-                      <td class="mono">${h.wrong}</td>
-                      <td><b>${h.right}</b></td>
-                      <td><span class="tag gray">${h.category}</span></td>
-                      <td>${h.hits} 次</td>
-                      <td><button data-toggle-hw="${i}" class="switch ${h.enabled?"on":""}"></button></td>
-                      <td><button data-del-hw="${i}" class="btn sm">删除</button></td>
+                      <td class="mono"><b>${o.ver}</b></td>
+                      <td>${o.desc}</td>
+                      <td>${o.font}</td>
+                      <td>${o.coverage}</td>
+                      <td><span class="tag ${o.status==="线上稳定"?"ok":o.status==="灰度中"?"blue":"warn"}">${o.status}</span></td>
                     </tr>
                   `).join("")}
                 </tbody>
               </table>
             </div>
           </div>
+
+          <div class="card">
+            <div class="card-head"><span class="card-title">一期全量交付（4–6 周）研发分工排期</span></div>
+            <div class="table-wrap">
+              <table class="tbl">
+                <thead><tr><th>周期</th><th>里程碑</th><th>产品 & 架构</th><th>Web 管理后台 (BFF)</th><th>固件开发（大海）</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono"><b>W1</b></td><td>定义冻结 & 协议联调</td><td>冻结终端/后台原型、合规口径与 API</td><td>搭 BFF + Mock 联调接口</td><td>PSRAM 全量字库 + 报刊 UI 骨架</td></tr>
+                  <tr><td class="mono"><b>W2–W3</b></td><td>配网自选 + 核心页面</td><td>验收配网流程、盯盘/5榜/快查/信号</td><td>接高小能清洗 + 设备自选后台</td><td>5 页 UI、端上加自选、6 键与 DU/GC16</td></tr>
+                  <tr><td class="mono"><b>W4–W5</b></td><td>声云语音全链路</td><td>A 股热词识别率与 6–8s 耗时验收</td><td>串联声云 ASR + 热词库 + 审计日志</td><td>长按橙键录音 + 并行唤醒 Wi-Fi</td></tr>
+                  <tr><td class="mono"><b>W6</b></td><td>压测与 OTA 封版</td><td>合规/弱网/续航整机签收</td><td>线上监控与生产部署</td><td>片内 RAM/DMA 压测（守住 ≥60KB）</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         `;
       } else {
+        const filtered = state.logFilter === "ALL" ? state.logs : state.logs.filter(l => l.type === state.logFilter);
         main = `
           <div class="page-head">
             <div>
-              <h1 class="page-title">问股与合规风控运营</h1>
-              <p class="page-sub">严守国内证券投资咨询合规底线：去荐股化文案、信号池强制排序与免责声明统一管控</p>
+              <h1 class="page-title">调用与合规审计日志</h1>
+              <p class="page-sub">全链路留痕：在「墨水屏终端」点一次语音问股或加自选，此处会实时写入新记录</p>
             </div>
-            <button data-act="save-compliance" class="btn primary">保存并实时下发终端</button>
-          </div>
-
-          <div class="grid-2">
-            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
-              <div class="card-title">合规风控策略开关</div>
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid var(--border);border-radius:8px;">
-                <div><b style="font-size:12.5px;">拦截非法荐股 / 走势预测问句</b><div style="font-size:11.5px;color:var(--muted);">自动拒答“明天买哪只/必涨股”，转为客观复盘</div></div>
-                <button data-act="toggle-rec-block" class="switch ${state.blockRecommend?"on":""}"></button>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border:1px solid var(--border);border-radius:8px;">
-                <div><b style="font-size:12.5px;">强制剔除 Markdown 与 SSE 内部字段</b><div style="font-size:11.5px;color:var(--muted);">杜绝 |---| 与 tool_start 出现在墨水屏</div></div>
-                <button data-act="toggle-md-strip" class="switch ${state.stripMarkdown?"on":""}"></button>
-              </div>
-              <div>
-                <div style="font-size:12px;font-weight:600;margin-bottom:5px;">全局常驻免责声明（信号页 & 问股页底栏）</div>
-                <input id="compDisclaimer" class="input" style="width:100%;" value="${state.disclaimer}" />
-              </div>
-            </div>
-
-            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-              <div class="card-title">问股页 3 条合规快捷问句配置</div>
-              <div class="card-sub">已将旧版高危「明天大盘走势怎么看？」替换为客观数据复盘</div>
-              ${state.quickPrompts.map((p, i) => `
-                <div>
-                  <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;">快捷按钮 #${i+1}（建议 4 字以内）</div>
-                  <input data-comp-prompt="${i}" class="input" style="width:100%;" value="${p}" />
-                </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${["ALL","语音问股","自选同步","合规拦截","异常清洗"].map(t => `
+                <button data-log-filter="${t}" class="btn sm ${state.logFilter===t?"primary":""}">${t==="ALL"?"全部事件":t}</button>
               `).join("")}
             </div>
           </div>
-        `;
-      }
 
-      return `
-        <div class="admin-shell">
-          <aside class="admin-sidebar">
-            <div>
-              <div class="side-group-label">业务管理后台 (BFF)</div>
-              <div class="side-menu">
-                ${menus.map(m => `
-                  <button data-biz-menu="${m.k}" class="side-item ${state.bizMenu===m.k?"active":""}">
-                    <span class="side-item-l">${m.ic}<span>${m.l}</span></span>
-                    ${m.cnt !== undefined ? `<span class="side-count tnum">${m.cnt}</span>` : ""}
-                  </button>
-                `).join("")}
-              </div>
-            </div>
-            <div class="side-foot">
-              <b style="color:var(--ink);">当前演示设备</b>
-              <span class="mono">SN: EINK-2026-001</span>
-              <span>已绑自选：${state.watchlist.length} 只 · 实时互通</span>
-            </div>
-          </aside>
-          <main class="admin-main">${main}</main>
-        </div>
-      `;
-    }
-
-    /* ==================== PORTAL 3: 运营方管理后台 ==================== */
-    function renderOpsPortal() {
-      const menus = [
-        { k: "channels", l: "渠道与租户批次", ic: SVG.icLayers, cnt: state.channels.length },
-        { k: "ota", l: "OTA 固件与字库", ic: SVG.icUpload, cnt: state.otaReleases.length },
-        { k: "quota", l: "上游 API 与成本核算", ic: SVG.icCpu },
-        { k: "audit", l: "合规审计与清洗日志", ic: SVG.icShield, cnt: state.auditLogs.length }
-      ];
-
-      let main = "";
-      if (state.opsMenu === "channels") {
-        main = `
-          <div class="page-head">
-            <div>
-              <h1 class="page-title">渠道商与硬件批次管理</h1>
-              <p class="page-sub">面向品牌运营方：管理不同合作渠道的设备授权配额、默认壁纸与声云 ASR 套餐</p>
-            </div>
-            <button data-act="ops-toast" data-msg="已支持按渠道批次隔离配置与配额" class="btn primary">+ 新建渠道批次</button>
-          </div>
-          <div class="kpi-grid tnum">
-            <div class="kpi-card"><div class="kpi-label"><span>总授权设备池</span></div><div class="kpi-val">7,050 台</div><div class="kpi-delta">已激活 1,788 台（25.4%）</div></div>
-            <div class="kpi-card"><div class="kpi-label"><span>平均绑定转化率</span></div><div class="kpi-val">86.8%</div><div class="kpi-delta">扫码免登录提升 +22%</div></div>
-            <div class="kpi-card"><div class="kpi-label"><span>月活留存 (D30)</span></div><div class="kpi-val">71.4%</div><div class="kpi-delta">自选盯盘+语音显著防吃灰</div></div>
-            <div class="kpi-card"><div class="kpi-label"><span>合作上游通道</span></div><div class="kpi-val">2 路</div><div class="kpi-delta muted">声云 ASR + 高小能看股</div></div>
-          </div>
           <div class="card">
             <div class="table-wrap">
               <table class="tbl tnum">
-                <thead><tr><th>渠道 / 批次名称</th><th>授权配额</th><th>已激活设备</th><th>自选绑定率</th><th>语音方案</th><th>状态</th></tr></thead>
+                <thead><tr><th>时间</th><th>设备 SN</th><th>类型</th><th>内容摘要</th><th>后台处理动作</th><th>耗时</th><th>状态</th></tr></thead>
                 <tbody>
-                  ${state.channels.map(c => `
-                    <tr><td><b>${c.name}</b></td><td>${c.quota}</td><td>${c.active} 台</td><td>${c.bindRate}</td><td><span class="tag blue">${c.asrPlan}</span></td><td><span class="tag ok">${c.status}</span></td></tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (state.opsMenu === "ota") {
-        main = `
-          <div class="page-head">
-            <div>
-              <h1 class="page-title">ESP32-S3 OTA 固件与全量字库发布</h1>
-              <p class="page-sub">统筹墨水屏固件升级与 PSRAM 托管 GB2312+A 股生僻字库分发（彻底解决「□原科技」缺字）</p>
-            </div>
-            <button data-act="ops-toast" data-msg="已创建 v2.1.0 灰度发布任务（10% 抽样）" class="btn primary">发布新固件版本</button>
-          </div>
-          <div class="card">
-            <div class="table-wrap">
-              <table class="tbl tnum">
-                <thead><tr><th>版本号</th><th>目标硬件</th><th>配套字库包</th><th>灰度进度</th><th>包体积</th><th>状态</th></tr></thead>
-                <tbody>
-                  ${state.otaReleases.map(o => `
-                    <tr>
-                      <td class="mono"><b>${o.ver}</b></td>
-                      <td>${o.target}</td>
-                      <td>${o.font}</td>
-                      <td>${o.roll}</td>
-                      <td class="mono">${o.size}</td>
-                      <td><span class="tag ${o.status==="线上稳定"?"ok":o.status==="灰度中"?"blue":"gray"}">${o.status}</span></td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else if (state.opsMenu === "quota") {
-        main = `
-          <div class="page-head">
-            <div>
-              <h1 class="page-title">上游 API 配额与单台硬件 AI 成本核算</h1>
-              <p class="page-sub">监控高小能接口与声云 ASR 消耗，评估硬件一次性定价与后续年费/会员毛利</p>
-            </div>
-          </div>
-          <div class="kpi-grid tnum">
-            <div class="kpi-card"><div class="kpi-label"><span>单台月均 AI+ASR 成本</span></div><div class="kpi-val">¥1.85</div><div class="kpi-delta">按日均 8 次问股测算，毛利安全</div></div>
-            <div class="kpi-card"><div class="kpi-label"><span>高小能 API 本月调用</span></div><div class="kpi-val">18.4 万次</div><div class="kpi-delta muted">配额使用率 36.8%</div></div>
-            <div class="kpi-card"><div class="kpi-label"><span>声云 ASR 本月时长</span></div><div class="kpi-val">412 小时</div><div class="kpi-delta">自家引擎 · 内部成本优势</div></div>
-            <div class="kpi-card"><div class="kpi-label"><span>硬件量产 BOM 预估</span></div><div class="kpi-val">¥120–200</div><div class="kpi-delta muted">ESP32-S3 + 4寸触控墨水屏</div></div>
-          </div>
-          <div class="card">
-            <div class="card-head"><span class="card-title">一期全量交付（4–6 周）4 角色分工总览</span></div>
-            <div class="table-wrap">
-              <table class="tbl">
-                <thead><tr><th>周期</th><th>里程碑</th><th>产品与架构（殷海东/方涛）</th><th>Web 后台与 H5</th><th>固件开发（大海）</th></tr></thead>
-                <tbody>
-                  <tr><td class="mono"><b>W1</b></td><td>冻结定义与协议</td><td>冻结三端原型、合规口径与 8 个 JSON API</td><td>建 BFF + Mock 联调环境</td><td>PSRAM 全量字库 + 报刊 UI 骨架</td></tr>
-                  <tr><td class="mono"><b>W2–W3</b></td><td>配网自选与核心页</td><td>验收配网 H5、盯盘/5榜/快查/信号</td><td>接通高小能行情 + 配网绑定后台</td><td>完成 5 页 UI、6 键状态机、DU/GC16</td></tr>
-                  <tr><td class="mono"><b>W4–W5</b></td><td>声云语音全链路</td><td>A 股热词准确率与 6–8s 耗时验收</td><td>串联声云 ASR + 热词库 + 清洗分页</td><td>长按橙键录音 + 并行唤醒 Wi-Fi</td></tr>
-                  <tr><td class="mono"><b>W6</b></td><td>压测与 OTA 封版</td><td>合规/续航/弱网签收，准备量产演示</td><td>设备监控、审计日志与生产部署</td><td>片内 RAM/DMA 压测防 OOM</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      } else {
-        main = `
-          <div class="page-head">
-            <div>
-              <h1 class="page-title">合规审计与 BFF 异常清洗日志</h1>
-              <p class="page-sub">全链路留痕：记录每一次语音问股、热词纠偏、违规荐股拦截与上游数据清洗事件</p>
-            </div>
-          </div>
-          <div class="card">
-            <div class="table-wrap">
-              <table class="tbl tnum">
-                <thead><tr><th>时间</th><th>设备 SN</th><th>事件类型</th><th>请求 / 内容摘要</th><th>BFF 处理动作</th><th>耗时</th><th>结果</th></tr></thead>
-                <tbody>
-                  ${state.auditLogs.map(l => `
+                  ${filtered.map(l => `
                     <tr>
                       <td class="mono">${l.time}</td>
                       <td class="mono">${l.sn}</td>
                       <td><b>${l.type}</b></td>
-                      <td>${l.query}</td>
+                      <td>${l.summary}</td>
                       <td style="color:var(--muted);">${l.action}</td>
                       <td class="mono">${l.ms}</td>
-                      <td><span class="tag ${l.status==="正常"?"ok":l.status==="已拦截"?"err":"warn"}">${l.status}</span></td>
+                      <td><span class="tag ${l.result==="正常"?"ok":l.result==="已拦截"?"err":"warn"}">${l.result}</span></td>
                     </tr>
                   `).join("")}
                 </tbody>
@@ -1436,21 +1321,23 @@ status_text: "开盘 15:60"
       return `
         <div class="admin-shell">
           <aside class="admin-sidebar">
-            <div>
-              <div class="side-group-label">运营方管理后台</div>
-              <div class="side-menu">
-                ${menus.map(m => `
-                  <button data-ops-menu="${m.k}" class="side-item ${state.opsMenu===m.k?"active":""}">
-                    <span class="side-item-l">${m.ic}<span>${m.l}</span></span>
-                    ${m.cnt !== undefined ? `<span class="side-count tnum">${m.cnt}</span>` : ""}
-                  </button>
-                `).join("")}
-              </div>
+            <div class="side-groups">
+              ${groups.map(g => `
+                <div class="side-group">
+                  <div class="side-group-label">${g.label}</div>
+                  ${g.items.map(m => `
+                    <button data-admin-menu="${m.k}" class="side-item ${state.adminMenu===m.k?"active":""}">
+                      <span class="side-item-l">${m.ic}<span>${m.l}</span></span>
+                      ${m.cnt !== undefined ? `<span class="side-count tnum">${m.cnt}</span>` : ""}
+                    </button>
+                  `).join("")}
+                </div>
+              `).join("")}
             </div>
             <div class="side-foot">
-              <b style="color:var(--ink);">平台运营视图</b>
-              <span>高能看股 × 声云语音</span>
-              <span>版本：一期全量交付 v2.0</span>
+              <b style="color:var(--ink);">联调演示终端</b>
+              <span class="mono">SN: EINK-2026-001</span>
+              <span>已配自选：${state.watchlist.length} 只 · 端云互通</span>
             </div>
           </aside>
           <main class="admin-main">${main}</main>
@@ -1460,46 +1347,71 @@ status_text: "开盘 15:60"
 
     function render(flash = false, full = false) {
       document.querySelectorAll(".portal-pill").forEach(p => p.classList.toggle("active", p.dataset.portal === state.portal));
-      const host = document.getElementById("appHost");
-      if (state.portal === "terminal") host.innerHTML = renderTerminalPortal();
-      else if (state.portal === "biz") host.innerHTML = renderBizPortal();
-      else host.innerHTML = renderOpsPortal();
-
+      document.getElementById("appHost").innerHTML = state.portal === "terminal" ? renderTerminalPortal() : renderAdminPortal();
       if (flash && state.portal === "terminal") flashEink(full);
 
-      const ps = document.getElementById("phoneSearchInput");
-      if (ps) {
-        ps.addEventListener("input", (e) => {
-          state.phoneSearch = e.target.value;
-          const pos = e.target.selectionStart;
-          render();
-          const re = document.getElementById("phoneSearchInput");
-          if (re) { re.focus(); re.setSelectionRange(pos, pos); }
-        });
-      }
       const ds = document.getElementById("devSearch");
-      if (ds) {
-        ds.addEventListener("input", (e) => {
-          state.devFilter = e.target.value;
-          const pos = e.target.selectionStart;
-          render();
-          const re = document.getElementById("devSearch");
-          if (re) { re.focus(); re.setSelectionRange(pos, pos); }
-        });
-      }
+      if (ds) ds.addEventListener("input", (e) => {
+        state.devFilter = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const re = document.getElementById("devSearch");
+        if (re) { re.focus(); re.setSelectionRange(pos, pos); }
+      });
+      const ss = document.getElementById("adminStockSearch");
+      if (ss) ss.addEventListener("input", (e) => {
+        state.adminStockSearch = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const re = document.getElementById("adminStockSearch");
+        if (re) { re.focus(); re.setSelectionRange(pos, pos); }
+      });
       const ai = document.getElementById("adminAsrInput");
       if (ai) ai.addEventListener("input", (e) => { state.asrTestInput = e.target.value; });
+      const ti = document.getElementById("termVoiceInput");
+      if (ti) ti.addEventListener("input", (e) => { state.termVoiceInput = e.target.value; });
     }
 
-    function runVoiceOnTerminal(rawText) {
+    function runVoiceCommand(rawText) {
       state.portal = "terminal";
       state.provisioned = true;
       state.detailCode = null;
-      state.einkTab = "qa";
       const r = applyHotwords(rawText);
       state.voiceRaw = r.raw;
       state.voiceFixed = r.fixed;
       state.voiceFixes = r.fixes;
+
+      // Support Voice Add-to-Watchlist intent ("加入自选" / "关注")!
+      const isAddWatch = r.fixed.includes("自选") || r.fixed.includes("关注");
+      if (isAddWatch) {
+        let matched = null;
+        for (const s of CATALOG) { if (r.fixed.includes(s.name) || r.fixed.includes(s.code)) { matched = s; break; } }
+        state.einkTab = "qa";
+        state.voiceStage = 1;
+        state.wifiState = "并行唤醒";
+        render(true);
+        setTimeout(() => { state.voiceStage = 2; state.wifiState = "已连接"; render(true); }, 550);
+        setTimeout(() => {
+          state.voiceStage = 0;
+          state.wifiState = "LP休眠";
+          if (matched) {
+            if (!state.watchlist.some(w => w.code === matched.code)) {
+              state.watchlist.unshift({ code: matched.code, tag: "观察" });
+            }
+            state.einkTab = "watch";
+            pushLog("自选同步", `语音加自选：${r.raw} → ${matched.name}(${matched.code})`, "声云热词识别 + 写入绑定库 + 置顶首屏", "1.4s", "正常");
+            render(true);
+            showToast(`声云识别「${matched.name}」，已加入自选并置顶首屏`);
+          } else {
+            state.qaActive = buildQaAnswer(r.fixed, true);
+            render(true);
+          }
+        }, 1250);
+        return;
+      }
+
+      // Standard Voice Q&A pipeline
+      state.einkTab = "qa";
       state.voiceStage = 1;
       state.wifiState = "并行唤醒";
       render(true);
@@ -1509,17 +1421,12 @@ status_text: "开盘 15:60"
         state.voiceStage = 0;
         state.wifiState = "LP休眠";
         state.qaActive = buildQaAnswer(r.fixed, true);
-        state.auditLogs.unshift({
-          time: "刚刚", sn: "EINK-2026-001", type: "语音问股",
-          query: r.fixes.length ? `${r.raw} → ${r.fixed}` : r.fixed,
-          action: r.fixes.length ? "声云热词纠偏 + BFF清洗" : "BFF清洗分页", ms: "6.1s", status: "正常"
-        });
+        pushLog("语音问股", r.fixes.length ? `${r.raw} → ${r.fixed}` : r.fixed, r.fixes.length ? "声云热词纠偏 + BFF清洗" : "BFF清洗分页", "6.1s", "正常");
         render(true);
         showToast(r.fixes.length ? `热词纠偏完成：${r.fixes[0].wrong} → ${r.fixes[0].right}` : "语音问股已结构化上屏");
       }, 1750);
     }
 
-    /* ==================== EVENT HANDLER ==================== */
     const TAG_CYCLE = ["持仓", "观察", "两融", "涨停", "目标"];
     const TAB_ORDER = ["watch", "rankings", "qa", "signals"];
 
@@ -1527,17 +1434,17 @@ status_text: "开盘 15:60"
       const pt = e.target.closest("[data-portal]");
       if (pt) { state.portal = pt.dataset.portal; render(); return; }
 
-      const bm = e.target.closest("[data-biz-menu]");
-      if (bm) { state.bizMenu = bm.dataset.bizMenu; render(); return; }
+      const am = e.target.closest("[data-admin-menu]");
+      if (am) { state.adminMenu = am.dataset.adminMenu; render(); return; }
 
-      const om = e.target.closest("[data-ops-menu]");
-      if (om) { state.opsMenu = om.dataset.opsMenu; render(); return; }
+      const selSn = e.target.closest("[data-sel-sn]");
+      if (selSn) { state.selectedSn = selSn.dataset.selSn; render(); return; }
 
-      const ph = e.target.closest("[data-phone-tab]");
-      if (ph) { state.phoneTab = ph.dataset.phoneTab; render(); return; }
+      const lf = e.target.closest("[data-log-filter]");
+      if (lf) { state.logFilter = lf.dataset.logFilter; render(); return; }
 
       const ekTab = e.target.closest("[data-ek-tab]");
-      if (ekTab) { state.detailCode = null; state.einkTab = ekTab.dataset.ekTab; render(true); return; }
+      if (ekTab) { state.provisioned = true; state.detailCode = null; state.einkTab = ekTab.dataset.ekTab; render(true); return; }
 
       const ekRank = e.target.closest("[data-ek-rank]");
       if (ekRank) { state.rankIdx = Number(ekRank.dataset.ekRank); render(true); return; }
@@ -1557,32 +1464,42 @@ status_text: "开盘 15:60"
       const addWl = e.target.closest("[data-add-wl]");
       if (addWl) {
         if (state.watchlist.length >= 10) { showToast("最多绑定 10 只自选股"); return; }
-        state.watchlist.push({ code: addWl.dataset.addWl, tag: "观察" });
-        state.einkTab = "watch"; state.detailCode = null;
-        render(true);
-        showToast("已同步到墨水屏与业务后台");
+        const code = addWl.dataset.addWl;
+        state.watchlist.unshift({ code, tag: "观察" });
+        pushLog("自选同步", `后台下发自选 ${byCode[code]?.name || code} 至首屏 #1`, "写入绑定库 + 下发 DU 局刷");
+        render();
+        showToast(`已下发「${byCode[code]?.name}」到墨水屏首屏 #1`);
         return;
       }
       const wlTag = e.target.closest("[data-wl-tag]");
       if (wlTag) {
         const i = Number(wlTag.dataset.wlTag);
         state.watchlist[i].tag = TAG_CYCLE[(TAG_CYCLE.indexOf(state.watchlist[i].tag)+1)%TAG_CYCLE.length];
-        render(true); return;
+        render(); return;
       }
       const wlUp = e.target.closest("[data-wl-up]");
       if (wlUp) {
         const i = Number(wlUp.dataset.wlUp);
-        if (i > 0) { [state.watchlist[i-1], state.watchlist[i]] = [state.watchlist[i], state.watchlist[i-1]]; render(true); }
+        if (i > 0) { [state.watchlist[i-1], state.watchlist[i]] = [state.watchlist[i], state.watchlist[i-1]]; render(); }
         return;
       }
       const wlDel = e.target.closest("[data-wl-del]");
-      if (wlDel) { state.watchlist.splice(Number(wlDel.dataset.wlDel), 1); render(true); return; }
+      if (wlDel) {
+        const rem = state.watchlist.splice(Number(wlDel.dataset.wlDel), 1)[0];
+        pushLog("自选同步", `后台移除自选 ${byCode[rem.code]?.name || rem.code}`, "更新绑定库 + 同步终端");
+        render();
+        showToast(`已移除「${byCode[rem.code]?.name}」并同步终端`);
+        return;
+      }
 
       const vr = e.target.closest("[data-voice-run]");
-      if (vr) { runVoiceOnTerminal(vr.dataset.voiceRun); return; }
+      if (vr) { state.termVoiceInput = vr.dataset.voiceRun; runVoiceCommand(vr.dataset.voiceRun); return; }
+
+      const va = e.target.closest("[data-voice-add]");
+      if (va) { state.termVoiceInput = va.dataset.voiceAdd; runVoiceCommand(va.dataset.voiceAdd); return; }
 
       const mkt = e.target.closest("[data-set-mkt]");
-      if (mkt) { state.marketMode = mkt.dataset.setMkt; render(); showToast("盘态已下发，切回「终端与 App」可查实时变化"); return; }
+      if (mkt) { state.marketMode = mkt.dataset.setMkt; render(); showToast("盘态已下发，切回「墨水屏终端」可查实时变化"); return; }
 
       const thw = e.target.closest("[data-toggle-hw]");
       if (thw) { const i = Number(thw.dataset.toggleHw); state.hotwords[i].enabled = !state.hotwords[i].enabled; render(); return; }
@@ -1595,11 +1512,24 @@ status_text: "开盘 15:60"
         const a = act.dataset.act;
         if (a === "toggle-spec") { state.specOverlay = !state.specOverlay; render(); }
         else if (a === "ek-close-detail") { state.detailCode = null; render(true); }
+        else if (a === "ek-toggle-watch") {
+          const code = act.dataset.code;
+          const idx = state.watchlist.findIndex(w => w.code === code);
+          if (idx >= 0) {
+            state.watchlist.splice(idx, 1);
+            pushLog("自选同步", `端上取消自选「${byCode[code].name}」`, "同步更新云端绑定库");
+            render(true); showToast(`已取消自选「${byCode[code].name}」`);
+          } else {
+            state.watchlist.unshift({ code, tag: "观察" });
+            pushLog("自选同步", `端上点击加自选「${byCode[code].name}」`, "同步写入云端并置顶首屏");
+            render(true); showToast(`已加入自选「${byCode[code].name}」并同步管理后台`);
+          }
+        }
         else if (a === "ek-toggle-sig") { state.signalHighOnly = !state.signalHighOnly; render(true); }
-        else if (a === "ek-voice-stock") { runVoiceOnTerminal(`${byCode[act.dataset.code].name}今天走势怎么样？`); }
-        else if (a === "run-voice-demo") { runVoiceOnTerminal(state.asrTestInput || "随缘科技今天为什么涨停了？"); }
-        else if (a === "sim-unprov") { state.provisioned = false; state.wifiState = "BLE广播"; render(true, true); }
-        else if (a === "sim-prov-ok") { state.provisioned = true; state.wifiState = "LP休眠"; state.einkTab = "watch"; render(true, true); showToast("设备配网并绑定成功"); }
+        else if (a === "ek-voice-stock") { runVoiceCommand(`${byCode[act.dataset.code].name}今天走势怎么样？`); }
+        else if (a === "run-voice-demo" || a === "run-term-voice") { runVoiceCommand(state.termVoiceInput || "随缘科技今天为什么涨停了？"); }
+        else if (a === "sim-unprov") { state.provisioned = false; state.wifiState = "待配网"; render(true, true); }
+        else if (a === "sim-prov-ok") { state.provisioned = true; state.wifiState = "LP休眠"; state.einkTab = "watch"; render(true, true); showToast("网页扫码配网成功，已进入盯盘主页"); }
         else if (a === "hw-up") { state.detailCode = null; state.einkTab = TAB_ORDER[(TAB_ORDER.indexOf(state.einkTab)+3)%4]; render(true); }
         else if (a === "hw-dn") { state.detailCode = null; state.einkTab = TAB_ORDER[(TAB_ORDER.indexOf(state.einkTab)+1)%4]; render(true); }
         else if (a === "hw-mid" || a === "hw-orange") { flashEink(a === "hw-mid"); }
@@ -1614,21 +1544,22 @@ status_text: "开盘 15:60"
           else { state.einkTab = TAB_ORDER[(TAB_ORDER.indexOf(state.einkTab)+1)%4]; render(true); }
         } else if (a === "add-device") {
           const n = state.devices.length + 1;
-          state.devices.unshift({ sn: `EINK-2026-00${n}`, user: `新录入样机 #0${n}`, channel: "高能联合首批", status: "待配网", fw: "v2.0.0-ab", ram: "--", dma: "--", battery: "100%", active: false });
-          render(); showToast(`已录入设备 EINK-2026-00${n}`);
+          state.devices.unshift({ sn: `EINK-2026-00${n}`, user: `新录入样机 #0${n}`, bindStatus: "待配网", net: "离线", fw: "v2.0.0-ab", font: "全量字库 v2", ram: "--", dma: "--", battery: "100%", wifi: "--", lastSync: "--" });
+          render(); showToast(`已录入新设备 EINK-2026-00${n}`);
         } else if (a === "remote-refresh") {
-          showToast(`已向 ${act.dataset.sn} 下发远端 DU 局刷指令`);
+          showToast(`已向 ${act.dataset.sn} 下发远程 DU 局刷指令`);
         } else if (a === "test-asr-admin") {
           state.asrTestResult = applyHotwords(state.asrTestInput);
           render();
         } else if (a === "push-asr-to-terminal") {
-          runVoiceOnTerminal(state.asrTestInput);
+          state.termVoiceInput = state.asrTestInput;
+          runVoiceCommand(state.asrTestInput);
         } else if (a === "add-hw") {
           const w = document.getElementById("newHwWrong").value.trim();
           const r = document.getElementById("newHwRight").value.trim();
           if (w && r) {
-            state.hotwords.unshift({ id: Date.now(), wrong: w, right: r, category: "运营热新增", hits: 0, enabled: true });
-            render(); showToast(`热词「${w} → ${r}」已上线生效`);
+            state.hotwords.unshift({ id: Date.now(), wrong: w, right: r, category: "自定义新增", hits: 0, enabled: true });
+            render(); showToast(`热词「${w} → ${r}」已热更新生效`);
           }
         } else if (a === "toggle-rec-block") { state.blockRecommend = !state.blockRecommend; render(); }
         else if (a === "toggle-md-strip") { state.stripMarkdown = !state.stripMarkdown; render(); }
@@ -1638,18 +1569,17 @@ status_text: "开盘 15:60"
             const idx = Number(inp.dataset.compPrompt);
             if (inp.value.trim()) state.quickPrompts[idx] = inp.value.trim();
           });
-          showToast("合规文案与快捷问句已下发至「终端与 App」");
-        } else if (a === "ops-toast") {
-          showToast(act.dataset.msg);
+          showToast("合规文案与快捷问句已同步下发到终端");
+        } else if (a === "ota-toast") {
+          showToast("支持上传 ESP32-S3 .bin 固件包与 PSRAM 中文字库分片");
         }
       }
     });
 
-    // URL deep-link params (?portal=terminal|biz|ops&menu=...)
     const sp = new URLSearchParams(location.search);
-    if (["terminal","biz","ops"].includes(sp.get("portal"))) state.portal = sp.get("portal");
-    if (["overview","devices","market","asr","compliance"].includes(sp.get("menu"))) state.bizMenu = sp.get("menu");
-    if (["channels","ota","quota","audit"].includes(sp.get("opsMenu"))) state.opsMenu = sp.get("opsMenu");
+    if (["terminal","admin"].includes(sp.get("portal"))) state.portal = sp.get("portal");
+    if (["overview","devices","asr","compliance","market","ota","logs"].includes(sp.get("menu"))) state.adminMenu = sp.get("menu");
+    if (sp.get("detail") && byCode[sp.get("detail")]) { state.portal = "terminal"; state.detailCode = sp.get("detail"); }
 
     render();
   </script>
