@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONICLOUD 声云 4.7" AI 墨水屏 · V3.0 全场景产品交互原型</title>
+  <style>
+    :root {
+      --stage-bg: #f2efe8;
+      --surface: #ffffff;
+      --surface-soft: #f9f8f4;
+      --ink: #161614;
+      --ink-2: #45433e;
+      --muted: #827e75;
+      --hairline: rgba(22, 22, 20, 0.09);
+      --hairline-strong: rgba(22, 22, 20, 0.18);
+      --orange: #df5b29;
+      --orange-soft: rgba(223, 91, 41, 0.10);
+      --paper: #efeee8;
+      --paper-warm: #f5edd9;
+      --eink-ink: #141412;
+      --eink-mid: #585750;
+      --eink-rule: rgba(20, 20, 18, 0.16);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+      --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: var(--stage-bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    h1, h2, h3, p { margin: 0; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 0; padding: 0; }
+    a { color: inherit; text-decoration: none; }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+
+    /* ==================== TOP PRESENTATION BAR ==================== */
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      height: 58px; padding: 0 28px;
+      background: rgba(242, 239, 232, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--hairline);
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px;
+    }
+    @media (max-width: 980px) {
+      .topbar { height: auto; padding: 12px 16px; grid-template-columns: 1fr; justify-items: center; gap: 10px; }
+      .tb-left, .tb-right { justify-content: center; }
+    }
+    .tb-left { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+    .tb-brand { font-size: 13px; font-weight: 700; letter-spacing: 0.16em; }
+    .tb-sep { width: 1px; height: 12px; background: var(--hairline-strong); }
+    .tb-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .ver-pill {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--orange); color: #fff; letter-spacing: 0.04em;
+    }
+
+    .mode-seg {
+      justify-self: center;
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 3px; border-radius: 999px;
+      background: rgba(22, 22, 20, 0.055);
+      border: 1px solid var(--hairline);
+    }
+    .mode-btn {
+      padding: 6px 18px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 500; color: var(--ink-2);
+      transition: all 0.18s ease; white-space: nowrap;
+    }
+    .mode-btn:hover { color: var(--ink); }
+    .mode-btn.active {
+      background: var(--surface); color: var(--ink); font-weight: 600;
+      box-shadow: 0 1px 4px rgba(20, 18, 14, 0.09);
+    }
+
+    .tb-right { display: flex; align-items: center; justify-content: flex-end; gap: 7px; white-space: nowrap; }
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--ink-2);
+      padding: 4.5px 11px; border-radius: 999px;
+      background: rgba(255,255,255,0.75); border: 1px solid var(--hairline-strong);
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { background: #fff; color: var(--ink); border-color: var(--ink); }
+    .spec-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+
+    /* ==================== STAGE LAYOUT ==================== */
+    .stage-grid {
+      max-width: 1240px; margin: 0 auto; padding: 24px 28px 54px;
+      display: grid; grid-template-columns: 376px minmax(0, 1fr); gap: 38px; align-items: start;
+    }
+    .stage-grid.present-only {
+      grid-template-columns: 1fr; justify-items: center; padding-top: 32px;
+    }
+    @media (max-width: 960px) {
+      .stage-grid { grid-template-columns: 1fr; justify-items: center; padding: 20px 16px 40px; gap: 26px; }
+    }
+
+    /* ==================== 4.7" 9:16 HARDWARE CHASSIS ==================== */
+    .hw-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; position: sticky; top: 82px; }
+    @media (max-width: 960px) { .hw-stage { position: static; } }
+    .hw-meta {
+      width: 335px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--muted);
+    }
+    .hw-meta b { color: var(--ink); font-weight: 600; }
+
+    .hw-body {
+      position: relative; width: 335px;
+      background: linear-gradient(160deg, #f3f2ed 0%, #e1e0d9 58%, #d5d4cd 100%);
+      border-radius: 26px; padding: 17px 17px 16px;
+      border: 1px solid rgba(22, 22, 20, 0.14);
+      box-shadow:
+        0 34px 66px -16px rgba(24, 22, 18, 0.21),
+        0 10px 24px -8px rgba(24, 22, 18, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+      user-select: none;
+    }
+    .present-only .hw-body { transform: scale(1.06); transform-origin: top center; margin-bottom: 34px; }
+
+    .hw-side {
+      position: absolute; right: -5.5px; width: 5.5px;
+      background: linear-gradient(90deg, #d35020, #ec6c3b);
+      border: 0.5px solid #a83c14; border-left: 0;
+      border-radius: 0 3px 3px 0; transition: transform 0.12s;
+    }
+    .hw-side:hover { transform: translateX(1.5px); }
+    .hw-side:active { transform: translateX(-1px); }
+    .hw-ai    { top: 112px; height: 64px; }
+    .hw-volup { top: 198px; height: 65px; border-radius: 0 3px 0 0; }
+    .hw-voldn { top: 291px; height: 64px; border-radius: 0 0 3px 0; }
+    .hw-vol-bridge {
+      position: absolute; right: -5px; top: 263px; width: 5px; height: 28px;
+      background: linear-gradient(90deg, #d35020, #e66534); pointer-events: none;
+    }
+    .hw-vol-bridge::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 13.5px; height: 1px;
+      background: rgba(110, 34, 8, 0.42);
+    }
+    .hw-pwr   { top: 372px; height: 64px; }
+
+    .eink-viewport {
+      width: 297px; height: 528px;
+      background-color: var(--paper);
+      background-image: radial-gradient(rgba(20, 20, 18, 0.024) 1px, transparent 0);
+      background-size: 3px 3px;
+      border-radius: 6px;
+      border: 1px solid rgba(20, 20, 18, 0.22);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+      color: var(--eink-ink);
+      overflow: hidden; display: flex; flex-direction: column; position: relative;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .eink-viewport.frontlight {
+      background-color: var(--paper-warm);
+      box-shadow: inset 0 0 24px rgba(240, 188, 95, 0.22), inset 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    .eink-viewport.refresh-du::after {
+      content: ""; position: absolute; inset: 0; background: #141412; pointer-events: none; z-index: 45;
+      animation: einkDU 160ms ease-out forwards;
+    }
+    .eink-viewport.refresh-gc16::after {
+      content: ""; position: absolute; inset: 0; background: #141412; pointer-events: none; z-index: 45;
+      animation: einkGC16 380ms ease-in-out forwards;
+    }
+    @keyframes einkDU { 0% { opacity: 0.16; } 100% { opacity: 0; } }
+    @keyframes einkGC16 { 0% { opacity: 0; } 24% { opacity: 0.78; } 55% { opacity: 0.08; } 76% { opacity: 0.42; } 100% { opacity: 0; } }
+
+    .hw-chin {
+      margin-top: 14px; padding: 0 8px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .hw-menu-dot {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #f27a46, #d44f20);
+      border: 1px solid #b53f16;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.45), 0 2px 4px rgba(0,0,0,0.16);
+      transition: transform 0.1s;
+    }
+    .hw-menu-dot:active { transform: scale(0.9); }
+    .hw-pills { display: flex; gap: 14px; }
+    .hw-pill {
+      width: 56px; height: 18px; border-radius: 999px;
+      background: linear-gradient(180deg, #b5b4ae, #9a9993);
+      border: 1px solid rgba(20,20,18,0.18);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 2px rgba(0,0,0,0.1);
+      transition: transform 0.1s;
+    }
+    .hw-pill:active { transform: scale(0.94); }
+
+    .hw-sim-bar {
+      width: 335px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .sim-key {
+      padding: 6.5px 4px; border-radius: 8px; font-size: 11px; font-weight: 500;
+      color: var(--ink-2); background: rgba(255,255,255,0.78);
+      border: 1px solid var(--hairline-strong);
+      transition: all 0.14s ease; text-align: center; white-space: nowrap;
+    }
+    .sim-key:hover { background: #fff; color: var(--ink); border-color: rgba(22,22,20,0.34); }
+    .sim-key.accent { background: var(--orange); color: #fff; border-color: var(--orange); font-weight: 600; }
+    .sim-key.accent:hover { background: #cc4e1e; }
+
+    .kbd-hint {
+      width: 335px; text-align: center; font-size: 10.5px; color: var(--muted);
+      display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+    .kbd-hint kbd {
+      font-family: var(--font-mono); font-size: 9.5px; padding: 1px 5px; border-radius: 4px;
+      background: rgba(255,255,255,0.8); border: 1px solid var(--hairline-strong); color: var(--ink-2);
+    }
+
+    /* ==================== RIGHT PANEL ==================== */
+    .director-panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; width: 100%; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px; padding: 18px 20px;
+      box-shadow: 0 2px 12px rgba(20, 18, 14, 0.03);
+    }
+    .c-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .c-kicker { font-size: 10.5px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .c-title { font-size: 15px; font-weight: 650; color: var(--ink); margin-top: 2px; }
+
+    .v3-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 680px) { .v3-grid { grid-template-columns: 1fr; } }
+    .v3-btn {
+      text-align: left; padding: 11px 13px; border-radius: 11px;
+      border: 1px solid var(--hairline-strong); background: var(--surface-soft);
+      display: flex; flex-direction: column; gap: 3px; transition: all 0.15s ease;
+    }
+    .v3-btn:hover { background: #fff; border-color: var(--ink); }
+    .v3-btn.active { background: var(--ink); color: #f6f5f0; border-color: var(--ink); }
+    .v3-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .v3-tag {
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700;
+      padding: 1.5px 6px; border-radius: 999px;
+      background: var(--orange); color: #fff;
+    }
+    .v3-n { font-size: 12.5px; font-weight: 650; }
+    .v3-d { font-size: 11px; opacity: 0.72; line-height: 1.4; }
+
+    .state-bar {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--ink-2);
+    }
+
+    .ask-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .ask-input {
+      flex: 1; padding: 9.5px 13px; border-radius: 10px;
+      border: 1px solid var(--hairline-strong); background: var(--surface-soft);
+      font-size: 12.5px; outline: none; transition: border-color 0.15s, background 0.15s;
+    }
+    .ask-input:focus { border-color: var(--ink); background: #fff; }
+    .ask-btn {
+      padding: 0 16px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      background: var(--ink); color: #f6f5f0; white-space: nowrap; transition: opacity 0.15s;
+    }
+    .ask-btn:hover { opacity: 0.88; }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 4.5px 10.5px; border-radius: 999px; font-size: 11px; font-weight: 500;
+      color: var(--ink-2); background: var(--surface-soft); border: 1px solid var(--hairline-strong);
+      transition: all 0.14s ease;
+    }
+    .chip:hover { background: #fff; color: var(--ink); border-color: var(--ink); }
+    .chip.dark { background: var(--ink); color: #f6f5f0; border-color: var(--ink); }
+    .chip.orange { background: var(--orange-soft); color: #b84216; border-color: rgba(223,91,41,0.3); font-weight: 600; }
+    .chip.orange:hover { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+    .scr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    @media (max-width: 780px) { .scr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .scr-btn {
+      text-align: left; padding: 9px 10px; border-radius: 10px;
+      border: 1px solid var(--hairline); background: var(--surface-soft);
+      display: flex; flex-direction: column; gap: 2px; transition: all 0.15s ease;
+    }
+    .scr-btn:hover { background: #fff; border-color: var(--hairline-strong); }
+    .scr-btn.active { background: #fff; border-color: var(--ink); box-shadow: inset 0 0 0 0.5px var(--ink); }
+    .scr-head { display: flex; align-items: center; justify-content: space-between; }
+    .scr-num { font-size: 9.5px; font-weight: 600; color: var(--muted); font-family: var(--font-mono); }
+    .scr-btn.active .scr-num { color: var(--orange); }
+    .scr-n { font-size: 12px; font-weight: 650; color: var(--ink); }
+    .scr-s { font-size: 9.8px; color: var(--muted); }
+
+    .util-strip {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .util-lbl { font-size: 11px; color: var(--muted); font-weight: 500; }
+    .util-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .util-btn {
+      padding: 4.5px 10px; border-radius: 8px; font-size: 11px; font-weight: 500;
+      background: var(--surface-soft); border: 1px solid var(--hairline); color: var(--ink-2);
+      transition: all 0.14s;
+    }
+    .util-btn:hover { background: #fff; border-color: var(--hairline-strong); color: var(--ink); }
+    .util-btn.active { background: var(--ink); color: #f6f5f0; border-color: var(--ink); }
+
+    .spec-list { display: flex; flex-direction: column; gap: 7px; }
+    .spec-item {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 8px 11px; border-radius: 9px; background: var(--surface-soft);
+      border: 1px solid var(--hairline); font-size: 11.5px; color: var(--ink-2);
+    }
+    .spec-idx { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--orange); padding-top: 1px; flex-shrink: 0; }
+    .spec-item b { color: var(--ink); }
+
+    /* ==================== E-INK INTERNAL SWISS PRIMITIVES ==================== */
+    .ek-status {
+      height: 23px; padding: 0 13px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 9.2px; color: var(--eink-mid); letter-spacing: 0.02em;
+    }
+    .ek-body { flex: 1; padding: 0 14px; display: flex; flex-direction: column; overflow: hidden; }
+    .ek-up {
+      display: inline-flex; align-items: center; padding: 1.5px 5px; border-radius: 3px;
+      background: var(--eink-ink); color: var(--paper); font-size: 9.2px; font-weight: 600; line-height: 1.15;
+    }
+    .ek-down {
+      display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 3px;
+      border: 1px solid var(--eink-ink); color: var(--eink-ink); font-size: 9.2px; font-weight: 600; line-height: 1.15;
+    }
+    .ek-flat {
+      display: inline-flex; align-items: center; padding: 1px 5px; border-radius: 3px;
+      border: 1px solid var(--eink-rule); color: var(--eink-mid); font-size: 9.2px; font-weight: 500; line-height: 1.15;
+    }
+    .ek-tabs {
+      display: grid; border-bottom: 1px solid var(--eink-rule); padding: 0 10px; flex-shrink: 0;
+    }
+    .ek-tabs.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .ek-tabs.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .ek-tabs.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .ek-tab {
+      position: relative; padding: 7.5px 0 6.5px; font-size: 11px; font-weight: 500;
+      color: var(--eink-mid); text-align: center;
+    }
+    .ek-tab.active { color: var(--eink-ink); font-weight: 700; }
+    .ek-tab.active::after {
+      content: ""; position: absolute; left: 22%; right: 22%; bottom: -1px;
+      height: 2px; background: var(--eink-ink); border-radius: 2px;
+    }
+    .ek-foot {
+      height: 25px; padding: 0 14px; flex-shrink: 0;
+      border-top: 1px solid var(--eink-rule);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 8.5px; color: var(--eink-mid); letter-spacing: 0.02em;
+    }
+    .vol-osd {
+      position: absolute; top: 30px; left: 50%; transform: translateX(-50%); z-index: 38;
+      background: var(--eink-ink); color: var(--paper);
+      padding: 4px 12px; border-radius: 999px; font-size: 9.5px; font-weight: 600;
+    }
+
+    /* Global Incoming Call Floating Banner inside E-Ink Viewport */
+    .call-banner {
+      position: absolute; top: 24px; left: 8px; right: 8px; z-index: 36;
+      background: #fff; color: #141412;
+      border: 1.5px solid #141412; border-radius: 10px;
+      padding: 9px 10px;
+      box-shadow: 0 8px 20px rgba(20, 20, 18, 0.22);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(10px);
+      background: rgba(22, 22, 20, 0.94); color: #f6f5f0;
+      padding: 9px 18px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="tb-left">
+      <svg width="17" height="15" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+        <rect x="2" y="7" width="2.4" height="8" rx="1.2" fill="#161614"/>
+        <rect x="6.5" y="4" width="2.4" height="14" rx="1.2" fill="#161614"/>
+        <rect x="11" y="1" width="2.4" height="20" rx="1.2" fill="#161614"/>
+        <rect x="15.5" y="4.5" width="2.4" height="13" rx="1.2" fill="#161614"/>
+        <rect x="20" y="8" width="2.4" height="6" rx="1.2" fill="#161614"/>
+      </svg>
+      <span class="tb-brand">SONICLOUD</span>
+      <span class="tb-sep"></span>
+      <span class="tb-sub">声云 4.7" AI 墨水屏原型</span>
+      <span class="ver-pill">V3.0</span>
+    </div>
+
+    <div class="mode-seg">
+      <button class="mode-btn active" data-mode="demo">原型评审台</button>
+      <button class="mode-btn" data-mode="present">纯净投屏</button>
+    </div>
+
+    <div class="tb-right">
+      <button class="pill-btn" data-act="gc16"><span class="spec-dot"></span>GC16 清残影</button>
+      <a class="pill-btn" href="../v2/" style="color:var(--muted);">V2 ↗</a>
+      <a class="pill-btn" href="../" style="color:var(--muted);">V1 ↗</a>
+    </div>
+  </header>
+
+  <main id="appHost"></main>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const HAS_FW_ASSETS = location.protocol.startsWith("http");
+
+    const CATALOG = [
+      { code: "300750", name: "宁德时代", py: "ndsd", price: "212.80", pct: "-3.27%", dir: -1, tag: "持仓", turn: "1.86%", vol: "89.2亿", high: "218.50", low: "211.20", series: [220.4, 219.1, 217.5, 218.0, 216.2, 214.0, 212.8], brief: "受海外锂电供应链消息扰动小幅回调，成交量温和缩窄，均线附近获承接。" },
+      { code: "600410", name: "华胜天成", py: "hstc", price: "26.18", pct: "+10.00%", dir: 1, tag: "涨停", turn: "11.42%", vol: "31.6亿", high: "26.18", low: "24.10", series: [21.2, 21.8, 22.4, 23.0, 23.8, 24.9, 26.18], brief: "算力与信创协同催化，早盘快速放量封板，封单资金结构稳固。" },
+      { code: "300502", name: "新易盛", py: "xys", price: "221.98", pct: "+0.48%", dir: 1, tag: "两融", turn: "3.12%", vol: "64.8亿", high: "224.60", low: "218.90", series: [216.0, 218.4, 220.1, 219.0, 221.2, 220.9, 221.98], brief: "800G/1.6T 光模块景气度延续，日内窄幅震荡收红，资金承接有序。" },
+      { code: "300308", name: "中际旭创", py: "zjxc", price: "494.61", pct: "-0.04%", dir: -1, tag: "两融", turn: "2.45%", vol: "72.4亿", high: "501.00", low: "490.20", series: [498.0, 502.5, 496.0, 499.1, 495.5, 494.8, 494.61], brief: "高位十字星整固，外资与融资盘分歧收窄，维持中枢区间运行。" },
+      { code: "603986", name: "兆易创新", py: "zycx", price: "245.95", pct: "+1.37%", dir: 1, tag: "观察", turn: "3.78%", vol: "45.1亿", high: "248.30", low: "240.10", series: [236.5, 238.0, 239.4, 241.0, 242.6, 243.5, 245.95], brief: "国产存储周期回暖叠加端侧 AI 放量预期，股价稳步沿 5 日线上移。" },
+      { code: "688901", name: "燧原科技", py: "sykj", price: "148.80", pct: "+20.00%", dir: 1, tag: "涨停", turn: "14.60%", vol: "58.9亿", high: "148.80", low: "131.50", series: [110.2, 114.5, 118.0, 121.6, 124.0, 132.5, 148.80], brief: "国产算力芯片大单落地驱动，全天换手充分并强势 20% 涨停。" },
+      { code: "600519", name: "贵州茅台", py: "gzmt", price: "1528.00", pct: "+0.62%", dir: 1, tag: "蓝筹", turn: "0.31%", vol: "48.6亿", high: "1536.00", low: "1516.00", series: [1508, 1512, 1515, 1519, 1521, 1524, 1528], brief: "消费核心资产温和修复，大单净流入平稳，发挥指数压舱石作用。" },
+      { code: "002594", name: "比亚迪", py: "byd", price: "286.40", pct: "+1.85%", dir: 1, tag: "汽车", turn: "1.42%", vol: "52.3亿", high: "288.20", low: "281.00", series: [275.0, 277.4, 279.8, 281.2, 282.5, 284.0, 286.4], brief: "月度新能源出海交付创新高，智驾平权推动估值中枢上移。" }
+    ];
+    const byCode = Object.fromEntries(CATALOG.map(x => [x.code, x]));
+
+    const RANKINGS = [
+      { short: "涨幅", title: "今日涨幅榜", codes: ["688901", "600410", "002594", "603986", "600519"] },
+      { short: "资金", title: "主力资金净入", codes: ["688901", "300502", "600410", "002594", "603986"] },
+      { short: "换手", title: "高频换手榜", codes: ["688901", "600410", "603986", "300502", "300308"] },
+      { short: "放量", title: "显著放量榜", codes: ["600410", "688901", "300502", "603986", "002594"] },
+      { short: "情绪", title: "市场关注度榜", codes: ["300750", "688901", "300308", "600519", "600410"] }
+    ];
+
+    const SIGNALS = [
+      { code: "688901", stars: 5, reason: "放量突破 · 20cm涨停" },
+      { code: "600410", stars: 5, reason: "连板活跃 · 封单稳固" },
+      { code: "300502", stars: 4, reason: "光模块主线 · 资金净入" },
+      { code: "603986", stars: 4, reason: "均线多头 · 温和放量" },
+      { code: "002594", stars: 3, reason: "出海催化 · 趋势稳健" }
+    ];
+
+    const QA_PRESETS = [
+      {
+        chip: "今天大盘", q: "今天大盘整体表现怎么样？",
+        pages: [
+          {
+            summary: "A 股三大指数全线收红，两市成交额 1.82 万亿，算力芯片与光模块领涨，全市场 3508 家上涨。",
+            headers: ["指数", "收盘点位", "涨跌幅"],
+            rows: [["上证指数", "3667.76", "+0.40%", 1], ["深证成指", "11062.43", "+0.55%", 1], ["创业板指", "2484.30", "+0.62%", 1], ["全市场成交", "1.82万亿", "放量", 1]],
+            note: "截至 2026-12-11 15:00 · 客观数据仅供参考"
+          },
+          {
+            summary: "市场广度偏强，涨停 83 家、跌停 0 家，赚钱效应集中于国产替代算力硬件主线。",
+            headers: ["统计项", "当日数值", "特征"],
+            rows: [["上涨家数", "3508 家", "普涨", 1], ["下跌家数", "1541 家", "收敛", 0], ["涨停 / 跌停", "83 / 0", "活跃", 1], ["两融主线", "算力芯片", "净入", 1]],
+            note: "客观数据整理，仅供参考，不构成投资建议"
+          }
+        ]
+      },
+      {
+        chip: "热点资金", q: "今日市场有哪些热点资金？",
+        pages: [{
+          summary: "主力资金集中流向国产算力芯片与光模块，前五成交活跃标的合计吸金超 320 亿元。",
+          headers: ["主线方向", "代表标的", "涨跌幅"],
+          rows: [["国产芯片", "燧原科技", "+20.00%", 1], ["算力应用", "华胜天成", "+10.00%", 1], ["光模块", "新易盛", "+0.48%", 1], ["存储芯片", "兆易创新", "+1.37%", 1]],
+          note: "客观数据整理，仅供参考，不构成投资建议"
+        }]
+      },
+      {
+        chip: "盘后变化", q: "盘后重点关注哪些数据变化？",
+        pages: [{
+          summary: "盘后重点关注成交额稳守 1.8 万亿上方以及高位连板标的的换手承接节奏。",
+          headers: ["盘后维度", "当日值", "信号"],
+          rows: [["全市场成交", "1.82万亿", "放量", 1], ["涨停家数", "83 家", "高活跃", 1], ["跌停家数", "0 家", "零恐慌", 1], ["两融主线", "算力芯片", "净流入", 1]],
+          note: "截至 2026-12-11 15:00 · 不构成投资建议"
+        }]
+      }
+    ];
+
+    const LIVE_SENTENCES = [
+      { ts: "00:04", spk: "说话人 A", text: "各位上午好，今天重点对齐声云 4.7 寸 AI 墨水屏的全场景产品能力。" },
+      { ts: "00:10", spk: "说话人 B", text: "AI 电话自动代接和面对面双向翻译加上以后，商务出差和开会场景直接闭环。" },
+      { ts: "00:16", spk: "说话人 A", text: "实时转写按完整停顿三到五秒整句落屏，既看得清又不闪屏、不留残影。" },
+      { ts: "00:23", spk: "说话人 B", text: "蓝牙免提联动手机后，不插卡也能代接快递、客户电话，重要电话随时人工接管。" }
+    ];
+
+    // V3 NEW: AI Phone Scripts (Inbound Auto-Answer + Outbound AI Call!)
+    const PHONE_INBOUND_SCRIPT = [
+      { who: "ai", name: "声云助理", text: "你好，我是方总的声云 AI 助理，正在帮忙记录来电。请问怎么称呼，有什么事需要转告？" },
+      { who: "caller", name: "对方", text: "你好，你有个快递到楼下了，方便下来拿一下吗？" },
+      { who: "ai", name: "声云助理", text: "请问您是哪家快递公司？机主正在开会，包裹方便暂放楼下什么位置吗？" },
+      { who: "caller", name: "对方", text: "我是顺丰快递，那我帮放 A 座一楼 3 号丰巢柜，取件码稍后短信发您。" },
+      { who: "ai", name: "声云助理", text: "好的，已记下：顺丰快递放 A 座 3 号丰巢柜，我会马上转告方总，感谢！" }
+    ];
+
+    const PHONE_OUTBOUND_SCRIPTS = {
+      express: {
+        target: "顺丰小哥 · 139****4210",
+        goal: "确认今日加急文件包裹是否已放前台",
+        tag: "代打完成",
+        lines: [
+          { who: "ai", name: "声云助理", text: "您好，我是方总的声云 AI 助理，帮方总确认下尾号 8819 的顺丰加急件到了吗？" },
+          { who: "caller", name: "对方", text: "刚签收完，我已经亲手交给 18 楼前台李小姐了。" },
+          { who: "ai", name: "声云助理", text: "收到，已确认交至 18 楼前台李小姐，多谢您，再见！" }
+        ],
+        summary: "已向顺丰确认：尾号 8819 加急件已签收并交至 18 楼前台李小姐。",
+        todo: "去 18 楼前台李小姐处取顺丰加急件（尾号 8819）"
+      },
+      dinner: {
+        target: "松鹤楼餐厅 · 0755-8210****",
+        goal: "预订今晚 19:00 四人安静包间（姓方）",
+        tag: "代打完成",
+        lines: [
+          { who: "ai", name: "声云助理", text: "您好，我帮方先生预订今晚 7 点 4 位用餐，请问还有安静的卡座或包间吗？" },
+          { who: "caller", name: "对方", text: "有的，今晚 7 点还有一间「竹韵」4 人包间，留方先生手机号吗？" },
+          { who: "ai", name: "声云助理", text: "是的，就是当前来电号码，麻烦预留「竹韵」包间，7 点准时到，谢谢！" }
+        ],
+        summary: "已订妥松鹤楼今晚 19:00「竹韵」4 人包间，预留方先生本机号码。",
+        todo: "今晚 19:00 松鹤楼「竹韵」包间（4 人用餐）"
+      },
+      reschedule: {
+        target: "渠道王总 · 138****9021",
+        goal: "礼貌通知下午 3 点样机沟通顺延 30 分钟",
+        tag: "代打完成",
+        lines: [
+          { who: "ai", name: "声云助理", text: "王总您好，我是方总的声云助理。方总上一场会拖堂，下午 3 点沟通方便顺延至 3 点半吗？" },
+          { who: "caller", name: "对方", text: "没问题，3 点半正好我也刚回办公室，到时候会议室见。" },
+          { who: "ai", name: "声云助理", text: "太好了，已帮您改约 15:30 会议室见，我马上同步给方总！" }
+        ],
+        summary: "王总已确认同意将样机沟通会顺延至今日 15:30，会议室碰面。",
+        todo: "今日 15:30 与王总在会议室演示样机"
+      }
+    };
+
+    // V3 NEW: Translation Language Packs & Turn Presets
+    const LANG_PACKS = [
+      {
+        code: "en", label: "English", short: "英",
+        sampleZh: "杭州有哪些热门的旅游景点？",
+        sampleTarget: "What are the popular tourist attractions in Hangzhou?",
+        meTurns: [
+          { src: "您好，这款声云 4.7 寸墨水屏支持面对面实时翻译和会议纪要。", dst: "Hello, this 4.7-inch Sonicloud E-Ink supports face-to-face translation and meeting notes." },
+          { src: "它采用类纸无蓝光屏，待机续航最长可达两周。", dst: "It uses a glare-free paper display with up to two weeks of standby battery." },
+          { src: "我们可以先安排五台样机寄给贵司团队实测。", dst: "We can arrange five demo units for your team to test first." }
+        ],
+        otherTurns: [
+          { src: "That looks remarkably crisp under bright office light. How does it handle phone calls?", dst: "在明亮的办公灯下显示非常清晰。它是如何处理来电的？" },
+          { src: "Great! Please send the sample quotation to my email today.", dst: "太棒了！请今天把样机报价单发到我邮箱。" }
+        ]
+      },
+      {
+        code: "ja", label: "日本語", short: "日",
+        sampleZh: "杭州有哪些热门的旅游景点？",
+        sampleTarget: "杭州で人気の観光スポットはどこですか？",
+        meTurns: [
+          { src: "您好，很高兴今天与您交流声云 AI 墨水屏合作。", dst: "こんにちは、本日はSonicloud AI電子ペーパーの協業についてお話しできて嬉しいです。" },
+          { src: "这款设备支持日语与中文的面对面双向翻译。", dst: "この端末は日本語と中国語の対面双方向翻訳に対応しています。" }
+        ],
+        otherTurns: [
+          { src: "画面がとても見やすいですね。バッテリーはどのくらい持ちますか？", dst: "屏幕看起来非常清晰护眼。电池大概能用多久呢？" }
+        ]
+      },
+      {
+        code: "ko", label: "한국어", short: "韩",
+        sampleZh: "杭州有哪些热门的旅游景点？",
+        sampleTarget: "항저우에서 인기 있는 관광 명소는 어디인가요?",
+        meTurns: [
+          { src: "欢迎体验声云 4.7 寸 AI 墨水屏，支持一键录音与双向翻译。", dst: "Sonicloud 4.7인치 AI 전자잉크 단말기에 오신 것을 환영합니다. 원터치 녹음과 양방향 번역을 지원합니다." }
+        ],
+        otherTurns: [
+          { src: "디자인이 정말 깔끔하네요. 샘플 배송은 언제 가능한가요?", dst: "设计非常精致简洁。请问样机什么时候可以寄出？" }
+        ]
+      }
+    ];
+
+    const BOOK_PAGES = [
+      {
+        title: "2026 桌面 AI 硬件演进简报",
+        chapter: "01 · 为什么是五合一类纸 AI 终端",
+        body: [
+          "当高频信息流不断侵占主屏注意力，职场与金融人群需要一块「静谧、零蓝光、随时可读」的第二桌面终端。",
+          "声云 4.7 寸 AI 墨水屏将看股、SoniNote 录音、AI 电话助理、面对面翻译与问答助手融为一体，不掏手机即可处理 80% 职场高频微任务。",
+          "瑞士极简排版与物理实体键直觉，让 AI 硬件真正成为长久陪伴的效率仪器。"
+        ]
+      },
+      {
+        title: "2026 桌面 AI 硬件演进简报",
+        chapter: "02 · 蓝牙联动电话与面对面翻译",
+        body: [
+          "通过蓝牙 HFP 与手机免提联动，来电 15 秒无人接听即自动由声云 AI 助理代接，墨水屏静音显示实时文字，重要来电随时一键人工接管。",
+          "面对面双向翻译支持 180° 上下翻转分屏，配合右上与右下双实体键免切语种，彻底摆脱墨水屏手打键盘的繁琐。"
+        ]
+      }
+    ];
+
+    const HOTWORDS = [
+      { wrong: "随缘科技", right: "燧原科技" },
+      { wrong: "宁王", right: "宁德时代" },
+      { wrong: "新一胜", right: "新易盛" },
+      { wrong: "中继徐创", right: "中际旭创" },
+      { wrong: "茅王", right: "贵州茅台" }
+    ];
+
+    const state = {
+      viewMode: "demo",        // demo | present
+      screen: "home",          // shutdown | standby | home | bind | account | stock | chat | chatList | record | phone | phoneLive | phoneDial | phoneDetail | translate | checklist | reader | wallpaper | transfer | settings
+      realPng: false,
+      standbyStyle: "swiss",
+      frontlight: false,
+      networkOffline: false,
+      gc16Every: 8,
+      duCount: 0,
+      volume: 70,
+      showVolOsd: false,
+      volTimer: null,
+
+      // Account & Device Binding (V2 preserved)
+      account: {
+        bound: true,           // Default bound in V3 so reviewers can immediately test Phone/Translate; 1-click toggle resets to unbound!
+        guestSkipped: false,
+        name: "方涛",
+        phone: "138****6620",
+        sn: "SN-47A2-8910",
+        bindScanning: false,
+        pendingApp: "record"
+      },
+      confirmUnbind: false,
+
+      // V3 NEW: AI Phone Assistant (Bluetooth HFP Auto-Answer + Outbound Call)
+      phone: {
+        btConnected: true,
+        autoAnswer: true,
+        autoDelaySec: 15,
+        ruleScope: "全部来电",
+        persona: "方总的声云 AI 助理",
+        tab: "overview",       // overview | logs | rules
+        incomingBanner: null,  // { caller, number, city, countdown }
+        incomingTimer: null,
+        // Active live call state
+        activeMode: "inbound", // inbound | outbound
+        activeCaller: "顺丰快递 · 159****7851",
+        activeGoal: "",
+        activeSec: 0,
+        activeTimer: null,
+        scriptTimer: null,
+        scriptQueue: [],
+        liveLines: [],
+        handoverStage: "ai",   // ai | waiting | human
+        detailId: null,
+        dialPreset: "dinner",  // express | dinner | reschedule
+        logs: [
+          {
+            id: 201, type: "inbound", tag: "快递", caller: "顺丰快递 · 159****7851", time: "今天 13:09", dur: "00:46",
+            summary: "顺丰快递已送达楼下，确认暂放 A 座一楼 3 号丰巢柜，取件码将短信发送。",
+            todo: "下班去 A 座 3 号丰巢柜取顺丰包裹",
+            lines: PHONE_INBOUND_SCRIPT
+          },
+          {
+            id: 202, type: "outbound", tag: "代打完成", caller: "松鹤楼餐厅 · 0755-8210****", time: "今天 11:42", dur: "00:38",
+            summary: "已订妥今晚 19:00「竹韵」4 人包间，预留方先生手机号码。",
+            todo: "今晚 19:00 松鹤楼「竹韵」4 人包间用餐",
+            lines: PHONE_OUTBOUND_SCRIPTS.dinner.lines
+          },
+          {
+            id: 203, type: "inbound", tag: "骚扰拦截", caller: "金融贷款推销 · 021-6021****", time: "昨天 16:15", dur: "00:18",
+            summary: "识别为信贷推销来电，声云助理已礼貌婉拒并结束通话。",
+            todo: "",
+            lines: [
+              { who: "ai", name: "声云助理", text: "你好，我是方总的声云 AI 助理，请问有什么事需要转告？" },
+              { who: "caller", name: "对方", text: "你好，我们这边是低息企业经营贷，想了解一下资金需求…" },
+              { who: "ai", name: "声云助理", text: "感谢来电，机主目前暂无此类需求，祝您工作顺利，再见。" }
+            ]
+          }
+        ]
+      },
+
+      // V3 NEW: Sonicloud Translate (Face-to-Face Bidirectional + Text)
+      translate: {
+        tab: "dialog",         // dialog | text
+        langIdx: 0,            // 0=en, 1=ja, 2=ko
+        swapped: false,
+        faceFlip: false,       // 180° rotated top pane for person sitting across desk!
+        listeningSide: null,   // null | "me" | "other"
+        showSoftKb: false,
+        meTurnCursor: 0,
+        otherTurnCursor: 0,
+        textSrc: "杭州有哪些热门的旅游景点？",
+        textDst: "What are the popular tourist attractions in Hangzhou?",
+        textBusy: false,
+        dialogTurns: [
+          { side: "me", srcLang: "中文", dstLang: "English", src: "您好，欢迎体验声云 4.7 寸 AI 墨水屏。", dst: "Hello, welcome to try the 4.7-inch Sonicloud AI E-Ink." },
+          { side: "other", srcLang: "English", dstLang: "中文", src: "The paper-like screen is super clean! Can it translate offline or save notes?", dst: "这块类纸屏非常清晰！它支持保存翻译成双语纪要吗？" }
+        ]
+      },
+
+      // Stock
+      stockTab: "watch",
+      stockDetail: null,
+      rankIdx: 0,
+      qaPreset: 0,
+      qaPage: 0,
+      qaActive: { ...QA_PRESETS[0], isVoice: false },
+      voiceStage: 0,
+      voiceRaw: "",
+      voiceFixed: "",
+      signalHighOnly: false,
+      watchlist: [
+        { code: "300750", tag: "持仓" },
+        { code: "600410", tag: "涨停" },
+        { code: "300502", tag: "两融" },
+        { code: "300308", tag: "两融" },
+        { code: "603986", tag: "观察" }
+      ],
+
+      // Chat Assistant + Multi-Session History (V2 preserved)
+      chatRole: "通用",
+      chatListening: false,
+      chatListPage: 0,
+      activeChatId: 101,
+      chatTurnIdx: 0,
+      chatSessions: [
+        {
+          id: 101, role: "通用", title: "声云 AI 墨水屏五大核心卖点", time: "今天 16:29",
+          turns: [
+            { q: "总结声云 AI 墨水屏作为全能商务副屏的卖点", a: ["1. 五合一高频刚需：看股 + SoniNote 录音 + AI 电话代接 + 面对面翻译 + AI 问答；", "2. 16 级灰阶类纸零蓝光，静态零功耗续航按周计；", "3. 物理键一按即问，工作会议零打扰。"] }
+          ]
+        },
+        {
+          id: 102, role: "会议", title: "券商渠道客户跟进话术", time: "今天 14:15",
+          turns: [
+            { q: "帮我写一段发给券商客户的跟进话术", a: ["王总您好，声云 4.7\" AI 墨水屏主打工位零打扰看股 + 会议实时转写 + AI 自动代接电话，方便下周带样机给您实测！"] }
+          ]
+        },
+        {
+          id: 103, role: "英语", title: "用英语简洁介绍声云墨水屏", time: "昨天 18:40",
+          turns: [
+            { q: "用英语简洁介绍声云 AI 墨水屏", a: ["Sonicloud 4.7\" AI E-Ink combines market tracking, SoniNote transcription, AI call handling, and face-to-face translation in one distraction-free paper terminal."] }
+          ]
+        }
+      ],
+
+      // SoniNote Recorder + Live Sentence Transcription (V2 preserved)
+      recMode: "会议纪要",
+      recView: "timer",
+      isRecording: false,
+      recSeconds: 0,
+      recInterval: null,
+      recSentenceInterval: null,
+      liveTranscript: [],
+      recDetailId: null,
+      recordings: [
+        { id: 1, title: "券商渠道产品路演沟通会", dur: "14:28", time: "今天 10:18", synced: true, summary: "渠道对工位低打扰看股、AI 代接电话和面对面翻译反馈积极，重点确认首批样机交付周期。", todos: ["整理首批 200 台渠道试样报价单", "安排下周二券商投研部现场体验"] },
+        { id: 2, title: "SoniNote 企业办公场景访谈", dur: "08:15", time: "昨日 16:40", synced: true, summary: "高管高频需求集中于闭门会议一键开录、整句实时转写与会后待办自动同步。", todos: ["验证离线录音断点续传稳定性"] }
+      ],
+
+      todos: [
+        { id: 1, text: "盘后复盘国产算力与光模块成交额", done: true },
+        { id: 2, text: "下班去 A 座 3 号丰巢柜取顺丰包裹", done: false },
+        { id: 3, text: "今晚 19:00 松鹤楼「竹韵」4 人包间", done: false },
+        { id: 4, text: "评审 V3 原型：AI 电话与面对面翻译", done: false }
+      ],
+      bookPage: 0,
+      askInput: ""
+    };
+
+    const ICO = {
+      emblem: (s=14, c="currentColor") => `<svg width="${s}" height="${s}" viewBox="0 0 24 22" fill="none"><rect x="2" y="7" width="2.5" height="8" rx="1.25" fill="${c}"/><rect x="6.5" y="4" width="2.5" height="14" rx="1.25" fill="${c}"/><rect x="11" y="1" width="2.5" height="20" rx="1.25" fill="${c}"/><rect x="15.5" y="4.5" width="2.5" height="13" rx="1.25" fill="${c}"/><rect x="20" y="8" width="2.5" height="6" rx="1.25" fill="${c}"/></svg>`,
+      wifi: `<svg width="12" height="10" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M1.5 4.2C5.2 1 10.8 1 14.5 4.2"/><path d="M4.2 7C6.4 5.1 9.6 5.1 11.8 7"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+      wifiOff: `<svg width="12" height="10" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M2 4.5C5.5 1.5 10.5 1.5 14 4.5" stroke-opacity="0.35"/><line x1="2" y1="1.5" x2="14" y2="10.5"/></svg>`,
+      bt: `<svg width="9" height="11" viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 5 11 13 7 16.5 7 1.5 11 5 3 13"/></svg>`,
+      bat: `<svg width="18" height="9" viewBox="0 0 20 11" fill="none"><rect x="0.8" y="1" width="15.4" height="9" rx="2" stroke="currentColor" stroke-width="1.2"/><rect x="2.6" y="2.8" width="11.6" height="5.4" rx="0.8" fill="currentColor"/><path d="M17.8 3.6v3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+      stock: (c="currentColor") => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 14.5 21 6.5"/><circle cx="21" cy="6.5" r="1.5" fill="${c}" stroke="none"/><line x1="3" y1="20" x2="21" y2="20" stroke-opacity="0.35"/></svg>`,
+      mic: (c="currentColor") => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0013 0M12 17v4M8.5 21h7"/></svg>`,
+      chat: (c="currentColor") => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a7.5 7.5 0 01-7.5 7.5H6l-2.5 2v-9.5a7.5 7.5 0 0116.5 0z"/><line x1="8.5" y1="10.5" x2="15.5" y2="10.5"/><line x1="8.5" y1="13.5" x2="12.5" y2="13.5"/></svg>`,
+      phone: (c="currentColor") => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg>`,
+      trans: (c="currentColor") => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M9 4v2m0 0c0 4-2.5 7.5-5 9"/><path d="M6.5 10c1.2 1.8 2.8 3.2 4.5 4.2"/><path d="M13 20l3.5-9 3.5 9M14.2 17h4.6"/></svg>`,
+      spk: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><polygon points="11 6 6 10 2.5 10 2.5 14 6 14 11 18 11 6"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>`,
+      flip: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v18M7 3L4 6M7 3l3 3M17 21V3M17 21l-3-3M17 21l3-3"/></svg>`,
+      list: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><polyline points="4 7 6 9 9.5 5.5"/><line x1="12" y1="7.5" x2="20" y2="7.5"/><polyline points="4 16 6 18 9.5 14.5"/><line x1="12" y1="16.5" x2="20" y2="16.5"/></svg>`,
+      book: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v17H6.5A2.5 2.5 0 004 22.5V5.5z"/><line x1="8" y1="7.5" x2="16" y2="7.5"/></svg>`,
+      wall: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.3"/><path d="M4.5 17l4.5-4.5 3.5 3.5 3-3 4 4"/></svg>`,
+      xfer: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V6m0 0L4 9m3-3l3 3M17 8v10m0 0l-3-3m3 3l3-3"/></svg>`,
+      gear: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M4.2 7.5l2.2 1.2M17.6 15.3l2.2 1.2M4.2 16.5l2.2-1.2M17.6 8.7l2.2-1.2"/></svg>`,
+      volUp: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><polygon points="10 6 5.5 9.5 2.5 9.5 2.5 14.5 5.5 14.5 10 18 10 6"/><line x1="17" y1="9" x2="17" y2="15"/><line x1="14" y1="12" x2="20" y2="12"/></svg>`,
+      volDn: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><polygon points="10 6 5.5 9.5 2.5 9.5 2.5 14.5 5.5 14.5 10 18 10 6"/><line x1="14" y1="12" x2="20" y2="12"/></svg>`,
+      pwr: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M18 6.5a8.5 8.5 0 11-12 0"/><line x1="12" y1="2.5" x2="12" y2="11.5"/></svg>`,
+      menu: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+      hist: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="16" y2="12"/><line x1="4" y1="17.5" x2="13" y2="17.5"/></svg>`,
+      plus: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function badge(pct, dir) {
+      if (dir > 0) return `<span class="ek-up tnum">▲${pct}</span>`;
+      if (dir < 0) return `<span class="ek-down tnum">▽${pct}</span>`;
+      return `<span class="ek-flat tnum">${pct}</span>`;
+    }
+
+    function dotRippleSvg(size = 90) {
+      const cx = size / 2, cy = size / 2;
+      const rings = [[10,10,1.6],[20,18,1.35],[31,26,1.15],[43,34,0.9]];
+      let dots = `<circle cx="${cx}" cy="${cy}" r="2.6" fill="#141412"/>`;
+      for (const [r, n, dr] of rings) {
+        for (let i = 0; i < n; i++) {
+          const a = (Math.PI * 2 * i) / n;
+          dots += `<circle cx="${(cx + r * Math.cos(a)).toFixed(1)}" cy="${(cy + r * Math.sin(a)).toFixed(1)}" r="${dr}" fill="#141412"/>`;
+        }
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="display:block;">${dots}</svg>`;
+    }
+
+    function miniQrSvg(size = 48, seed = 1) {
+      const m = seed === 1
+        ? ["11111010111","10001001001","10101010101","10001011001","11111001111","00000010010","10110111011","01001001100","11111010110","10001011001","10101001111"]
+        : ["11111001111","10001010001","10101010101","10001001001","11111011111","00000001010","11010110101","00110101011","11111011010","10001001101","10101010111"];
+      let r = "";
+      m.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === "1") r += `<rect x="${x*4+2}" y="${y*4+2}" width="3.5" height="3.5" fill="#141412"/>`; });
+      return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" style="display:block;border:1px solid rgba(20,20,18,0.28);border-radius:5px;padding:3px;background:#fff;">${r}</svg>`;
+    }
+
+    function sparkSvg(series, dir, w = 250, h = 54) {
+      const pad = 6;
+      const mn = Math.min(...series), mx = Math.max(...series), sp = mx - mn || 1;
+      const pts = series.map((v, i) => [(pad + (i / (series.length - 1)) * (w - pad * 2)).toFixed(1), (h - pad - ((v - mn) / sp) * (h - pad * 2)).toFixed(1)]);
+      const last = pts[pts.length - 1];
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="width:100%;display:block;">
+        <line x1="${pad}" y1="${pts[0][1]}" x2="${w - pad}" y2="${pts[0][1]}" stroke="#141412" stroke-opacity="0.2" stroke-dasharray="2 3"/>
+        <polyline fill="none" stroke="#141412" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="${pts.map(p => p.join(",")).join(" ")}"/>
+        <circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${dir >= 0 ? "#141412" : "#efeee8"}" stroke="#141412" stroke-width="1.5"/>
+      </svg>`;
+    }
+
+    function formatDur(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+    }
+
+    function flashEink(full = false) {
+      const el = document.getElementById("einkViewport");
+      if (!el) return;
+      let f = full;
+      if (!f) {
+        state.duCount += 1;
+        if (state.duCount >= state.gc16Every) { f = true; state.duCount = 0; }
+      } else {
+        state.duCount = 0;
+      }
+      el.classList.remove("refresh-du", "refresh-gc16");
+      void el.offsetWidth;
+      el.classList.add(f ? "refresh-gc16" : "refresh-du");
+    }
+
+    function applyHotwords(raw) {
+      let fixed = raw.trim();
+      const fixes = [];
+      for (const h of HOTWORDS) {
+        if (fixed.includes(h.wrong)) { fixed = fixed.split(h.wrong).join(h.right); fixes.push(h); }
+      }
+      return { raw: raw.trim(), fixed, fixes };
+    }
+
+    function statusBarHtml() {
+      return `
+        <div class="ek-status">
+          <span style="display:flex;align-items:center;gap:5px;font-weight:600;color:#141412;">${state.networkOffline ? ICO.wifiOff : ICO.wifi}${state.phone.btConnected ? ICO.bt : ""}<span>${state.networkOffline ? "离线" : "Sonicloud"}</span></span>
+          <span class="tnum" style="font-weight:600;color:#141412;">16:29</span>
+          <span class="tnum" style="display:flex;align-items:center;gap:4px;">${state.frontlight ? "☀ " : ""}95%${ICO.bat}</span>
+        </div>
+      `;
+    }
+
+    function incomingBannerHtml() {
+      const b = state.phone.incomingBanner;
+      if (!b) return "";
+      return `
+        <div class="call-banner">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;">${ICO.phone("#141412")}手机来电 · ${b.caller}</span>
+            <span id="callCountdown" class="mono" style="font-size:8.5px;color:#585750;">${state.phone.autoAnswer ? `${b.countdown}s 后自动代接` : "响铃中"}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="mono" style="font-size:9px;color:#585750;">${b.number} · ${b.city}</span>
+            <div style="display:flex;gap:5px;">
+              <button data-act="dismiss-call" style="padding:3.5px 9px;border-radius:999px;border:1px solid rgba(20,20,18,0.28);font-size:8.8px;">忽略</button>
+              <button data-act="accept-ai-call" style="padding:3.5px 11px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.8px;font-weight:600;">帮我代接</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function navigateToApp(target, bypassGate = false) {
+      state.stockDetail = null;
+      state.recDetailId = null;
+      state.realPng = false;
+      state.confirmUnbind = false;
+      if (!bypassGate && (target === "record" || target === "chat") && !state.account.bound && !state.account.guestSkipped) {
+        state.account.pendingApp = target;
+        state.screen = "bind";
+        render(true);
+        showToast("首次进入：请扫码注册/登录并绑定设备（一次绑定全机通用）");
+        return;
+      }
+      state.screen = target;
+      render(true, ["shutdown", "standby"].includes(target));
+    }
+
+    /* ==================== V3 UPGRADED HOME: 1 WIDE CARD + 2x2 CORE AI MATRIX ==================== */
+    function renderHome() {
+      const synced = state.recordings.filter(r => r.synced).length;
+      const lp = LANG_PACKS[state.translate.langIdx];
+      const dock = [
+        { k: "checklist", ic: ICO.list, t: "清单" },
+        { k: "reader", ic: ICO.book, t: "阅读" },
+        { k: "wallpaper", ic: ICO.wall, t: "壁纸" },
+        { k: "transfer", ic: ICO.xfer, t: "传输" },
+        { k: "settings", ic: ICO.gear, t: "设置" }
+      ];
+      return statusBarHtml() + `
+        <div class="ek-body" style="padding-top:6px;justify-content:space-between;">
+          <!-- Refined Compact Swiss Clock Header -->
+          <div style="padding-bottom:9px;border-bottom:1px solid rgba(20,20,18,0.18);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+              <span style="display:flex;align-items:center;gap:5px;font-size:9px;font-weight:700;letter-spacing:0.16em;">${ICO.emblem(10,"#141412")}SONICLOUD</span>
+              <span style="font-size:8.5px;color:#585750;">深圳 · 晴 18°C</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <div class="tnum" style="font-size:40px;font-weight:200;line-height:0.96;letter-spacing:-0.04em;">16:29</div>
+              <div style="text-align:right;padding-bottom:3px;">
+                <div style="font-size:10px;font-weight:600;">12月11日 周五</div>
+                <div style="font-size:8.5px;color:#585750;margin-top:1px;">冬月初三</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1 Wide Hero Card (Stock) + 2x2 Core AI Matrix (Record / Chat / AI Phone / AI Translate) -->
+          <div style="display:flex;flex-direction:column;gap:8px;padding:8px 0;">
+            <button data-go="stock" style="width:100%;text-align:left;padding:10px 12px;border-radius:11px;background:rgba(20,20,18,0.045);border:1px solid rgba(20,20,18,0.14);display:flex;flex-direction:column;gap:5px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;">${ICO.stock("#141412")}高能看股</span>
+                <span style="font-size:8.5px;color:#585750;">已收盘 · 自选 ${state.watchlist.length} ›</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+                <div>
+                  <div style="font-size:8px;color:#585750;">上证指数</div>
+                  <div class="tnum" style="font-size:17.5px;font-weight:300;letter-spacing:-0.02em;display:flex;align-items:center;gap:5px;margin-top:1px;">3667.76 ${badge("+0.40%",1)}</div>
+                </div>
+                <div style="width:76px;">${sparkSvg([3642,3648,3655,3651,3660,3664,3667.76],1,76,22)}</div>
+              </div>
+            </button>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <!-- 1. SoniNote Record (Black Anchor) -->
+              <button data-go="record" style="text-align:left;padding:10px 11px;border-radius:11px;background:#141412;color:#efeee8;height:88px;display:flex;flex-direction:column;justify-content:space-between;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  ${ICO.mic("#efeee8")}<span style="font-size:7.6px;letter-spacing:0.08em;opacity:0.75;">SONINOTE</span>
+                </div>
+                <div>
+                  <div style="font-size:12px;font-weight:650;">声云录音</div>
+                  <div style="font-size:8px;opacity:0.74;margin-top:2px;">${state.isRecording ? "● 录制中 " + formatDur(state.recSeconds) : `实时转写 · ${synced} 纪要`}</div>
+                </div>
+              </button>
+
+              <!-- 2. AI Chat Assistant -->
+              <button data-go="chat" style="text-align:left;padding:10px 11px;border-radius:11px;background:#f7f6f1;border:1px solid rgba(20,20,18,0.16);height:88px;display:flex;flex-direction:column;justify-content:space-between;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  ${ICO.chat("#141412")}<span style="font-size:7.6px;color:#585750;">${state.chatSessions.length} 段历史</span>
+                </div>
+                <div>
+                  <div style="font-size:12px;font-weight:650;">聊天助手</div>
+                  <div style="font-size:8px;color:#585750;margin-top:2px;">纸感问答 · 语音直答</div>
+                </div>
+              </button>
+
+              <!-- 3. NEW: AI Phone Assistant (Auto-Answer & Outbound Call) -->
+              <button data-go="phone" style="text-align:left;padding:10px 11px;border-radius:11px;background:#f7f6f1;border:1px solid rgba(20,20,18,0.16);height:88px;display:flex;flex-direction:column;justify-content:space-between;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  ${ICO.phone("#141412")}<span style="font-size:7.6px;color:#585750;">${state.phone.btConnected ? "蓝牙已连" : "未连蓝牙"}</span>
+                </div>
+                <div>
+                  <div style="font-size:12px;font-weight:650;">AI 电话</div>
+                  <div style="font-size:8px;color:#585750;margin-top:2px;">${state.phone.autoAnswer ? `${state.phone.autoDelaySec}s 自动代接 · 代打` : "手动代接 · AI 代打"}</div>
+                </div>
+              </button>
+
+              <!-- 4. NEW: AI Translate (Face-to-Face Bidirectional) -->
+              <button data-go="translate" style="text-align:left;padding:10px 11px;border-radius:11px;background:#f7f6f1;border:1px solid rgba(20,20,18,0.16);height:88px;display:flex;flex-direction:column;justify-content:space-between;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  ${ICO.trans("#141412")}<span style="font-size:7.6px;color:#585750;">中 ⇄ ${lp.short}</span>
+                </div>
+                <div>
+                  <div style="font-size:12px;font-weight:650;">AI 翻译</div>
+                  <div style="font-size:8px;color:#585750;margin-top:2px;">面对面双向 · 文本</div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Preserved Borderless 5-Icon Dock -->
+          <div style="border-top:1px solid rgba(20,20,18,0.16);padding:8px 0 6px;display:grid;grid-template-columns:repeat(5,1fr);">
+            ${dock.map(d => `<button data-go="${d.k}" style="display:flex;flex-direction:column;align-items:center;gap:3px;color:#141412;">${d.ic}<span style="font-size:8.2px;color:#585750;">${d.t}</span></button>`).join("")}
+          </div>
+        </div>
+        <div class="ek-foot"><span>● 菜单键:首页</span><span>右上橙键:语音唤醒 AI</span></div>
+      `;
+    }
+
+    /* ==================== V3 NEW FEATURE 1: AI PHONE ASSISTANT ==================== */
+    function renderPhoneHub() {
+      const p = state.phone;
+      const tabs = `<div class="ek-tabs cols-3">
+        ${[["overview","概览"],["logs","记录"],["rules","规则"]].map(([k,t]) => `<button data-phone-tab="${k}" class="ek-tab ${p.tab===k?"active":""}">${t}</button>`).join("")}
+      </div>`;
+
+      let inner = "";
+      if (p.tab === "overview") {
+        inner = `
+          <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.14);display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:10.5px;font-weight:700;display:flex;align-items:center;gap:5px;">${ICO.bt}蓝牙通话音频${p.btConnected ? "已连接" : "未连接"}</div>
+              <div style="font-size:8.2px;color:#585750;margin-top:2px;">iPhone 16 Pro · 复用本机手机号，零插卡</div>
+            </div>
+            <button data-act="toggle-auto-ans" style="padding:3px 9px;border-radius:999px;font-size:8.6px;border:1px solid #141412;${p.autoAnswer?"background:#141412;color:#efeee8;font-weight:600;":""}">${p.autoAnswer ? `${p.autoDelaySec}s 自动代接` : "自动代接:关"}</button>
+          </div>
+
+          <!-- Dual Core Actions: Auto-Answer Demo + AI Outbound Call -->
+          <div style="padding:10px 0;display:flex;flex-direction:column;gap:7px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button data-act="sim-incoming" style="padding:10px 8px;border-radius:10px;border:1px solid #141412;background:#f7f6f1;text-align:left;">
+                <div style="font-size:10.5px;font-weight:700;">模拟来电代接</div>
+                <div style="font-size:8px;color:#585750;margin-top:2px;">演示 15s 倒计时 / 接管</div>
+              </button>
+              <button data-go="phoneDial" style="padding:10px 8px;border-radius:10px;background:#141412;color:#efeee8;text-align:left;">
+                <div style="font-size:10.5px;font-weight:700;">AI 帮我打电话 ›</div>
+                <div style="font-size:8px;opacity:0.75;margin-top:2px;">订餐 · 查快递 · 改期</div>
+              </button>
+            </div>
+          </div>
+
+          <div style="flex:1;display:flex;flex-direction:column;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0 6px;border-bottom:1px solid rgba(20,20,18,0.16);font-size:9px;">
+              <span style="font-weight:700;">最近 AI 通话摘要</span>
+              <button data-phone-tab="logs" style="font-size:8.5px;color:#585750;">全部 ${p.logs.length} 条 ›</button>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;">
+              ${p.logs.slice(0, 3).map((lg, i) => `
+                <button data-open-call="${lg.id}" style="width:100%;text-align:left;padding:7px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:10.5px;font-weight:650;">${lg.caller.split(" · ")[0]} <span style="font-size:7.8px;padding:1px 4px;border-radius:3px;border:1px solid rgba(20,20,18,0.22);font-weight:500;margin-left:3px;">${lg.tag}</span></span>
+                    <span class="tnum" style="font-size:8.2px;color:#585750;">${lg.time}</span>
+                  </div>
+                  <div style="font-size:8.6px;color:#585750;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lg.summary}</div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+          <div style="font-size:7.8px;color:#585750;padding:5px 0 6px;border-top:1px solid rgba(20,20,18,0.1);">提示：手机蓝牙开启「通话音频」，响铃无人接听即自动代接</div>
+        `;
+      } else if (p.tab === "logs") {
+        inner = `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0 6px;border-bottom:1px solid rgba(20,20,18,0.14);font-size:9px;">
+            <span style="font-weight:700;">代接与代打记录 · ${p.logs.length}</span>
+            <span style="color:#585750;">点选看逐字稿 ›</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;">
+            ${p.logs.slice(0, 5).map((lg, i) => `
+              <button data-open-call="${lg.id}" style="width:100%;text-align:left;padding:9px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.11);":""}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span style="font-size:10.5px;font-weight:650;">${lg.caller}</span>
+                  <span class="tnum" style="font-size:8.2px;color:#585750;">${lg.dur}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;">
+                  <span style="font-size:8.5px;color:#585750;max-width:78%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lg.summary}</span>
+                  <span style="font-size:7.8px;padding:1px 5px;border-radius:3px;border:1px solid rgba(20,20,18,0.22);">${lg.tag}</span>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        inner = `
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:6px 0 10px;">
+            <div>
+              <button data-act="cycle-delay" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+                <div style="text-align:left;"><div style="font-size:10.8px;font-weight:600;">自动代接响铃时长</div><div style="font-size:8.2px;color:#585750;margin-top:2px;">无人接听超时后自动切入 AI</div></div>
+                <span class="tnum" style="font-size:9.8px;font-weight:700;">${p.autoDelaySec} 秒 ›</span>
+              </button>
+              <button data-act="cycle-scope" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+                <div style="text-align:left;"><div style="font-size:10.8px;font-weight:600;">自动代接范围</div><div style="font-size:8.2px;color:#585750;margin-top:2px;">过滤推销或全量来电托管</div></div>
+                <span style="font-size:9.5px;font-weight:700;">${p.ruleScope} ›</span>
+              </button>
+              <div style="padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+                <div style="font-size:10.8px;font-weight:600;">AI 开场白称呼</div>
+                <div style="font-size:8.8px;color:#585750;margin-top:4px;padding:7px 9px;border-radius:7px;background:rgba(20,20,18,0.045);line-height:1.5;">「你好，我是${p.persona}，正在帮忙记录来电，请问怎么称呼？」</div>
+              </div>
+              <div style="padding:10px 0;font-size:8.5px;color:#585750;line-height:1.6;">
+                • 支持通话中途一键「我来接听」，无缝切回手机听筒；<br/>
+                • 通话结束自动提取待办写入「每日清单」。
+              </div>
+            </div>
+            <button data-act="sim-incoming" style="width:100%;padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.8px;font-weight:600;">按当前规则模拟一次来电 ›</button>
+          </div>
+        `;
+      }
+
+      return statusBarHtml() + `
+        <div style="padding:7px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.14);flex-shrink:0;">
+          <span style="font-size:12px;font-weight:700;">AI 电话助理</span>
+          <span style="font-size:8.5px;color:#585750;">蓝牙免提联动</span>
+        </div>
+      ` + tabs + `<div class="ek-body">${inner}</div><div class="ek-foot"><span>● 菜单:首页 · 右上键:语音代打</span><span>‹ › 切页</span></div>`;
+    }
+
+    function renderPhoneDial() {
+      const curKey = state.phone.dialPreset;
+      const cur = PHONE_OUTBOUND_SCRIPTS[curKey];
+      const presets = [
+        { k: "dinner", t: "帮我订餐厅", s: "松鹤楼 · 今晚19:00 4人包间" },
+        { k: "express", t: "帮我查快递", s: "顺丰小哥 · 确认加急件签收" },
+        { k: "reschedule", t: "通知改期", s: "王总 · 沟通会顺延 30 分钟" }
+      ];
+      return statusBarHtml() + `
+        <div style="padding:8px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <button data-go="phone" style="font-size:10.5px;font-weight:600;">‹ 返回</button>
+          <span style="font-size:11.5px;font-weight:700;">AI 代打电话</span>
+          <span style="width:26px;"></span>
+        </div>
+        <div class="ek-body" style="padding-top:10px;padding-bottom:10px;justify-content:space-between;">
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div style="font-size:9px;color:#585750;">选择常用代打场景，或按右上橙键口述任务：</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${presets.map(pr => {
+                const act = curKey === pr.k;
+                return `<button data-dial-preset="${pr.k}" style="width:100%;text-align:left;padding:9px 11px;border-radius:10px;border:${act?"1.5px solid #141412":"1px solid rgba(20,20,18,0.16)"};background:${act?"#141412":"#f7f6f1"};color:${act?"#efeee8":"#141412"};">
+                  <div style="display:flex;justify-content:space-between;font-size:10.8px;font-weight:650;"><span>${pr.t}</span><span>${act?"已选 ✓":""}</span></div>
+                  <div style="font-size:8.4px;opacity:0.75;margin-top:2px;">${pr.s}</div>
+                </button>`;
+              }).join("")}
+            </div>
+            <div style="padding:10px;border-radius:9px;border:1px solid rgba(20,20,18,0.16);background:#fff;font-size:9px;line-height:1.55;">
+              <div style="color:#585750;font-size:8px;">外呼对象与任务指令</div>
+              <div style="font-weight:700;margin-top:2px;">${cur.target}</div>
+              <div style="margin-top:2px;">目标：${cur.goal}</div>
+            </div>
+          </div>
+          <button data-act="start-outbound-call" style="width:100%;padding:10px;border-radius:999px;background:#141412;color:#efeee8;font-size:10.5px;font-weight:650;">确认 · 让声云 AI 拨出电话</button>
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页 · 蓝牙外呼</span><span>‹ 返回</span></div>
+      `;
+    }
+
+    function renderPhoneLive() {
+      const p = state.phone;
+      const isOut = p.activeMode === "outbound";
+      const visible = p.liveLines.slice(-4);
+      const badgeTitle = p.handoverStage === "human" ? "手机通话中" : (p.handoverStage === "waiting" ? "等待人工接管" : (isOut ? "AI 代打中" : "正在代接"));
+
+      return statusBarHtml() + `
+        <div style="padding:7px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1.2px solid #141412;flex-shrink:0;">
+          <span style="font-size:11px;font-weight:700;">● ${badgeTitle}</span>
+          <span id="liveCallTimer" class="tnum" style="font-size:10px;font-weight:600;">${formatDur(p.activeSec)}</span>
+        </div>
+        <div style="padding:5px 14px;background:rgba(20,20,18,0.045);border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;align-items:center;font-size:8.2px;color:#585750;flex-shrink:0;">
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68%;">${p.activeCaller}</span>
+          ${p.handoverStage === "ai" ? `<button data-act="next-call-line" style="font-size:8.2px;font-weight:600;color:#141412;border-bottom:1px solid rgba(20,20,18,0.35);">+ 模拟下一句</button>` : `<span>手机听筒接管</span>`}
+        </div>
+        <div class="ek-body" style="padding-top:9px;padding-bottom:8px;justify-content:space-between;">
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden;">
+            ${visible.length === 0 ? `
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#585750;text-align:center;">
+                ${dotRippleSvg(60)}
+                <div style="font-size:10px;">正在通过手机蓝牙接通语音通道…</div>
+              </div>
+            ` : visible.map((ln, idx) => `
+              <div style="${idx>0?"border-top:1px solid rgba(20,20,18,0.1);padding-top:7px;":""}">
+                <div style="font-size:8px;font-weight:700;color:${ln.who==="ai"?"#141412":"#585750"};margin-bottom:1.5px;">${ln.name}</div>
+                <p style="font-size:9.8px;line-height:1.48;color:#141412;">${ln.text}</p>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Bottom Call Control Area (mirrors real video handover UX!) -->
+          <div style="padding-top:8px;border-top:1px solid rgba(20,20,18,0.16);display:flex;flex-direction:column;gap:6px;">
+            ${p.handoverStage === "waiting" ? `
+              <div style="padding:8px 9px;border-radius:8px;border:1.2px solid #141412;background:#fff;font-size:8.5px;line-height:1.5;">
+                打开手机当前通话，将音频切回手机听筒。能正常对话后，再确认接管：
+              </div>
+              <button data-act="confirm-human-takeover" style="width:100%;padding:7.5px;border-radius:8px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:650;">已在手机接听（移交人工）</button>
+              <button data-act="cancel-takeover" style="width:100%;padding:6.5px;border-radius:8px;border:1px solid rgba(20,20,18,0.28);font-size:9px;">取消接管，继续 AI 代接</button>
+            ` : p.handoverStage === "human" ? `
+              <div style="padding:6px 8px;border-radius:7px;background:rgba(20,20,18,0.06);font-size:8.5px;text-align:center;color:#141412;">AI 已停止听写和播报，请直接使用手机通话</div>
+              <button data-act="end-ai-call" style="width:100%;padding:8px;border-radius:8px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">结束通话并保存记录</button>
+            ` : `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button data-act="request-takeover" style="padding:8px;border-radius:8px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:650;">我来接听</button>
+                <button data-act="end-ai-call" style="padding:8px;border-radius:8px;border:1px solid #141412;font-size:9.5px;font-weight:600;">${isOut ? "结束代打" : "结束代接"}</button>
+              </div>
+            `}
+          </div>
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页 · 静音看实况</span><span>整句刷新</span></div>
+      `;
+    }
+
+    function renderPhoneDetail() {
+      const lg = state.phone.logs.find(x => x.id === state.phone.detailId) || state.phone.logs[0];
+      return statusBarHtml() + `
+        <div style="padding:8px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <button data-go="phone" style="font-size:10.5px;font-weight:600;">‹ 通话列表</button>
+          <span class="tnum" style="font-size:9px;color:#585750;">${lg.time} · ${lg.dur}</span>
+        </div>
+        <div class="ek-body" style="padding-top:10px;padding-bottom:10px;justify-content:space-between;">
+          <div style="display:flex;flex-direction:column;gap:9px;overflow:hidden;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12.5px;font-weight:700;">${lg.caller}</span>
+              <span style="font-size:8.2px;padding:1.5px 6px;border-radius:3px;border:1px solid #141412;font-weight:600;">${lg.tag}</span>
+            </div>
+            <div style="border-left:2px solid #141412;padding-left:9px;">
+              <div style="font-size:8px;color:#585750;letter-spacing:0.08em;">AI 通话摘要</div>
+              <p style="font-size:9.8px;line-height:1.55;margin-top:2px;">${lg.summary}</p>
+            </div>
+            <div style="border-top:1px solid rgba(20,20,18,0.14);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:8.5px;font-weight:700;color:#585750;">通话实录节选</div>
+              ${lg.lines.slice(0, 3).map(ln => `<div style="font-size:9px;line-height:1.45;"><b>${ln.name}：</b>${ln.text}</div>`).join("")}
+            </div>
+          </div>
+          ${lg.todo ? `<button data-call-to-todo="${lg.id}" style="width:100%;padding:8.5px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">+ 一键将事项加入每日清单</button>` : `<div style="font-size:8.5px;color:#585750;text-align:center;">已归档为拦截记录，无需处理</div>`}
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>
+      `;
+    }
+
+    /* ==================== V3 NEW FEATURE 2: SONICLOUD TRANSLATE (FACE-TO-FACE + TEXT) ==================== */
+    function renderTranslate() {
+      const tr = state.translate;
+      const lp = LANG_PACKS[tr.langIdx];
+      const leftL = tr.swapped ? lp.label : "中文";
+      const rightL = tr.swapped ? "中文" : lp.label;
+
+      const tabs = `<div class="ek-tabs cols-2">
+        <button data-tr-tab="dialog" class="ek-tab ${tr.tab==="dialog"?"active":""}">双向对话</button>
+        <button data-tr-tab="text" class="ek-tab ${tr.tab==="text"?"active":""}">文本翻译</button>
+      </div>`;
+
+      const langBar = `
+        <div style="padding:6px 14px;border-bottom:1px solid rgba(20,20,18,0.14);display:flex;justify-content:space-between;align-items:center;font-size:9.5px;flex-shrink:0;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-weight:700;">${leftL}</span>
+            <button data-act="tr-swap" title="互换语种" style="padding:1px 6px;border-radius:999px;border:1px solid rgba(20,20,18,0.22);font-size:9px;">⇄</button>
+            <button data-act="tr-cycle-lang" title="切换外语语种" style="font-size:9.5px;font-weight:700;border-bottom:1px dashed rgba(20,20,18,0.45);">${rightL} ▾</button>
+          </div>
+          ${tr.tab === "dialog" ? `
+            <button data-act="tr-toggle-flip" style="display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:8.2px;border:1px solid #141412;${tr.faceFlip?"background:#141412;color:#efeee8;font-weight:600;":""}">${ICO.flip}${tr.faceFlip ? "面对面180°:开" : "面对面翻转"}</button>
+          ` : `
+            <button data-act="tr-toggle-kb" style="font-size:8.2px;color:#585750;border-bottom:1px solid rgba(20,20,18,0.3);">${tr.showSoftKb ? "收起键盘" : "软键盘"}</button>
+          `}
+        </div>
+      `;
+
+      let inner = "";
+      if (tr.tab === "dialog") {
+        const latest = tr.dialogTurns[tr.dialogTurns.length - 1];
+        if (tr.faceFlip) {
+          // KILLER FEATURE: 180° Split-Screen Face-to-Face Tabletop Mode!
+          const foreignText = latest ? (latest.side === "me" ? latest.dst : latest.src) : lp.sampleTarget;
+          const zhText = latest ? (latest.side === "me" ? latest.src : latest.dst) : lp.sampleZh;
+          inner = `
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:8px 0;">
+              <!-- TOP HALF ROTATED 180° FOR PERSON ACROSS THE TABLE -->
+              <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:10px;border-radius:10px;background:rgba(20,20,18,0.045);border:1px solid rgba(20,20,18,0.14);transform:rotate(180deg);">
+                <div style="display:flex;justify-content:space-between;font-size:8px;color:#585750;"><span>${lp.label} · 对方视角 (180°)</span><span>SONICLOUD</span></div>
+                <div style="font-size:13px;font-weight:700;line-height:1.45;color:#141412;">${tr.listeningSide === "other" ? "Listening…" : foreignText}</div>
+                <button data-act="tr-speak-other" style="align-self:flex-start;padding:4px 12px;border-radius:999px;border:1px solid #141412;background:#fff;font-size:8.8px;font-weight:600;">Hold to Speak (${lp.label})</button>
+              </div>
+
+              <div style="text-align:center;font-size:7.8px;color:#585750;padding:5px 0;letter-spacing:0.06em;">— 平放桌面两人中间 · 上半屏面向对方 —</div>
+
+              <!-- BOTTOM HALF FACING USER RIGHT-SIDE UP -->
+              <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:10px;border-radius:10px;background:#fff;border:1.2px solid #141412;">
+                <div style="display:flex;justify-content:space-between;font-size:8px;color:#585750;"><span>中文 · 我方视角</span><button data-act="tr-save-memo" style="font-size:8px;font-weight:600;color:#141412;">存为双语纪要 ›</button></div>
+                <div style="font-size:13px;font-weight:700;line-height:1.45;color:#141412;">${tr.listeningSide === "me" ? "正在聆听中文…" : zhText}</div>
+                <button data-act="tr-speak-me" style="align-self:flex-start;padding:4.5px 12px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.8px;font-weight:600;">按右上键 · 说中文</button>
+              </div>
+            </div>
+          `;
+        } else {
+          // Standard Swiss Bilingual Conversation Stream
+          const shownTurns = tr.dialogTurns.slice(-3);
+          inner = `
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:8px 0;">
+              ${tr.listeningSide ? `
+                <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;">
+                  ${dotRippleSvg(68)}
+                  <div style="font-size:12px;font-weight:700;">${tr.listeningSide === "me" ? "正在聆听中文 → 译为 " + lp.label : "正在聆听 " + lp.label + " → 译为中文"}</div>
+                  <div style="font-size:9px;color:#585750;">松手即一步出译文并自动播报</div>
+                </div>
+              ` : `
+                <div style="flex:1;display:flex;flex-direction:column;gap:8px;overflow:hidden;">
+                  ${shownTurns.map((t, idx) => `
+                    <div style="padding:8px 10px;border-radius:10px;${t.side==="me"?"background:#141412;color:#efeee8;margin-left:14px;":"background:#fff;border:1px solid rgba(20,20,18,0.18);margin-right:14px;"}">
+                      <div style="display:flex;justify-content:space-between;align-items:center;font-size:7.6px;opacity:0.68;margin-bottom:2px;">
+                        <span>${t.srcLang} → ${t.dstLang}</span>
+                        <button data-act="tr-play-tts" style="display:inline-flex;align-items:center;gap:2px;font-size:8px;color:inherit;">${ICO.spk}播报</button>
+                      </div>
+                      <div style="font-size:9px;opacity:0.78;line-height:1.4;">${t.src}</div>
+                      <div style="font-size:10.5px;font-weight:650;line-height:1.45;margin-top:3px;padding-top:3px;border-top:1px solid ${t.side==="me"?"rgba(239,238,232,0.2)":"rgba(20,20,18,0.12)"};">${t.dst}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
+              <div style="display:flex;flex-direction:column;gap:6px;padding-top:7px;border-top:1px solid rgba(20,20,18,0.14);">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                  <button data-act="tr-speak-me" style="padding:8.5px 6px;border-radius:9px;background:#141412;color:#efeee8;font-size:9.2px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:4px;">${ICO.mic("#efeee8")}说中文 (右上键)</button>
+                  <button data-act="tr-speak-other" style="padding:8.5px 6px;border-radius:9px;border:1px solid #141412;background:#fff;font-size:9.2px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:4px;">${ICO.mic("#141412")}说 ${lp.label} (›键)</button>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:8.2px;color:#585750;">
+                  <span>双物理键免切语种 · 自动播报</span>
+                  <button data-act="tr-save-memo" style="font-size:8.2px;font-weight:600;color:#141412;border-bottom:1px solid rgba(20,20,18,0.4);">存为双语纪要 ›</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        // Tab 2: Streamlined Text Translate (upgrades 翻译.mp4 to 1-step physical AI key!)
+        inner = `
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:10px 0;">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="padding:11px;border-radius:10px;background:#fff;border:1px solid rgba(20,20,18,0.18);">
+                <div style="display:flex;justify-content:space-between;font-size:8px;color:#585750;margin-bottom:4px;">
+                  <span>原文 (${leftL})</span>
+                  <button data-act="tr-voice-text" style="font-size:8px;font-weight:600;color:#141412;">按右上键语音替换</button>
+                </div>
+                <div style="font-size:11.5px;font-weight:600;line-height:1.5;">${tr.textSrc}</div>
+              </div>
+
+              <div style="padding:11px;border-radius:10px;background:rgba(20,20,18,0.045);border-left:2.5px solid #141412;">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:8px;color:#585750;margin-bottom:4px;">
+                  <span>${tr.textBusy ? "正在翻译…" : `译文 (${rightL}) · 已完成`}</span>
+                  <button data-act="tr-play-tts" style="display:inline-flex;align-items:center;gap:3px;font-size:8.2px;font-weight:600;color:#141412;">${ICO.spk}朗读</button>
+                </div>
+                <div style="font-size:12px;font-weight:650;line-height:1.5;color:#141412;">${tr.textBusy ? "…" : tr.textDst}</div>
+              </div>
+            </div>
+
+            ${tr.showSoftKb ? `
+              <div style="padding:7px;border-radius:8px;background:rgba(20,20,18,0.07);border:1px solid rgba(20,20,18,0.16);font-size:8.5px;text-align:center;color:#585750;">
+                <div>Q W E R T Y U I O P</div>
+                <div style="margin:3px 0;">A S D F G H J K L</div>
+                <div>Z X C V B N M · 空格/按住说话</div>
+              </div>
+            ` : ""}
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button data-act="tr-voice-text" style="padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">按右上键 · 语音直译</button>
+              <button data-act="tr-save-text-memo" style="padding:9px;border-radius:999px;border:1px solid #141412;font-size:9.5px;font-weight:600;">译文存为备忘</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return statusBarHtml() + `
+        <div style="padding:7px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.14);flex-shrink:0;">
+          <span style="font-size:12px;font-weight:700;">声云翻译</span>
+          <span style="font-size:8.5px;color:#585750;">语音一步直译</span>
+        </div>
+      ` + tabs + langBar + `<div class="ek-body">${inner}</div><div class="ek-foot"><span>● 菜单:首页 · 右上键:说中文</span><span>› 键:对方说外语</span></div>`;
+    }
+
+    /* ==================== PRESERVED V2 SCREENS (BIND / ACCOUNT / STOCK / CHAT / RECORD / UTILITIES) ==================== */
+    function renderBind() {
+      const targetName = state.account.pendingApp === "chat" ? "声云聊天助手" : "声云录音 · SoniNote";
+      return statusBarHtml() + `
+        <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <button data-go="home" style="font-size:10.5px;font-weight:600;">‹ 返回</button>
+          <span style="font-size:11px;font-weight:700;">注册登录 · 绑定设备</span>
+          <span class="mono" style="font-size:8.5px;color:#585750;">47A2</span>
+        </div>
+        <div class="ek-body" style="padding-top:14px;padding-bottom:10px;justify-content:space-between;text-align:center;">
+          ${state.account.bindScanning ? `
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
+              ${dotRippleSvg(84)}
+              <div style="font-size:13.5px;font-weight:700;">手机已扫码 · 正在绑定设备</div>
+              <div class="mono" style="font-size:9.5px;color:#585750;">${state.account.sn} ↔ 138****6620</div>
+            </div>
+          ` : `
+            <div>
+              <div style="font-size:16px;font-weight:700;">扫码一键开启 ${targetName}</div>
+              <div style="font-size:9px;color:#585750;margin-top:4px;">一次绑定全机通用 · 同步云端纪要与对话历史</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0;">
+              <button data-act="sim-scan-bind" style="padding:10px;border-radius:12px;background:#fff;border:1.2px solid #141412;display:flex;flex-direction:column;align-items:center;gap:6px;">
+                ${miniQrSvg(114, 1)}
+                <span class="mono" style="font-size:8.5px;color:#585750;">设备码 ${state.account.sn}</span>
+              </button>
+              <button data-act="sim-scan-bind" style="padding:5.5px 16px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">模拟手机扫码 · 完成注册绑定</button>
+            </div>
+            <div style="text-align:left;border-top:1px solid rgba(20,20,18,0.14);border-bottom:1px solid rgba(20,20,18,0.14);padding:9px 2px;display:flex;flex-direction:column;gap:5px;font-size:9px;">
+              <div style="display:flex;gap:8px;"><span class="mono" style="color:#585750;">01</span><span>打开微信或手机浏览器扫描上方二维码</span></div>
+              <div style="display:flex;gap:8px;"><span class="mono" style="color:#585750;">02</span><span>手机号一键注册/登录声云账号（免墨水屏打字）</span></div>
+              <div style="display:flex;gap:8px;"><span class="mono" style="color:#585750;">03</span><span>自动绑定本机 SN，录音与聊天助手全机互通</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
+              <span style="font-size:8.5px;color:#585750;">暂不登录？</span>
+              <button data-act="guest-skip" style="font-size:9.2px;font-weight:600;border-bottom:1px solid #141412;padding-bottom:1px;">稍后绑定 · 离线试用 ›</button>
+            </div>
+          `}
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>
+      `;
+    }
+
+    function renderAccount() {
+      return statusBarHtml() + `
+        <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <button data-go="settings" style="font-size:10.5px;font-weight:600;">‹ 设置</button>
+          <span style="font-size:11.5px;font-weight:700;">账号与设备绑定</span>
+          <span style="width:28px;"></span>
+        </div>
+        <div class="ek-body" style="padding-top:14px;padding-bottom:12px;justify-content:space-between;">
+          ${state.account.bound ? `
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div style="padding:14px;border-radius:12px;background:rgba(20,20,18,0.045);border:1px solid rgba(20,20,18,0.14);display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:15px;font-weight:700;">${state.account.name}</div><div class="tnum" style="font-size:10px;color:#585750;margin-top:2px;">${state.account.phone}</div></div>
+                <span style="padding:2.5px 9px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.8px;font-weight:600;">已绑定 ✓</span>
+              </div>
+              <div>
+                <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;font-size:10px;"><span style="color:#585750;">设备序列号</span><span class="mono" style="font-weight:600;">${state.account.sn}</span></div>
+                <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;font-size:10px;"><span style="color:#585750;">SoniNote / 聊天 / 翻译纪要</span><span style="font-weight:600;">全机互通 ✓</span></div>
+                <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;font-size:10px;"><span style="color:#585750;">蓝牙联动手机</span><span style="font-weight:600;">iPhone 16 Pro ✓</span></div>
+              </div>
+            </div>
+            ${state.confirmUnbind ? `
+              <div style="padding:12px;border-radius:10px;border:1.5px solid #141412;background:#fff;display:flex;flex-direction:column;gap:8px;">
+                <div style="font-size:10px;font-weight:700;">确认解除当前设备绑定？</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button data-act="cancel-unbind" style="padding:6px;border-radius:999px;border:1px solid rgba(20,20,18,0.25);font-size:9.5px;">取消</button>
+                  <button data-act="do-unbind" style="padding:6px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">确认解绑</button>
+                </div>
+              </div>
+            ` : `<button data-act="ask-unbind" style="width:100%;padding:9px;border-radius:999px;border:1px solid #141412;font-size:10px;font-weight:600;">解除设备绑定（切换账号）</button>`}
+          ` : `
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;">
+              ${dotRippleSvg(68)}
+              <div style="font-size:13.5px;font-weight:700;">尚未绑定声云账号</div>
+              <button data-act="open-bind-now" style="padding:8px 20px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">立即扫码绑定 ›</button>
+            </div>
+          `}
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>
+      `;
+    }
+
+    function renderShutdown() {
+      if (state.realPng && HAS_FW_ASSETS) {
+        return `<div style="flex:1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="../fw-assets/bg_shutdown_zh.png" alt="bg_shutdown_zh.png" style="width:100%;height:100%;object-fit:contain;display:block;"/></div>`;
+      }
+      const sideCallouts = [
+        { y: 127, n: "01", t: "AI 唤醒", s: "问股/对话/翻译", ic: ICO.mic("#141412"), act: "hw-ai" },
+        { y: 213, n: "02", t: "加音量", s: "播报音量 +", ic: ICO.volUp, act: "hw-volup" },
+        { y: 306, n: "03", t: "减音量", s: "播报音量 −", ic: ICO.volDn, act: "hw-voldn" },
+        { y: 387, n: "04", t: "电源键", s: "待机 / 关机", ic: ICO.pwr, act: "hw-pwr" }
+      ];
+      return `
+        <div style="flex:1;position:relative;overflow:hidden;">
+          <div style="padding:20px 18px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1.2px solid #141412;margin:0 18px;">
+            <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:0.16em;">${ICO.emblem(13,"#141412")}SONICLOUD</span>
+            <span style="font-size:8.5px;color:#585750;">声云 · AI 墨水屏</span>
+          </div>
+          <div style="position:absolute;left:18px;top:92px;width:154px;">
+            <div style="font-size:25px;font-weight:200;line-height:1.22;">纸感专注<br/><b style="font-weight:700;">开口即达</b></div>
+            <div style="font-size:8.2px;color:#585750;margin-top:8px;">看股 · 录音 · AI 电话 · 翻译</div>
+            <div style="margin:24px 0 26px;padding-left:14px;">${dotRippleSvg(96)}</div>
+            <div style="display:flex;gap:12px;">
+              <div>${miniQrSvg(50,1)}<div style="font-size:8.5px;font-weight:600;margin-top:4px;">声云指南</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div>
+              <div>${miniQrSvg(50,2)}<div style="font-size:8.5px;font-weight:600;margin-top:4px;">SoniNote</div><div style="font-size:7px;color:#585750;">soninote.com</div></div>
+            </div>
+          </div>
+          <div style="position:absolute;left:186px;top:98px;bottom:92px;width:1px;background:rgba(20,20,18,0.22);"></div>
+          ${sideCallouts.map(c => `
+            <button data-act="${c.act}" style="position:absolute;left:184px;right:0;top:${c.y - 18}px;height:36px;display:flex;align-items:center;justify-content:space-between;padding-left:9px;">
+              <span style="position:absolute;left:-1px;width:5px;height:5px;border-radius:50%;background:#141412;"></span>
+              <span style="text-align:left;"><div class="mono" style="font-size:7.5px;color:#585750;">${c.n}</div><div style="font-size:10.5px;font-weight:700;line-height:1.15;">${c.t}</div><div style="font-size:7.2px;color:#585750;margin-top:1px;">${c.s}</div></span>
+              <span style="display:flex;align-items:center;"><span style="width:24px;height:24px;border:1px solid #141412;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;">${c.ic}</span><span style="width:6px;height:2px;background:#141412;"></span></span>
+            </button>
+          `).join("")}
+          <div style="position:absolute;left:18px;right:18px;bottom:56px;height:1px;background:rgba(20,20,18,0.18);"></div>
+          <button data-act="hw-menu" style="position:absolute;bottom:0;left:0;width:42px;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:8.5px;font-weight:500;">菜单</span><span style="width:24px;height:22px;border:1px solid #141412;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;">${ICO.menu}</span><span style="width:2px;height:8px;background:#141412;"></span></button>
+          <button data-act="hw-prev" style="position:absolute;bottom:0;right:78px;width:56px;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:8px;font-weight:500;">返回 · 上页</span><span style="width:26px;height:22px;border:1px solid #141412;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">‹</span><span style="width:2px;height:8px;background:#141412;"></span></button>
+          <button data-act="hw-next" style="position:absolute;bottom:0;right:8px;width:56px;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:8px;font-weight:500;">前进 · 下页</span><span style="width:26px;height:22px;border:1px solid #141412;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">›</span><span style="width:2px;height:8px;background:#141412;"></span></button>
+        </div>
+      `;
+    }
+
+    function renderStandby() {
+      if (state.realPng && HAS_FW_ASSETS) {
+        return `<div style="flex:1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="../fw-assets/standby_sonicloud_684x1216.png" alt="standby.png" style="width:100%;height:100%;object-fit:contain;display:block;"/></div>`;
+      }
+      return `
+        <div data-go="home" style="flex:1;padding:22px 20px 18px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1.2px solid #141412;">
+            <span style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.16em;">${ICO.emblem(12,"#141412")}SONICLOUD</span>
+            <span style="font-size:8.5px;letter-spacing:0.12em;color:#585750;">STANDBY</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0;">
+            <div class="tnum" style="position:relative;padding:4px 0 8px;">
+              <div style="font-size:70px;font-weight:200;line-height:0.88;letter-spacing:-0.04em;">16</div>
+              <div style="width:94px;height:1.5px;background:#141412;transform:rotate(-8deg);margin:5px 0 5px 8px;"></div>
+              <div style="font-size:70px;font-weight:200;line-height:0.88;letter-spacing:-0.04em;padding-left:24px;">29</div>
+            </div>
+            <div style="text-align:right;padding-bottom:10px;">
+              <div style="width:68px;height:1.2px;background:#141412;margin-left:auto;margin-bottom:10px;"></div>
+              <div class="tnum" style="font-size:12px;">2026.12.11</div>
+              <div style="font-size:13.5px;font-weight:600;margin-top:3px;">冬月初三</div>
+              <div style="font-size:9px;color:#585750;margin-top:4px;">星期五 · 深圳 18°C</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:center;">${dotRippleSvg(90)}</div>
+          <div>
+            <div style="border-top:1.5px solid #141412;padding:9px 0 7px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:10px;font-weight:600;">高能看股 · 上证指数</span>
+              <span class="tnum" style="display:flex;align-items:center;gap:6px;font-size:10.5px;">3667.76 ${badge("+0.40%", 1)}</span>
+            </div>
+            <div style="border-top:1px solid rgba(20,20,18,0.16);border-bottom:1px solid rgba(20,20,18,0.16);padding:7px 0;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:10px;font-weight:600;">AI 电话助理</span>
+              <span style="font-size:9.2px;color:#585750;">${state.phone.autoAnswer ? `蓝牙待命 · ${state.phone.autoDelaySec}s 自动代接` : "蓝牙待命 · 手动代接"}</span>
+            </div>
+            <div style="text-align:center;font-size:8.2px;color:#585750;margin-top:9px;">右上橙键唤醒 AI · 轻触屏幕或按电源键进入</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStock() {
+      const tabs = `<div class="ek-tabs cols-4">
+        ${[["watch","盯盘"],["rankings","榜单"],["qa","问股"],["signals","信号"]].map(([k,t]) => `<button data-stock-tab="${k}" class="ek-tab ${!state.stockDetail && state.stockTab===k?"active":""}">${t}</button>`).join("")}
+      </div>`;
+      if (state.stockDetail) {
+        const s = byCode[state.stockDetail] || CATALOG[0];
+        const watched = state.watchlist.some(w => w.code === s.code);
+        return statusBarHtml() + tabs + `
+          <div class="ek-body" style="padding-top:8px;justify-content:space-between;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid rgba(20,20,18,0.16);">
+                <button data-act="close-detail" style="font-size:10.5px;font-weight:600;">‹ 返回</button>
+                <span class="mono" style="font-size:9px;color:#585750;">${s.code}</span>
+                <button data-toggle-watch="${s.code}" style="padding:2px 9px;border-radius:999px;font-size:9px;border:1px solid #141412;${watched?"background:#141412;color:#efeee8;":""}">${watched?"★ 已自选":"☆ 加自选"}</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;padding:12px 0 10px;border-bottom:1px solid rgba(20,20,18,0.12);">
+                <div><div style="font-size:17px;font-weight:700;">${s.name}</div><div style="font-size:8.8px;color:#585750;margin-top:2px;">已收盘 · 12-11 15:00</div></div>
+                <div style="text-align:right;"><div class="tnum" style="font-size:21px;font-weight:300;">${s.price}</div><div style="margin-top:2px;">${badge(s.pct, s.dir)}</div></div>
+              </div>
+              <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);">${sparkSvg(s.series, s.dir, 260, 62)}</div>
+              <div class="tnum" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);font-size:9.8px;">
+                <div style="display:flex;justify-content:space-between;"><span style="color:#585750;">最高</span><b>${s.high}</b></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:#585750;">最低</span><b>${s.low}</b></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:#585750;">换手</span><b>${s.turn}</b></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:#585750;">成交</span><b>${s.vol}</b></div>
+              </div>
+              <div style="padding:10px 0 0 9px;border-left:2px solid #141412;margin-top:10px;font-size:9.8px;line-height:1.55;">${s.brief}</div>
+            </div>
+            <button data-demo-voice="${s.name}今天表现怎么样？" style="width:100%;padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;margin-bottom:10px;">按右上橙键 · 语音追问「${s.name}」</button>
+          </div>
+          <div class="ek-foot"><span>● 菜单:首页 · 右上键:问股</span><span>‹ 返回</span></div>
+        `;
+      }
+      let inner = "", footR = "‹ › 切页";
+      if (state.stockTab === "watch") {
+        const idxs = [["上证","3667.76","+0.40%",1],["深证","11062.43","+0.55%",1],["创业板","2484.30","+0.62%",1]];
+        inner = `
+          <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(20,20,18,0.14);font-size:8.8px;color:#585750;"><span>已收盘 · 12-11 15:00</span><span class="tnum" style="color:#141412;font-weight:600;">额 1.82万亿</span></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);padding:11px 0;border-bottom:1.5px solid #141412;">
+            ${idxs.map((x, i) => `<div style="text-align:center;${i>0?"border-left:1px solid rgba(20,20,18,0.12);":""}"><div style="font-size:8.8px;color:#585750;">${x[0]}</div><div class="tnum" style="font-size:13.5px;font-weight:650;margin:3px 0 4px;">${x[1]}</div>${badge(x[2], x[3])}</div>`).join("")}
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 0 4px;font-size:9px;"><span style="font-weight:700;">我的自选 · ${state.watchlist.length}</span><span style="color:#585750;">点个股快查 ›</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;">
+            ${state.watchlist.slice(0,5).map((w, i) => {
+              const s = byCode[w.code] || CATALOG[0];
+              return `<button data-open-stock="${s.code}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:6px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}">
+                <span style="display:flex;align-items:center;gap:6px;"><span style="font-size:11.5px;font-weight:600;">${s.name}</span><span style="font-size:8px;padding:1px 4px;border-radius:3px;border:1px solid rgba(20,20,18,0.22);color:#585750;">${w.tag}</span></span>
+                <span class="tnum" style="display:flex;align-items:center;gap:7px;"><span style="font-size:11px;">${s.price}</span>${badge(s.pct, s.dir)}</span>
+              </button>`;
+            }).join("")}
+          </div>
+          <div style="border-top:1px solid rgba(20,20,18,0.18);padding:8px 0 7px;display:flex;flex-direction:column;gap:5px;">
+            <div class="tnum" style="display:flex;justify-content:space-between;font-size:8.8px;"><span><b>涨 3508</b></span><span style="color:#585750;">平 169</span><span>跌 1541</span></div>
+            <div style="height:4px;border-radius:999px;background:rgba(20,20,18,0.14);overflow:hidden;"><div style="width:67%;height:100%;background:#141412;"></div></div>
+            <div class="tnum" style="display:flex;justify-content:space-between;font-size:8.2px;color:#585750;"><span>涨停 83</span><span>跌停 0</span><span>两市 1.82万亿</span></div>
+          </div>
+        `;
+      } else if (state.stockTab === "rankings") {
+        footR = "‹ › 切榜单";
+        const rk = RANKINGS[state.rankIdx];
+        inner = `
+          <div style="display:flex;gap:4px;padding:9px 0 8px;">${RANKINGS.map((r, i) => `<button data-rank-idx="${i}" style="flex:1;padding:4px 0;border-radius:999px;font-size:9.2px;${i===state.rankIdx?"background:#141412;color:#efeee8;font-weight:600;":"color:#585750;border:1px solid rgba(20,20,18,0.15);"}">${r.short}</button>`).join("")}</div>
+          <div style="display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid rgba(20,20,18,0.16);font-size:9px;"><span style="font-weight:700;">${rk.title}</span><span class="tnum" style="color:#585750;">${state.rankIdx+1}/5</span></div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;">
+            ${rk.codes.map((c, i) => { const s = byCode[c]; return `<button data-open-stock="${s.code}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:7px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}"><span style="display:flex;align-items:center;gap:7px;"><span class="mono" style="font-size:9.5px;color:#585750;width:14px;">0${i+1}</span><span style="font-size:11.5px;font-weight:600;">${s.name}</span></span><span class="tnum" style="display:flex;align-items:center;gap:7px;"><span style="font-size:11px;">${s.price}</span>${badge(s.pct, s.dir)}</span></button>`; }).join("")}
+          </div>
+        `;
+      } else if (state.stockTab === "qa") {
+        footR = "‹ › 翻页";
+        if (state.voiceStage === 1) inner = `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">${dotRippleSvg(72)}<div style="font-size:12.5px;font-weight:650;">右上 AI 键 · 声云收音中</div><div style="font-size:10px;color:#585750;">「${state.voiceRaw}」</div></div>`;
+        else if (state.voiceStage === 2) inner = `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;"><div style="font-size:12px;font-weight:700;padding-bottom:8px;border-bottom:1px solid rgba(20,20,18,0.18);">Q: ${state.voiceFixed}</div><div style="font-size:10px;color:#585750;line-height:1.9;">● 声云 A 股热词纠偏完成<br/>● 正在生成客观结构化行情数据…</div></div>`;
+        else {
+          const p = state.qaActive.pages[state.qaPage] || state.qaActive.pages[0];
+          inner = `
+            <div style="display:flex;gap:5px;padding:10px 0 8px;">${QA_PRESETS.map((q, i) => `<button data-qa-preset="${i}" style="flex:1;padding:4px 0;border-radius:999px;font-size:9.2px;${!state.qaActive.isVoice && state.qaPreset===i?"background:#141412;color:#efeee8;font-weight:600;":"color:#585750;border:1px solid rgba(20,20,18,0.15);"}">${q.chip}</button>`).join("")}</div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:6px;">
+              <div style="display:flex;flex-direction:column;gap:9px;">
+                <div style="font-size:11.5px;font-weight:700;">${state.qaActive.q}</div>
+                <p style="font-size:10px;line-height:1.55;border-left:2px solid #141412;padding-left:8px;">${p.summary}</p>
+                <div style="border-top:1.2px solid #141412;border-bottom:1px solid rgba(20,20,18,0.2);">
+                  <div style="display:grid;grid-template-columns:1.1fr 1fr 0.9fr;font-size:8.8px;color:#585750;padding:5px 0;border-bottom:1px solid rgba(20,20,18,0.12);"><span>${p.headers[0]}</span><span style="text-align:right;">${p.headers[1]}</span><span style="text-align:right;">${p.headers[2]}</span></div>
+                  ${p.rows.map((r, i) => `<div class="tnum" style="display:grid;grid-template-columns:1.1fr 1fr 0.9fr;align-items:center;padding:5.5px 0;font-size:10px;${i>0?"border-top:1px solid rgba(20,20,18,0.09);":""}"><span style="font-weight:600;">${r[0]}</span><span style="text-align:right;">${r[1]}</span><span style="text-align:right;">${badge(r[2], r[3])}</span></div>`).join("")}
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;"><button data-act="hw-ai" style="padding:5px 12px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.2px;font-weight:600;">按右上键 · 语音问股</button><span class="tnum" style="font-size:9.5px;color:#585750;">${state.qaPage+1} / ${state.qaActive.pages.length}</span></div>
+                <div style="font-size:8.2px;color:#585750;">${p.note}</div>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        const list = state.signalHighOnly ? SIGNALS.filter(x => x.stars >= 4) : SIGNALS;
+        inner = `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0 8px;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:10.5px;font-weight:700;">盘面异动信号 · 客观量化</span><button data-act="toggle-sig" style="padding:2px 8px;border-radius:999px;font-size:8.8px;border:1px solid #141412;${state.signalHighOnly?"background:#141412;color:#efeee8;":""}">${state.signalHighOnly?"仅看高强 ✓":"只看高强"}</button></div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;">
+            ${list.map((sig, i) => { const s = byCode[sig.code]; return `<button data-open-stock="${sig.code}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:7px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}"><div style="text-align:left;"><div style="font-size:11.5px;font-weight:650;">${s.name}</div><div style="font-size:8.5px;color:#585750;margin-top:2px;">${sig.reason} · 强度 ${"●".repeat(sig.stars)}${"○".repeat(5-sig.stars)}</div></div>${badge(s.pct, s.dir)}</button>`; }).join("")}
+          </div>
+          <div style="font-size:8.2px;color:#585750;padding:6px 0;border-top:1px solid rgba(20,20,18,0.12);">客观数据整理，仅供参考，不构成投资建议</div>
+        `;
+      }
+      return statusBarHtml() + tabs + `<div class="ek-body">${inner}</div><div class="ek-foot"><span>● 菜单:首页 · 右上键:问股</span><span>${footR}</span></div>`;
+    }
+
+    function getActiveSession() { return state.chatSessions.find(s => s.id === state.activeChatId) || state.chatSessions[0]; }
+    function renderChatList() {
+      const perPage = 4, totalPages = Math.max(1, Math.ceil(state.chatSessions.length / perPage));
+      state.chatListPage = Math.min(state.chatListPage, totalPages - 1);
+      const slice = state.chatSessions.slice(state.chatListPage * perPage, state.chatListPage * perPage + perPage);
+      return statusBarHtml() + `
+        <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <button data-act="close-chat-list" style="font-size:10.5px;font-weight:600;">‹ 返回对话</button>
+          <span style="font-size:11.5px;font-weight:700;">历史会话 · ${state.chatSessions.length}</span>
+          <button data-act="new-chat" style="display:inline-flex;align-items:center;gap:3px;padding:2.5px 8px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.8px;font-weight:600;">${ICO.plus}新对话</button>
+        </div>
+        <div class="ek-body" style="padding-top:6px;padding-bottom:8px;justify-content:space-between;">
+          <div style="flex:1;display:flex;flex-direction:column;">
+            ${slice.map((s, i) => `<button data-open-chat="${s.id}" style="width:100%;text-align:left;padding:11px 2px;${i>0?"border-top:1px solid rgba(20,20,18,0.12);":""}display:flex;flex-direction:column;gap:4px;"><div style="display:flex;justify-content:space-between;"><span style="font-size:11px;font-weight:${s.id===state.activeChatId?700:600};">${s.id===state.activeChatId?"● ":""}${s.title}</span><span class="tnum" style="font-size:8.2px;color:#585750;">${s.time}</span></div><div style="display:flex;justify-content:space-between;font-size:8.5px;color:#585750;"><span>${s.role} · ${s.turns.length} 轮对话</span><span>继续追问 ›</span></div></button>`).join("")}
+          </div>
+          <div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid rgba(20,20,18,0.12);font-size:9px;color:#585750;"><span>云端已同步</span><span class="tnum" style="font-weight:600;color:#141412;">${state.chatListPage+1} / ${totalPages}</span></div>
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页</span><span>‹ › 翻页</span></div>
+      `;
+    }
+
+    function renderChat() {
+      const sess = getActiveSession();
+      const turn = sess.turns[Math.min(state.chatTurnIdx, Math.max(0, sess.turns.length - 1))];
+      return statusBarHtml() + `
+        <div style="padding:8px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <button data-act="open-chat-list" style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;">${ICO.hist}<span>历史 (${state.chatSessions.length})</span></button>
+          <div style="display:flex;align-items:center;gap:5px;">
+            ${["通用","会议","英语"].map(r => `<button data-chat-role="${r}" style="padding:2px 6.5px;border-radius:999px;font-size:8.5px;${sess.role===r?"background:#141412;color:#efeee8;font-weight:600;":"color:#585750;"}">${r}</button>`).join("")}
+            <button data-act="new-chat" style="width:20px;height:20px;border-radius:50%;border:1px solid #141412;display:flex;align-items:center;justify-content:center;">${ICO.plus}</button>
+          </div>
+        </div>
+        <div class="ek-body" style="padding-top:10px;padding-bottom:10px;justify-content:space-between;">
+          ${state.chatListening ? `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">${dotRippleSvg(72)}<div style="font-size:12.5px;font-weight:650;">声云 AI 聆听中…</div></div>` : !turn ? `
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;"><div style="font-size:18px;font-weight:200;">你好，<br/><b style="font-weight:700;">随时开口提问。</b></div><button data-chat-ask="帮我写一段发给券商客户的跟进话术" style="text-align:left;padding:8px 10px;border-radius:8px;border:1px solid rgba(20,20,18,0.16);font-size:9.5px;background:#f7f6f1;">01 · 写一段券商客户跟进话术 ›</button></div>
+            <button data-act="hw-ai" style="width:100%;padding:9px;border-radius:9px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">按右上橙键 · 语音提问</button>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:11px;">
+              <div style="align-self:flex-end;max-width:88%;background:#141412;color:#efeee8;padding:8px 11px;border-radius:11px 11px 3px 11px;font-size:10px;line-height:1.45;">${turn.q}</div>
+              <div style="border-left:1.5px solid #141412;padding-left:10px;display:flex;flex-direction:column;gap:5px;"><div style="font-size:8.2px;letter-spacing:0.1em;color:#585750;">SONICLOUD AI · ${sess.role}</div>${turn.a.map(l => `<p style="font-size:10.2px;line-height:1.55;">${l}</p>`).join("")}</div>
+            </div>
+            <button data-act="hw-ai" style="width:100%;padding:9px;border-radius:9px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;">${ICO.mic("#efeee8")}按右上橙键 · 继续语音对话</button>
+          `}
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页 · 右上键:对话</span><span>‹ › 翻历史</span></div>
+      `;
+    }
+
+    function renderRecord() {
+      const top = `<div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;"><span style="font-size:12px;font-weight:700;">声云录音</span><span class="mono" style="font-size:8.5px;color:#585750;">${state.isRecording ? "● REC · 16KHZ" : "SONINOTE · 16KHZ"}</span></div>`;
+      if (state.isRecording && state.recView === "live") {
+        const items = state.liveTranscript.slice(-4);
+        return statusBarHtml() + `
+          <div style="padding:7px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1.2px solid #141412;flex-shrink:0;">
+            <span style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;"><span style="width:6px;height:6px;border-radius:50%;background:#141412;"></span><span id="liveRecTimer" class="tnum">${formatDur(state.recSeconds)}</span></span>
+            <div style="display:flex;gap:5px;"><button data-rec-view="timer" style="padding:2px 7px;border-radius:999px;border:1px solid rgba(20,20,18,0.25);font-size:8.5px;">计时态</button><button data-act="toggle-rec" style="padding:2px 8px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.5px;font-weight:600;">■ 停录</button></div>
+          </div>
+          <div style="padding:5px 14px;background:rgba(20,20,18,0.045);border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;align-items:center;font-size:8px;color:#585750;flex-shrink:0;"><span>整句停顿落屏（3–5s/次）· 防残影</span><button data-act="toggle-offline" style="font-size:8.2px;font-weight:600;color:#141412;border-bottom:1px solid rgba(20,20,18,0.35);">${state.networkOffline ? "切回在线" : "测离线态"}</button></div>
+          <div class="ek-body" style="padding-top:10px;padding-bottom:8px;justify-content:space-between;">
+            ${state.networkOffline ? `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1px dashed rgba(20,20,18,0.3);border-radius:10px;padding:18px;margin:10px 0;"><div style="font-size:12px;font-weight:700;">当前离线 · 本地持续高清录音</div><div style="font-size:9px;color:#585750;">恢复 Wi-Fi 后自动补齐转写与摘要</div></div>` : `
+              <div style="flex:1;display:flex;flex-direction:column;gap:9px;overflow:hidden;">${items.map((s, i) => `<div style="${i>0?"border-top:1px solid rgba(20,20,18,0.1);padding-top:8px;":""}"><div style="display:flex;justify-content:space-between;font-size:8px;color:#585750;margin-bottom:2px;"><span style="font-weight:600;color:#141412;">${s.spk}</span><span class="mono">${s.ts}</span></div><p style="font-size:10px;line-height:1.5;">${s.text}</p></div>`).join("")}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:7px;border-top:1px solid rgba(20,20,18,0.14);"><button data-act="append-sentence" style="font-size:8.8px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid rgba(20,20,18,0.28);">+ 模拟下一整句</button><span style="font-size:8.2px;color:#585750;">停录出 AI 摘要</span></div>
+            `}
+          </div>
+          <div class="ek-foot"><span>● 菜单:首页 · 右上键:停录</span><span>实时转写</span></div>
+        `;
+      }
+      if (state.recDetailId) {
+        const r = state.recordings.find(x => x.id === state.recDetailId) || state.recordings[0];
+        return statusBarHtml() + top + `<div class="ek-body" style="padding-top:10px;padding-bottom:10px;justify-content:space-between;"><div style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(20,20,18,0.14);"><button data-act="close-rec" style="font-size:10.5px;font-weight:600;">‹ 纪要列表</button><span class="tnum" style="font-size:9.5px;color:#585750;">${r.dur}</span></div><div style="font-size:13.5px;font-weight:700;">${r.title}</div><div style="border-left:2px solid #141412;padding-left:10px;"><p style="font-size:10px;line-height:1.6;">${r.summary}</p></div><div><div style="font-size:9.5px;font-weight:700;margin-bottom:4px;">行动待办</div>${r.todos.map(t => `<div style="font-size:9.5px;line-height:1.6;">□ ${t}</div>`).join("")}</div></div></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+      }
+      return statusBarHtml() + top + `
+        <div class="ek-body" style="padding-top:11px;padding-bottom:8px;justify-content:space-between;">
+          <div style="padding:13px 12px 12px;border-radius:13px;background:rgba(20,20,18,0.045);border:1px solid rgba(20,20,18,0.14);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div style="display:flex;gap:5px;">${["会议纪要","灵感速记","访谈转写"].map(m => `<button data-rec-mode="${m}" style="padding:2.5px 8px;border-radius:999px;font-size:8.8px;${state.recMode===m?"background:#141412;color:#efeee8;font-weight:600;":"color:#585750;"}">${m}</button>`).join("")}</div>
+            <div id="liveRecTimer" class="tnum" style="font-size:38px;font-weight:200;line-height:1.05;">${formatDur(state.recSeconds)}</div>
+            ${state.isRecording ? `<button data-rec-view="live" style="padding:3.5px 12px;border-radius:999px;border:1px solid #141412;background:#fff;font-size:9px;font-weight:600;">切换实时转写页 ›</button>` : `<div style="font-size:8.6px;color:#585750;">按右上 AI 键或下方圆键一键即录</div>`}
+            <button data-act="toggle-rec" style="width:44px;height:44px;border-radius:50%;border:1.5px solid #141412;background:${state.isRecording?"#141412":"#fff"};display:flex;align-items:center;justify-content:center;"><span style="width:${state.isRecording?13:15}px;height:${state.isRecording?13:15}px;border-radius:${state.isRecording?3:99}px;background:${state.isRecording?"#efeee8":"#141412"};"></span></button>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid rgba(20,20,18,0.16);font-size:9.2px;"><span style="font-weight:700;">近期 AI 纪要与双语记录</span><span style="color:#585750;">点选速览 ›</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;">
+              ${state.recordings.slice(0, 3).map((r, i) => `<button data-open-rec="${r.id}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:7px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}"><div style="text-align:left;max-width:68%;"><div style="font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div><div style="font-size:8.2px;color:#585750;margin-top:2px;">${r.time}</div></div><div style="text-align:right;"><div class="tnum" style="font-size:10.5px;font-weight:600;">${r.dur}</div><div style="font-size:8px;color:#585750;">${r.synced?"已同步 ✓":"待上传"}</div></div></button>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页 · 右上键:开录/停录</span><span>‹ 返回</span></div>
+      `;
+    }
+
+    function renderChecklist() {
+      const done = state.todos.filter(t => t.done).length;
+      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:12px;font-weight:700;">每日清单</span><span class="tnum" style="font-size:9px;color:#585750;">${done} / ${state.todos.length}</span></div><div class="ek-body" style="padding-top:10px;padding-bottom:10px;justify-content:space-between;"><div>${state.todos.slice(0,6).map((t,i)=>`<button data-toggle-todo="${t.id}" style="width:100%;text-align:left;display:flex;align-items:flex-start;gap:9px;padding:9px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}"><span style="width:14px;height:14px;margin-top:1px;border-radius:3px;border:1.2px solid #141412;background:${t.done?"#141412":"transparent"};color:#efeee8;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;">${t.done?"✓":""}</span><span style="font-size:10.2px;line-height:1.45;${t.done?"text-decoration:line-through;color:#585750;":"font-weight:500;"}">${t.text}</span></button>`).join("")}</div><button data-act="add-demo-todo" style="width:100%;padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">+ 语音速记新待办</button></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+    }
+    function renderReader() {
+      const pg = BOOK_PAGES[state.bookPage % BOOK_PAGES.length];
+      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:10.5px;font-weight:700;">${pg.title}</span><span class="tnum" style="font-size:9px;color:#585750;">${state.bookPage+1} / ${BOOK_PAGES.length}</span></div><div class="ek-body" style="padding-top:16px;padding-bottom:14px;justify-content:space-between;"><div><div style="font-family:var(--font-serif);font-size:14px;font-weight:700;padding-bottom:10px;border-bottom:1px solid rgba(20,20,18,0.14);margin-bottom:12px;">${pg.chapter}</div><div style="display:flex;flex-direction:column;gap:11px;">${pg.body.map(p=>`<p style="font-family:var(--font-serif);font-size:11px;line-height:1.85;text-indent:2em;">${p}</p>`).join("")}</div></div><div style="display:flex;justify-content:space-between;"><button data-act="hw-prev" style="padding:4px 12px;border-radius:999px;border:1px solid rgba(20,20,18,0.22);font-size:9.5px;">‹ 上一页</button><button data-act="hw-next" style="padding:4px 12px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;">下一页 ›</button></div></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ › 翻页</span></div>`;
+    }
+    function renderWallpaper() {
+      const opts = [{k:"swiss",n:"瑞士精密斜切时钟",d:"默认商务桌搭 · 超细斜切数字 + 行情与 AI 电话状态"},{k:"kyoto",n:"东方留白纸墨画报",d:"高端礼品风格 · 衬线大时钟 + 农历节气"}];
+      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:12px;font-weight:700;">桌搭壁纸</span><span style="font-size:9px;color:#585750;">零功耗常亮</span></div><div class="ek-body" style="padding-top:12px;padding-bottom:12px;justify-content:space-between;"><div style="display:flex;flex-direction:column;gap:10px;">${opts.map(o=>{const a=state.standbyStyle===o.k;return `<button data-set-wp="${o.k}" style="width:100%;text-align:left;padding:13px;border-radius:12px;border:${a?"1.5px solid #141412":"1px solid rgba(20,20,18,0.18)"};background:${a?"#141412":"#f7f6f1"};color:${a?"#efeee8":"#141412"};"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;"><span>${o.n}</span><span style="font-size:9px;">${a?"使用中 ✓":"选用"}</span></div><div style="font-size:9px;opacity:0.75;margin-top:4px;">${o.d}</div></button>`;}).join("")}</div><button data-go="standby" style="width:100%;padding:9px;border-radius:999px;border:1px solid #141412;font-size:10px;font-weight:600;">立即预览待机画报 ›</button></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+    }
+    function renderTransfer() {
+      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:12px;font-weight:700;">声云传书</span><span style="font-size:9px;color:#585750;">Wi-Fi 直传</span></div><div class="ek-body" style="padding-top:18px;padding-bottom:14px;align-items:center;justify-content:space-between;text-align:center;"><div><div style="display:flex;justify-content:center;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.14em;">${ICO.emblem(13,"#141412")}SONICLOUD</div><div style="font-size:9.2px;color:#585750;margin-top:6px;">手机扫码推送研报与壁纸</div></div><div>${miniQrSvg(110,1)}</div><div style="width:100%;border-top:1px solid rgba(20,20,18,0.14);padding-top:10px;font-size:9.5px;"><div style="display:flex;justify-content:space-between;"><span style="color:#585750;">局域网地址</span><span class="mono" style="font-weight:600;">http://192.168.4.1</span></div></div></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+    }
+    function renderSettings() {
+      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:12px;font-weight:700;">终端设置</span><span class="mono" style="font-size:8.8px;color:#585750;">OS 2.2.0</span></div><div class="ek-body" style="padding-top:4px;padding-bottom:12px;justify-content:space-between;"><div><button data-go="account" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.14);"><div style="text-align:left;"><div style="font-size:11px;font-weight:700;">账号与设备绑定</div><div style="font-size:8.5px;color:#585750;margin-top:2px;">${state.account.bound?`${state.account.name} (${state.account.phone})`:"未绑定 · 去扫码"}</div></div><span style="font-size:9.2px;font-weight:600;">${state.account.bound?"已绑定 ›":"去绑定 ›"}</span></button><button data-go="phone" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.12);"><div style="text-align:left;"><div style="font-size:11px;font-weight:600;">蓝牙通话联动</div><div style="font-size:8.5px;color:#585750;margin-top:2px;">iPhone 16 Pro · 通话音频已开</div></div><span style="font-size:9.2px;font-weight:600;">规则 ›</span></button><button data-act="toggle-light" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.12);"><div style="text-align:left;"><div style="font-size:11px;font-weight:600;">暖光阅读前光</div><div style="font-size:8.5px;color:#585750;margin-top:2px;">暗光环境护眼补光</div></div><span style="padding:2px 9px;border-radius:999px;font-size:9px;border:1px solid #141412;${state.frontlight?"background:#141412;color:#efeee8;":""}">${state.frontlight?"已开启":"关闭"}</span></button><button data-act="toggle-gc-rule" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.12);"><div style="text-align:left;"><div style="font-size:11px;font-weight:600;">残影清刷周期</div><div style="font-size:8.5px;color:#585750;margin-top:2px;">自动 GC16 全刷间隔</div></div><span class="tnum" style="font-size:9.5px;font-weight:600;">每 ${state.gc16Every} 次 ›</span></button></div><button data-act="gc16" style="width:100%;padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">立即执行 GC16 全屏清残影</button></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+    }
+
+    function renderCurrentScreen() {
+      switch (state.screen) {
+        case "shutdown": return renderShutdown();
+        case "standby": return renderStandby();
+        case "home": return renderHome();
+        case "bind": return renderBind();
+        case "account": return renderAccount();
+        case "stock": return renderStock();
+        case "chat": return renderChat();
+        case "chatList": return renderChatList();
+        case "record": return renderRecord();
+        case "phone": return renderPhoneHub();
+        case "phoneDial": return renderPhoneDial();
+        case "phoneLive": return renderPhoneLive();
+        case "phoneDetail": return renderPhoneDetail();
+        case "translate": return renderTranslate();
+        case "checklist": return renderChecklist();
+        case "reader": return renderReader();
+        case "wallpaper": return renderWallpaper();
+        case "transfer": return renderTransfer();
+        case "settings": return renderSettings();
+        default: return renderHome();
+      }
+    }
+
+    function render(flash = false, full = false) {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === state.viewMode));
+
+      const coreScreens = [
+        { k: "home", n: "01", t: "声云首页", s: "2×2 AI 矩阵" },
+        { k: "phone", n: "02", t: "AI 电话", s: "代接 · 代打" },
+        { k: "translate", n: "03", t: "AI 翻译", s: "面对面 · 文本" },
+        { k: "stock", n: "04", t: "高能看股", s: "盯盘 · 信号" },
+        { k: "record", n: "05", t: "声云录音", s: "实时转写" },
+        { k: "chat", n: "06", t: "聊天助手", s: "历史会话" },
+        { k: "standby", n: "07", t: "待机画报", s: "斜切时钟" },
+        { k: "shutdown", n: "08", t: "关机键位", s: "瑞士标尺" }
+      ];
+      const utilScreens = [
+        { k: "checklist", t: "每日清单" },
+        { k: "reader", t: "纸感阅读" },
+        { k: "wallpaper", t: "桌搭壁纸" },
+        { k: "transfer", t: "声云传书" },
+        { k: "settings", t: "终端设置" }
+      ];
+      const canPng = HAS_FW_ASSETS && ["shutdown", "standby"].includes(state.screen);
+      const presentOnly = state.viewMode === "present";
+
+      document.getElementById("appHost").innerHTML = `
+        <div class="stage-grid ${presentOnly ? "present-only" : ""}">
+          <div class="hw-stage">
+            <div class="hw-meta">
+              <span><b>声云 4.7" AI 墨水屏</b> · V3.0 全场景</span>
+              <span class="mono">DU ${state.duCount}/${state.gc16Every}</span>
+            </div>
+
+            <div class="hw-body">
+              <button class="hw-side hw-ai" data-act="hw-ai" title="右上橙键：AI 语音 / 翻译我方说话"></button>
+              <button class="hw-side hw-volup" data-act="hw-volup" title="音量 +"></button>
+              <div class="hw-vol-bridge"></div>
+              <button class="hw-side hw-voldn" data-act="hw-voldn" title="音量 -"></button>
+              <button class="hw-side hw-pwr" data-act="hw-pwr" title="电源：短按待机 / 再按关机图"></button>
+
+              <div id="einkViewport" class="eink-viewport ${state.frontlight ? "frontlight" : ""}">
+                ${renderCurrentScreen()}
+                ${incomingBannerHtml()}
+                ${state.showVolOsd ? `<div class="vol-osd tnum">音量 ${state.volume}%</div>` : ""}
+              </div>
+
+              <div class="hw-chin">
+                <button class="hw-menu-dot" data-act="hw-menu" title="左下橙圆键：一键回声云首页"></button>
+                <div class="hw-pills">
+                  <button class="hw-pill" data-act="hw-prev" title="返回 / 上一页"></button>
+                  <button class="hw-pill" data-act="hw-next" title="前进 / 下一页 / 翻译对方说话"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="hw-sim-bar">
+              <button class="sim-key accent" data-act="hw-ai">右上·AI键</button>
+              <button class="sim-key" data-act="hw-menu">左下·菜单</button>
+              <button class="sim-key" data-act="hw-prev">‹ 返回/上页</button>
+              <button class="sim-key" data-act="hw-pwr">电源·待机</button>
+            </div>
+
+            <div class="kbd-hint">
+              <span><kbd>Space</kbd> AI语音</span>
+              <span><kbd>Esc</kbd> 首页</span>
+              <span><kbd>←</kbd><kbd>→</kbd> 翻页/对方说</span>
+              <span><kbd>P</kbd> 待机</span>
+            </div>
+          </div>
+
+          ${presentOnly ? "" : `
+            <div class="director-panel">
+              <!-- 1. V3.0 NEW KILLER SCENARIOS -->
+              <div class="card">
+                <div class="c-head">
+                  <div>
+                    <div class="c-kicker">V3.0 New Features · 首页升级 2×2 矩阵 + 两大 AI 场景一键实演</div>
+                    <div class="c-title">独立发版 /v3/（V1、V2 均已冻结），点下方卡片直接体验 AI 电话与翻译</div>
+                  </div>
+                </div>
+                <div class="v3-grid">
+                  <button data-act="sim-incoming" class="v3-btn ${state.phone.incomingBanner || (state.screen==="phoneLive" && state.phone.activeMode==="inbound") ? "active" : ""}">
+                    <div class="v3-top"><span class="v3-n">1. 模拟来电 → AI 自动代接</span><span class="v3-tag">V3 NEW</span></div>
+                    <div class="v3-d">任意页面顶部弹来电条，15s 倒计时自动代接，静音看对话并可随时「我来接听」人工接管。</div>
+                  </button>
+                  <button data-go="phoneDial" class="v3-btn ${state.screen==="phoneDial" || (state.screen==="phoneLive" && state.phone.activeMode==="outbound") ? "active" : ""}">
+                    <div class="v3-top"><span class="v3-n">2. AI 帮我打电话（外呼代打）</span><span class="v3-tag">V3 NEW</span></div>
+                    <div class="v3-d">选订餐厅 / 查快递 / 通知改期，蓝牙联动手机拨出并汇报结果，一键转每日清单待办。</div>
+                  </button>
+                  <button data-act="jump-tr-flip" class="v3-btn ${state.screen==="translate" && state.translate.tab==="dialog" && state.translate.faceFlip ? "active" : ""}">
+                    <div class="v3-top"><span class="v3-n">3. 双向翻译 · 面对面 180° 翻转</span><span class="v3-tag">V3 NEW</span></div>
+                    <div class="v3-d">放桌面两人中间：上半屏倒置给外宾看英文，下半屏正显中文；双物理键免切语种。</div>
+                  </button>
+                  <button data-act="jump-tr-text" class="v3-btn ${state.screen==="translate" && state.translate.tab==="text" ? "active" : ""}">
+                    <div class="v3-top"><span class="v3-n">4. 文本翻译（一步语音直译）</span><span class="v3-tag">V3 NEW</span></div>
+                    <div class="v3-d">干掉繁琐半屏键盘两步操作：按右上橙键说完一步出译文 + 朗读，一键存为备忘。</div>
+                  </button>
+                </div>
+                <div class="state-bar">
+                  <span>快速复核 V2 流程：</span>
+                  <div class="chip-row">
+                    <button data-act="jump-bind-flow" class="chip">首次扫码绑定</button>
+                    <button data-act="jump-live-transcript" class="chip">录音实时转写</button>
+                    <button data-act="jump-chat-history" class="chip">聊天历史列表</button>
+                    <button data-act="toggle-bind-state" class="chip">${state.account.bound ? "切未绑定态" : "设为已绑定"}</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. Full Screen Switcher -->
+              <div class="card">
+                <div class="c-head">
+                  <div>
+                    <div class="c-kicker">All 13 Screens · 全机五合一 AI 终端走查</div>
+                    <div class="c-title">点击切换任意核心功能或底部 5 项工具（已升级 1 宽卡 + 2×2 矩阵首页）</div>
+                  </div>
+                  ${canPng ? `<button data-act="toggle-png" class="chip ${state.realPng ? "dark" : ""}">${state.realPng ? "真机 PNG：开" : "查看真机 PNG"}</button>` : ""}
+                </div>
+                <div class="scr-grid">
+                  ${coreScreens.map(sc => `
+                    <button data-go="${sc.k}" class="scr-btn ${state.screen === sc.k || (sc.k==="phone" && ["phoneLive","phoneDial","phoneDetail"].includes(state.screen)) || (sc.k==="chat" && state.screen==="chatList") ? "active" : ""}">
+                      <div class="scr-head"><span class="scr-num">${sc.n}</span></div>
+                      <div class="scr-n">${sc.t}</div>
+                      <div class="scr-s">${sc.s}</div>
+                    </button>
+                  `).join("")}
+                </div>
+                <div class="util-strip">
+                  <span class="util-lbl">底部 5 项工具：</span>
+                  <div class="util-btns">
+                    ${utilScreens.map(u => `<button data-go="${u.k}" class="util-btn ${state.screen === u.k || (u.k==="settings" && state.screen==="account") ? "active" : ""}">${u.t}</button>`).join("")}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Live Voice Command Box + Design Spec Summary -->
+              <div class="card">
+                <div class="c-head">
+                  <div>
+                    <div class="c-kicker">Live Voice Input & UX Design Spec · 实时语音指令与方案设计要点</div>
+                    <div class="c-title">输入指令直达任意场景（如「翻译一下…」「帮我打给顺丰」「随缘科技涨停」）</div>
+                  </div>
+                </div>
+                <div class="ask-row">
+                  <input id="liveAskInput" class="ask-input" value="${state.askInput.replace(/"/g, "&quot;")}" placeholder="试试：「翻译：下午三点开会」「帮我打电话订今晚餐厅」「随缘科技为什么涨停？」"/>
+                  <button data-act="submit-ask" class="ask-btn">发送</button>
+                </div>
+                <div class="spec-list">
+                  <div class="spec-item"><span class="spec-idx">01</span><div><b>AI 电话蓝牙免提架构：</b>零 SIM 卡成本，配对手机蓝牙通话音频即可自动代接/外呼，中途「我来接听」无缝安全移交手机听筒。</div></div>
+                  <div class="spec-item"><span class="spec-idx">02</span><div><b>双物理键翻译对话：</b>右上橙键说中文、右下 › 键对方说外语，支持 180° 面对面桌面翻转分屏，对话一键转存 SoniNote 双语纪要。</div></div>
+                  <div class="spec-item"><span class="spec-idx">03</span><div><b>五合一高转化首页：</b>高能看股宽卡 + 2×2 四大 AI 矩阵（录音/聊天/AI电话/AI翻译）一屏直达，原厂 5 项底栏工具完整保留。</div></div>
+                </div>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+
+      if (flash) flashEink(full);
+      const inp = document.getElementById("liveAskInput");
+      if (inp) {
+        inp.addEventListener("input", e => { state.askInput = e.target.value; });
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter" && state.askInput.trim()) { e.preventDefault(); handleSmartCommand(state.askInput); }
+        });
+      }
+    }
+
+    /* ==================== LIVE CALL ENGINE (INBOUND & OUTBOUND) ==================== */
+    function clearCallTimers() {
+      clearInterval(state.phone.incomingTimer);
+      clearInterval(state.phone.activeTimer);
+      clearInterval(state.phone.scriptTimer);
+      state.phone.incomingTimer = null;
+      state.phone.activeTimer = null;
+      state.phone.scriptTimer = null;
+    }
+
+    function triggerIncomingCall() {
+      clearInterval(state.phone.incomingTimer);
+      state.phone.incomingBanner = { caller: "顺丰快递", number: "159****7851", city: "深圳", countdown: state.phone.autoDelaySec };
+      render(true);
+      showToast(`模拟手机来电：${state.phone.autoAnswer ? `${state.phone.autoDelaySec} 秒后自动切入声云 AI 代接` : "可手动点「帮我代接」"}`);
+      if (state.phone.autoAnswer) {
+        state.phone.incomingTimer = setInterval(() => {
+          if (!state.phone.incomingBanner) { clearInterval(state.phone.incomingTimer); return; }
+          state.phone.incomingBanner.countdown -= 1;
+          const el = document.getElementById("callCountdown");
+          if (el) el.textContent = `${state.phone.incomingBanner.countdown}s 后自动代接`;
+          if (state.phone.incomingBanner.countdown <= 0) {
+            clearInterval(state.phone.incomingTimer);
+            startLiveCall("inbound");
+          }
+        }, 1000);
+      }
+    }
+
+    function appendNextCallLine() {
+      const p = state.phone;
+      if (p.handoverStage !== "ai" || p.scriptQueue.length === 0) return;
+      p.liveLines.push(p.scriptQueue.shift());
+      if (state.screen === "phoneLive") render(true);
+    }
+
+    function startLiveCall(mode, presetKey = "dinner") {
+      clearCallTimers();
+      const p = state.phone;
+      p.incomingBanner = null;
+      p.activeMode = mode;
+      p.handoverStage = "ai";
+      p.activeSec = 0;
+      if (mode === "inbound") {
+        p.activeCaller = "顺丰快递 · 159****7851";
+        p.activeGoal = "来电记录与快递位置问询";
+        p.liveLines = [PHONE_INBOUND_SCRIPT[0]];
+        p.scriptQueue = PHONE_INBOUND_SCRIPT.slice(1);
+      } else {
+        const sc = PHONE_OUTBOUND_SCRIPTS[presetKey] || PHONE_OUTBOUND_SCRIPTS.dinner;
+        p.dialPreset = presetKey;
+        p.activeCaller = sc.target;
+        p.activeGoal = sc.goal;
+        p.liveLines = [sc.lines[0]];
+        p.scriptQueue = sc.lines.slice(1);
+      }
+      state.screen = "phoneLive";
+      render(true, true);
+      showToast(mode === "inbound" ? "声云 AI 助理已接听来电（蓝牙免提通道）" : "声云 AI 正在通过手机蓝牙外呼对话");
+
+      p.activeTimer = setInterval(() => {
+        p.activeSec += 1;
+        const el = document.getElementById("liveCallTimer");
+        if (el) el.textContent = formatDur(p.activeSec);
+      }, 1000);
+      p.scriptTimer = setInterval(() => {
+        if (p.handoverStage === "ai" && p.scriptQueue.length > 0) appendNextCallLine();
+      }, 3200);
+    }
+
+    function endLiveCall() {
+      const p = state.phone;
+      clearCallTimers();
+      const dur = formatDur(Math.max(p.activeSec, 18));
+      const id = Date.now();
+      let rec;
+      if (p.activeMode === "inbound") {
+        rec = {
+          id, type: "inbound", tag: "快递", caller: p.activeCaller, time: "刚刚", dur,
+          summary: "顺丰快递到楼下，已协商暂放 A 座一楼 3 号丰巢柜，取件码将通过短信发送。",
+          todo: "下班去 A 座 3 号丰巢柜取顺丰快递",
+          lines: p.liveLines.length >= 2 ? [...p.liveLines] : PHONE_INBOUND_SCRIPT
+        };
+      } else {
+        const sc = PHONE_OUTBOUND_SCRIPTS[p.dialPreset] || PHONE_OUTBOUND_SCRIPTS.dinner;
+        rec = {
+          id, type: "outbound", tag: sc.tag, caller: sc.target, time: "刚刚", dur,
+          summary: sc.summary, todo: sc.todo,
+          lines: p.liveLines.length >= 2 ? [...p.liveLines] : sc.lines
+        };
+      }
+      p.logs.unshift(rec);
+      p.detailId = id;
+      p.handoverStage = "ai";
+      state.screen = "phoneDetail";
+      render(true);
+      showToast("通话已结束，AI 摘要与待办已生成");
+    }
+
+    /* ==================== LIVE TRANSLATE ENGINE ==================== */
+    function simulateTranslateSpeak(side) {
+      const tr = state.translate;
+      const lp = LANG_PACKS[tr.langIdx];
+      tr.tab = "dialog";
+      tr.listeningSide = side;
+      render(true);
+      setTimeout(() => {
+        tr.listeningSide = null;
+        if (side === "me") {
+          const item = lp.meTurns[tr.meTurnCursor % lp.meTurns.length];
+          tr.meTurnCursor += 1;
+          tr.dialogTurns.push({ side: "me", srcLang: "中文", dstLang: lp.label, src: item.src, dst: item.dst });
+          showToast(`已译为 ${lp.label} 并外放播报`);
+        } else {
+          const item = lp.otherTurns[tr.otherTurnCursor % lp.otherTurns.length];
+          tr.otherTurnCursor += 1;
+          tr.dialogTurns.push({ side: "other", srcLang: lp.label, dstLang: "中文", src: item.src, dst: item.dst });
+          showToast("已识别对方语音并译为中文上屏");
+        }
+        render(true);
+      }, 650);
+    }
+
+    function simulateTextTranslate(customZh = null) {
+      const tr = state.translate;
+      const lp = LANG_PACKS[tr.langIdx];
+      tr.tab = "text";
+      tr.textBusy = true;
+      if (customZh) {
+        tr.textSrc = customZh;
+      } else {
+        const samples = [
+          "杭州有哪些热门的旅游景点？",
+          "请问今晚七点还有四人靠窗的位子吗？",
+          "这款声云 AI 墨水屏支持面对面实时翻译。"
+        ];
+        const nextIdx = (samples.indexOf(tr.textSrc) + 1) % samples.length;
+        tr.textSrc = samples[nextIdx];
+      }
+      render(true);
+      setTimeout(() => {
+        tr.textBusy = false;
+        if (tr.textSrc.includes("杭州")) tr.textDst = lp.sampleTarget;
+        else if (tr.textSrc.includes("七点")) tr.textDst = lp.code === "ja" ? "今夜7時に4名様用の窓際の席はありますか？" : (lp.code === "ko" ? "오늘 밤 7시에 4인 창가 자리가 있나요?" : "Do you have a window table for four at 7 PM tonight?");
+        else if (tr.textSrc.includes("墨水屏")) tr.textDst = lp.code === "ja" ? "このSonicloud AI電子ペーパーは対面リアルタイム翻訳に対応しています。" : (lp.code === "ko" ? "이 Sonicloud AI 전자잉크는 대면 실시간 번역을 지원합니다." : "This Sonicloud AI E-Ink supports face-to-face real-time translation.");
+        else tr.textDst = lp.code === "en" ? `[EN] Translated: "${tr.textSrc}"` : `[${lp.label}] ${lp.sampleTarget}`;
+        render(true);
+        showToast(`语音一步直译完成（${lp.label}），已准备朗读`);
+      }, 600);
+    }
+
+    /* ==================== SHARED ACTIONS ==================== */
+    function triggerVolume(d) {
+      state.volume = Math.max(0, Math.min(100, state.volume + d));
+      state.showVolOsd = true; render(false);
+      clearTimeout(state.volTimer);
+      state.volTimer = setTimeout(() => { state.showVolOsd = false; render(false); }, 1100);
+    }
+
+    function runStockVoice(raw) {
+      state.screen = "stock"; state.stockDetail = null; state.realPng = false;
+      const r = applyHotwords(raw);
+      state.voiceRaw = r.raw; state.voiceFixed = r.fixed;
+      state.stockTab = "qa"; state.voiceStage = 1; render(true);
+      setTimeout(() => { state.voiceStage = 2; render(true); }, 480);
+      setTimeout(() => {
+        state.voiceStage = 0;
+        const m = CATALOG.find(s => r.fixed.includes(s.name) || r.fixed.includes(s.code));
+        if (m && (r.fixed.includes("自选") || r.fixed.includes("关注"))) {
+          if (!state.watchlist.some(w => w.code === m.code)) state.watchlist.unshift({ code: m.code, tag: "观察" });
+          state.stockTab = "watch"; render(true); showToast(`已将「${m.name}」加入自选`); return;
+        }
+        state.qaActive = m ? { q: r.fixed, isVoice: true, pages: [{ summary: `${m.name}（${m.code}）收报 ${m.price}（${m.pct}），${m.brief}`, headers: ["指标", "当日值", "状态"], rows: [["收盘价", m.price, m.pct, m.dir], ["成交额", m.vol, m.tag, m.dir], ["换手率", m.turn, "活跃", 1]], note: "声云 A 股热词纠偏 · 客观数据仅供参考" }] } : { ...QA_PRESETS[0], q: r.fixed, isVoice: true };
+        state.qaPage = 0; render(true);
+        showToast(r.fixes.length ? `热词纠偏：${r.fixes[0].wrong} → ${r.fixes[0].right}` : "结构化行情已上屏");
+      }, 1050);
+    }
+
+    function runChatAsk(q) {
+      state.screen = "chat"; state.realPng = false; state.chatListening = true; render(true);
+      setTimeout(() => {
+        state.chatListening = false;
+        const sess = getActiveSession();
+        const ans = [`已按「${sess.role}」模式为您梳理「${q}」：`, "1. 核心结论已整理为纸感短条目；", "2. 已自动写入「历史会话」随时可查。"];
+        if (sess.turns.length === 0) sess.title = q.slice(0, 16);
+        sess.time = "刚刚";
+        sess.turns.push({ q, a: ans });
+        state.chatTurnIdx = sess.turns.length - 1;
+        state.chatSessions = [sess, ...state.chatSessions.filter(x => x.id !== sess.id)];
+        render(true);
+      }, 550);
+    }
+
+    function appendNextLiveSentence() {
+      if (!state.isRecording || state.networkOffline) return;
+      const next = LIVE_SENTENCES[state.liveTranscript.length % LIVE_SENTENCES.length];
+      state.liveTranscript.push({ ts: formatDur(Math.max(4, state.recSeconds)), spk: next.spk, text: next.text });
+      if (state.screen === "record" && state.recView === "live") render(true);
+    }
+    function startRecording(openLive = false) {
+      state.isRecording = true; state.recSeconds = openLive ? 16 : 0; state.recDetailId = null;
+      state.recView = openLive ? "live" : "timer";
+      state.liveTranscript = openLive ? LIVE_SENTENCES.slice(0, 3).map(x => ({ ...x })) : [LIVE_SENTENCES[0]];
+      clearInterval(state.recInterval); clearInterval(state.recSentenceInterval);
+      state.recInterval = setInterval(() => { state.recSeconds += 1; const el = document.getElementById("liveRecTimer"); if (el) el.textContent = formatDur(state.recSeconds); }, 1000);
+      state.recSentenceInterval = setInterval(appendNextLiveSentence, 4200);
+      render(true);
+    }
+    function stopRecording() {
+      clearInterval(state.recInterval); clearInterval(state.recSentenceInterval);
+      const dur = formatDur(Math.max(state.recSeconds, 8));
+      state.isRecording = false; state.recSeconds = 0; state.recView = "timer";
+      const id = Date.now();
+      state.recordings.unshift({ id, title: `${state.recMode} · 现场实录`, dur, time: "刚刚", synced: !state.networkOffline, summary: `已完成 ${dur} 现场录音与实时整句转写。`, todos: ["跟进会后行动项"] });
+      state.recDetailId = id; render(true); showToast("录音已保存并生成 AI 纪要");
+    }
+
+    function simScanBind() {
+      if (state.account.bindScanning) return;
+      state.account.bindScanning = true; render(true);
+      setTimeout(() => {
+        state.account.bindScanning = false; state.account.bound = true; state.account.guestSkipped = false;
+        state.screen = state.account.pendingApp || "home"; render(true, true);
+        showToast(`✓ 已绑定 ${state.account.name}（全机通用）`);
+      }, 750);
+    }
+
+    function handleSmartCommand(raw) {
+      const q = raw.trim();
+      if (!q) return;
+      state.askInput = "";
+      const fixed = applyHotwords(q).fixed;
+      if (fixed.includes("翻译")) {
+        const clean = fixed.replace(/^(帮我)?翻译(一下)?[：:\s]*/, "") || "杭州有哪些热门的旅游景点？";
+        state.screen = "translate";
+        simulateTextTranslate(clean);
+        return;
+      }
+      if (fixed.includes("电话") || fixed.includes("打给") || fixed.includes("订餐") || fixed.includes("餐厅") || fixed.includes("顺丰")) {
+        const key = fixed.includes("顺丰") || fixed.includes("快递") ? "express" : (fixed.includes("改期") ? "reschedule" : "dinner");
+        startLiveCall("outbound", key);
+        return;
+      }
+      if (fixed.includes("来电") || fixed.includes("代接")) { triggerIncomingCall(); return; }
+      const isStock = CATALOG.some(s => fixed.includes(s.name) || fixed.includes(s.code)) || ["大盘","涨停","自选","资金","看股"].some(k => fixed.includes(k));
+      if (isStock) runStockVoice(q); else runChatAsk(q);
+    }
+
+    function triggerAiKey() {
+      state.realPng = false;
+      if (state.phone.incomingBanner) { startLiveCall("inbound"); return; }
+      if (state.screen === "translate") {
+        if (state.translate.tab === "dialog") simulateTranslateSpeak("me");
+        else simulateTextTranslate();
+      } else if (state.screen === "phone" || state.screen === "phoneDial") {
+        startLiveCall("outbound", state.phone.dialPreset);
+      } else if (state.screen === "stock") {
+        runStockVoice(state.stockDetail ? `${byCode[state.stockDetail].name}今天表现怎么样？` : "随缘科技今天为什么涨停了？");
+      } else if (state.screen === "record") {
+        if (!state.isRecording) startRecording(false); else stopRecording();
+      } else if (state.screen === "bind") {
+        simScanBind();
+      } else {
+        runChatAsk("总结声云 AI 墨水屏五大核心卖点");
+      }
+    }
+
+    function triggerPrev() {
+      if (state.screen === "translate") { state.translate.tab = state.translate.tab === "dialog" ? "text" : "dialog"; render(true); }
+      else if (state.screen === "phone") { const o = ["overview","logs","rules"]; state.phone.tab = o[(o.indexOf(state.phone.tab)+2)%3]; render(true); }
+      else if (["phoneDial","phoneDetail"].includes(state.screen)) { state.screen = "phone"; render(true); }
+      else if (state.screen === "stock") {
+        if (state.stockDetail) state.stockDetail = null;
+        else { const o = ["watch","rankings","qa","signals"]; state.stockTab = o[(o.indexOf(state.stockTab)+3)%4]; }
+        render(true);
+      } else if (state.screen === "reader") { state.bookPage = Math.max(0, state.bookPage - 1); render(true); }
+      else if (state.screen !== "home") { state.screen = "home"; render(true); }
+    }
+
+    function triggerNext() {
+      if (state.screen === "translate" && state.translate.tab === "dialog") { simulateTranslateSpeak("other"); }
+      else if (state.screen === "phone") { const o = ["overview","logs","rules"]; state.phone.tab = o[(o.indexOf(state.phone.tab)+1)%3]; render(true); }
+      else if (state.screen === "stock") { const o = ["watch","rankings","qa","signals"]; state.stockTab = o[(o.indexOf(state.stockTab)+1)%4]; render(true); }
+      else if (state.screen === "reader") { state.bookPage = Math.min(BOOK_PAGES.length - 1, state.bookPage + 1); render(true); }
+    }
+
+    function triggerPower() {
+      state.realPng = false;
+      if (state.screen === "standby") { state.screen = "shutdown"; render(true, true); }
+      else if (state.screen === "shutdown") { state.screen = "home"; render(true, true); }
+      else { state.screen = "standby"; render(true, true); }
+    }
+
+    document.addEventListener("click", e => {
+      const el = e.target.closest("button, [data-go]");
+      if (!el) return;
+
+      if (el.dataset.mode) { state.viewMode = el.dataset.mode; render(false); return; }
+      if (el.dataset.go) { navigateToApp(el.dataset.go); return; }
+      if (el.dataset.phoneTab) { state.phone.tab = el.dataset.phoneTab; render(true); return; }
+      if (el.dataset.openCall) { state.phone.detailId = Number(el.dataset.openCall); state.screen = "phoneDetail"; render(true); return; }
+      if (el.dataset.dialPreset) { state.phone.dialPreset = el.dataset.dialPreset; render(true); return; }
+      if (el.dataset.callToTodo) {
+        const lg = state.phone.logs.find(x => x.id === Number(el.dataset.callToTodo));
+        if (lg && lg.todo) { state.todos.unshift({ id: Date.now(), text: lg.todo, done: false }); state.screen = "checklist"; render(true); showToast(`已将通话待办加入每日清单`); }
+        return;
+      }
+      if (el.dataset.trTab) { state.translate.tab = el.dataset.trTab; render(true); return; }
+      if (el.dataset.stockTab) { state.stockDetail = null; state.stockTab = el.dataset.stockTab; render(true); return; }
+      if (el.dataset.openStock) { state.stockDetail = el.dataset.openStock; render(true); return; }
+      if (el.dataset.rankIdx !== undefined) { state.rankIdx = Number(el.dataset.rankIdx); render(true); return; }
+      if (el.dataset.qaPreset !== undefined) { const i = Number(el.dataset.qaPreset); state.qaPreset = i; state.qaPage = 0; state.qaActive = { ...QA_PRESETS[i], isVoice: false }; render(true); return; }
+      if (el.dataset.toggleWatch) {
+        const c = el.dataset.toggleWatch, idx = state.watchlist.findIndex(w => w.code === c);
+        if (idx >= 0) state.watchlist.splice(idx, 1); else state.watchlist.unshift({ code: c, tag: "观察" });
+        render(true); return;
+      }
+      if (el.dataset.chatRole) { getActiveSession().role = el.dataset.chatRole; state.chatRole = el.dataset.chatRole; render(true); return; }
+      if (el.dataset.chatAsk) { runChatAsk(el.dataset.chatAsk); return; }
+      if (el.dataset.openChat) { state.activeChatId = Number(el.dataset.openChat); state.chatTurnIdx = 0; state.screen = "chat"; render(true); return; }
+      if (el.dataset.demoVoice) { runStockVoice(el.dataset.demoVoice); return; }
+      if (el.dataset.recMode) { state.recMode = el.dataset.recMode; render(true); return; }
+      if (el.dataset.recView) { state.recView = el.dataset.recView; render(true); return; }
+      if (el.dataset.openRec) { state.recDetailId = Number(el.dataset.openRec); render(true); return; }
+      if (el.dataset.toggleTodo) { const t = state.todos.find(x => x.id === Number(el.dataset.toggleTodo)); if (t) t.done = !t.done; render(true); return; }
+      if (el.dataset.setWp) { state.standbyStyle = el.dataset.setWp; render(true); return; }
+
+      const act = el.dataset.act;
+      if (!act) return;
+      if (act === "hw-ai") triggerAiKey();
+      else if (act === "hw-menu") { state.screen = "home"; state.stockDetail = null; state.recDetailId = null; state.realPng = false; render(true); }
+      else if (act === "hw-prev") triggerPrev();
+      else if (act === "hw-next") triggerNext();
+      else if (act === "hw-pwr") triggerPower();
+      else if (act === "hw-volup") triggerVolume(10);
+      else if (act === "hw-voldn") triggerVolume(-10);
+      else if (act === "gc16") { flashEink(true); showToast("已执行 GC16 全屏清残影"); }
+      else if (act === "toggle-png") { state.realPng = !state.realPng; render(true); }
+      else if (act === "close-detail") { state.stockDetail = null; render(true); }
+      else if (act === "toggle-sig") { state.signalHighOnly = !state.signalHighOnly; render(true); }
+      // Phone actions
+      else if (act === "sim-incoming") triggerIncomingCall();
+      else if (act === "dismiss-call") { clearInterval(state.phone.incomingTimer); state.phone.incomingBanner = null; render(true); showToast("已忽略本次来电提醒"); }
+      else if (act === "accept-ai-call") startLiveCall("inbound");
+      else if (act === "start-outbound-call") startLiveCall("outbound", state.phone.dialPreset);
+      else if (act === "next-call-line") appendNextCallLine();
+      else if (act === "request-takeover") { state.phone.handoverStage = "waiting"; render(true); showToast("等待您在手机端切回听筒并确认接管"); }
+      else if (act === "confirm-human-takeover") { state.phone.handoverStage = "human"; render(true); showToast("通话已移交手机，声云 AI 已停止播报"); }
+      else if (act === "cancel-takeover") { state.phone.handoverStage = "ai"; render(true); showToast("已取消接管，继续由声云 AI 代接"); }
+      else if (act === "end-ai-call") endLiveCall();
+      else if (act === "toggle-auto-ans") { state.phone.autoAnswer = !state.phone.autoAnswer; render(true); showToast(state.phone.autoAnswer ? `已开启 ${state.phone.autoDelaySec}s 自动代接` : "已关闭自动代接"); }
+      else if (act === "cycle-delay") { const arr = [5, 10, 15]; state.phone.autoDelaySec = arr[(arr.indexOf(state.phone.autoDelaySec) + 1) % arr.length]; render(true); }
+      else if (act === "cycle-scope") { const arr = ["全部来电", "仅陌生号码", "仅会议免打扰"]; state.phone.ruleScope = arr[(arr.indexOf(state.phone.ruleScope) + 1) % arr.length]; render(true); }
+      // Translate actions
+      else if (act === "tr-swap") { state.translate.swapped = !state.translate.swapped; render(true); }
+      else if (act === "tr-cycle-lang") {
+        state.translate.langIdx = (state.translate.langIdx + 1) % LANG_PACKS.length;
+        const lp = LANG_PACKS[state.translate.langIdx];
+        state.translate.textSrc = lp.sampleZh; state.translate.textDst = lp.sampleTarget;
+        render(true); showToast(`已切换目标语种：${lp.label}`);
+      }
+      else if (act === "tr-toggle-flip") { state.translate.faceFlip = !state.translate.faceFlip; render(true); showToast(state.translate.faceFlip ? "已开启 180° 面对面桌面翻转分屏" : "已切回双语对话流视图"); }
+      else if (act === "tr-toggle-kb") { state.translate.showSoftKb = !state.translate.showSoftKb; render(true); }
+      else if (act === "tr-speak-me") simulateTranslateSpeak("me");
+      else if (act === "tr-speak-other") simulateTranslateSpeak("other");
+      else if (act === "tr-voice-text") simulateTextTranslate();
+      else if (act === "tr-play-tts") showToast("🔊 正在通过设备扬声器清晰播报译文");
+      else if (act === "tr-save-memo") {
+        const lp = LANG_PACKS[state.translate.langIdx];
+        const id = Date.now();
+        state.recordings.unshift({ id, title: `中${lp.short}面对面双语沟通纪要`, dur: `${state.translate.dialogTurns.length} 轮`, time: "刚刚", synced: true, summary: `已归档 ${state.translate.dialogTurns.length} 轮中-${lp.label}面对面翻译记录，双方确认先寄送样机并核对报价单。`, todos: ["整理样机英文报价单并发送客户"] });
+        state.recDetailId = id; state.screen = "record"; render(true); showToast("已保存为 SoniNote 双语纪要");
+      }
+      else if (act === "tr-save-text-memo") {
+        state.todos.unshift({ id: Date.now(), text: `译文备忘：${state.translate.textDst}`, done: false });
+        render(true); showToast("已将译文保存至「每日清单」备忘");
+      }
+      else if (act === "jump-tr-flip") { state.screen = "translate"; state.translate.tab = "dialog"; state.translate.faceFlip = true; render(true); }
+      else if (act === "jump-tr-text") { state.screen = "translate"; state.translate.tab = "text"; state.translate.faceFlip = false; render(true); }
+      // V2 actions preserved
+      else if (act === "toggle-rec") { if (!state.isRecording) startRecording(false); else stopRecording(); }
+      else if (act === "close-rec") { state.recDetailId = null; render(true); }
+      else if (act === "append-sentence") appendNextLiveSentence();
+      else if (act === "sim-scan-bind") simScanBind();
+      else if (act === "guest-skip") { state.account.guestSkipped = true; state.screen = state.account.pendingApp || "record"; render(true); }
+      else if (act === "open-bind-now") { state.account.pendingApp = "account"; state.screen = "bind"; render(true); }
+      else if (act === "ask-unbind") { state.confirmUnbind = true; render(true); }
+      else if (act === "cancel-unbind") { state.confirmUnbind = false; render(true); }
+      else if (act === "do-unbind") { state.account.bound = false; state.confirmUnbind = false; render(true, true); }
+      else if (act === "open-chat-list") { state.screen = "chatList"; state.chatListPage = 0; render(true); }
+      else if (act === "close-chat-list") { state.screen = "chat"; render(true); }
+      else if (act === "new-chat") { const id = Date.now(); state.chatSessions.unshift({ id, role: state.chatRole, title: "新建声云对话", time: "刚刚", turns: [] }); state.activeChatId = id; state.chatTurnIdx = 0; state.screen = "chat"; render(true); }
+      else if (act === "jump-bind-flow") { state.account.bound = false; state.account.guestSkipped = false; state.account.pendingApp = "record"; state.screen = "bind"; render(true); }
+      else if (act === "jump-live-transcript") { state.account.bound = true; state.networkOffline = false; state.screen = "record"; startRecording(true); }
+      else if (act === "jump-chat-history") { state.account.bound = true; state.screen = "chatList"; state.chatListPage = 0; render(true); }
+      else if (act === "toggle-bind-state") { state.account.bound = !state.account.bound; state.account.guestSkipped = false; render(true); showToast(state.account.bound ? "已设为已绑定态" : "已切未绑定态（点首页录音/聊天触发扫码）"); }
+      else if (act === "toggle-offline") { state.networkOffline = !state.networkOffline; render(true); }
+      else if (act === "add-demo-todo") { state.todos.unshift({ id: Date.now(), text: "确认首批样机 AI 电话与翻译联调排期", done: false }); render(true); }
+      else if (act === "toggle-light") { state.frontlight = !state.frontlight; render(false); }
+      else if (act === "toggle-gc-rule") { state.gc16Every = state.gc16Every === 8 ? 4 : 8; render(true); }
+      else if (act === "submit-ask") handleSmartCommand(state.askInput || "帮我打电话订今晚餐厅");
+    });
+
+    document.addEventListener("keydown", e => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (e.code === "Space") { e.preventDefault(); triggerAiKey(); }
+      else if (e.key === "Escape" || e.key === "h" || e.key === "H") { state.screen = "home"; state.stockDetail = null; state.recDetailId = null; render(true); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); triggerPrev(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); triggerNext(); }
+      else if (e.key === "p" || e.key === "P") { triggerPower(); }
+    });
+
+    const params = new URLSearchParams(location.search);
+    if (["demo", "present"].includes(params.get("mode"))) state.viewMode = params.get("mode");
+    const qs = params.get("screen");
+    if (qs === "incoming") {
+      state.screen = "home";
+      state.phone.incomingBanner = { caller: "顺丰快递", number: "159****7851", city: "深圳", countdown: 12 };
+    } else if (qs === "phoneLive") {
+      state.screen = "phoneLive";
+      state.phone.activeMode = "inbound";
+      state.phone.activeCaller = "顺丰快递 · 159****7851";
+      state.phone.activeSec = 24;
+      state.phone.liveLines = PHONE_INBOUND_SCRIPT.slice(0, 4);
+    } else if (qs === "phoneHandover") {
+      state.screen = "phoneLive";
+      state.phone.activeMode = "inbound";
+      state.phone.activeCaller = "顺丰快递 · 159****7851";
+      state.phone.activeSec = 36;
+      state.phone.handoverStage = "waiting";
+      state.phone.liveLines = PHONE_INBOUND_SCRIPT.slice(0, 3);
+    } else if (qs === "trFlip") {
+      state.screen = "translate";
+      state.translate.tab = "dialog";
+      state.translate.faceFlip = true;
+    } else if (qs === "trText") {
+      state.screen = "translate";
+      state.translate.tab = "text";
+    } else if (["shutdown","standby","home","bind","account","stock","chat","chatList","record","phone","phoneDial","phoneDetail","translate","checklist","reader","wallpaper","transfer","settings"].includes(qs)) {
+      state.screen = qs;
+    }
+
+    render(false);
+  </script>
+</body>
+</html>
