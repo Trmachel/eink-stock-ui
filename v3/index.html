@@ -748,9 +748,10 @@
         }
       ],
 
-      // SoniNote Recorder + Live Sentence Transcription (V2 preserved)
+      // SoniNote Recorder + Live Sentence Transcription + 3-Scene Markdown Detail (V3.1)
       recMode: "会议纪要",
       recView: "timer",
+      recShowMdRaw: false,
       isRecording: false,
       recSeconds: 0,
       recInterval: null,
@@ -758,8 +759,50 @@
       liveTranscript: [],
       recDetailId: null,
       recordings: [
-        { id: 1, title: "券商渠道产品路演沟通会", dur: "14:28", time: "今天 10:18", synced: true, summary: "渠道对工位低打扰看股、AI 代接电话和面对面翻译反馈积极，重点确认首批样机交付周期。", todos: ["整理首批 200 台渠道试样报价单", "安排下周二券商投研部现场体验"] },
-        { id: 2, title: "SoniNote 企业办公场景访谈", dur: "08:15", time: "昨日 16:40", synced: true, summary: "高管高频需求集中于闭门会议一键开录、整句实时转写与会后待办自动同步。", todos: ["验证离线录音断点续传稳定性"] }
+        {
+          id: 1, scene: "会议纪要", title: "券商渠道产品路演沟通会", dur: "14:28", time: "今天 10:18", synced: true,
+          markdown: [
+            "> 渠道对工位低打扰看股、实时转写与 AI 电话反馈积极，确认首批 200 台试样交付节奏。",
+            "",
+            "## 关键决议",
+            "- **首批交付**：下周五前锁定瘦身固件与 200 台样机报价",
+            "- **详情联调**：统一采用 SoniNote 安全 Markdown 子集下发",
+            "",
+            "## 行动待办",
+            "- [ ] **方涛**：补齐 3 场景详情页原型并同步规范（今日）",
+            "- [ ] **大海**：核查裁剪阅读/壁纸后的 5MB ROM 余量（本周）",
+            "- [x] **朱工**：确认 SoniNote 详情接口返回 Markdown 格式"
+          ].join("\n")
+        },
+        {
+          id: 2, scene: "灵感速记", title: "墨水屏轻量化与交互随记", dur: "03:42", time: "今天 09:15", synced: true,
+          markdown: [
+            "> 墨水屏副屏不是手机替代品，核心卖点是工位零打扰的一键 AI 闭环。",
+            "",
+            "## 整理要点",
+            "- **做减法**：砍掉阅读器、壁纸等重包袱，把 5MB Flash 留给高频 AI",
+            "- **防残影**：实时转写按 3–5 秒整句落屏，不做逐字跳动动画",
+            "- **双物理键**：面对面翻译用右上与右下键分人采集，免切语种",
+            "",
+            "## 主题标签",
+            "- #产品规划 #墨水屏瘦身 #V3交互"
+          ].join("\n")
+        },
+        {
+          id: 3, scene: "访谈转写", title: "私募投研总监 1v1 客户访谈", dur: "18:50", time: "昨日 16:40", synced: true,
+          markdown: [
+            "> 受访人：华南某私募投研总监｜核心诉求：闭门路演合规录音、不亮手机屏看自选股。",
+            "",
+            "## 核心问答 Q&A",
+            "- **Q：日常调研最痛的点是什么？**",
+            "- **A：** 手机录音怕来电打断，开会低头看盘也显得不专业。",
+            "- **Q：对 4.7 寸墨水屏最看重哪一点？**",
+            "- **A：** 离线稳录、停录直接出结构化文字，续航最好按周算。",
+            "",
+            "## 高光原话",
+            "- 「能替代桌面第二块屏、按周充电，2000 块以内闭眼入。」"
+          ].join("\n")
+        }
       ],
 
       todos: [
@@ -1699,6 +1742,98 @@
       `;
     }
 
+    /* ==================== LIGHTWEIGHT E-INK MARKDOWN RENDERER (SAFE 5-SYNTAX SUBSET) ==================== */
+    function formatInlineMd(raw) {
+      let s = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      s = s.replace(/\*\*(.+?)\*\*/g, '<b style="font-weight:700;color:#141412;">$1</b>');
+      s = s.replace(/(^|\s)(#[\u4e00-\u9fa5A-Za-z0-9_-]+)/g, '$1<span style="display:inline-block;padding:1px 6px;margin-right:3px;border-radius:999px;border:1px solid rgba(20,20,18,0.28);background:rgba(20,20,18,0.045);font-size:8.4px;font-weight:600;color:#141412;">$2</span>');
+      return s;
+    }
+
+    function parseUncheckedTodos(md) {
+      const out = [];
+      for (const ln of (md || "").split("\n")) {
+        const m = ln.trim().match(/^- \[ \] (.+)$/);
+        if (m) out.push(m[1].replace(/\*\*/g, "").trim());
+      }
+      return out;
+    }
+
+    function renderEinkMarkdown(md, recId) {
+      const lines = (md || "").split("\n");
+      const blocks = [];
+      let checkIdx = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        if (line.startsWith("## ")) {
+          blocks.push(`<div style="font-size:8.6px;font-weight:700;letter-spacing:0.06em;color:#585750;padding-top:7px;margin-top:3px;border-top:1px solid rgba(20,20,18,0.14);">${formatInlineMd(line.slice(3))}</div>`);
+        } else if (line.startsWith("> ")) {
+          blocks.push(`<div style="border-left:2px solid #141412;padding:2px 0 2px 9px;font-size:9.3px;line-height:1.52;color:#141412;">${formatInlineMd(line.slice(2))}</div>`);
+        } else if (/^- \[( |x|X)\] /.test(line)) {
+          const done = /^- \[(x|X)\] /.test(line);
+          const body = line.replace(/^- \[( |x|X)\] /, "");
+          const idx = checkIdx++;
+          blocks.push(`<button data-md-check="${recId}:${idx}" style="width:100%;text-align:left;display:flex;align-items:flex-start;gap:6px;padding:2px 0;font-size:9.2px;line-height:1.45;color:${done?"#585750":"#141412"};"><span style="width:11px;height:11px;margin-top:2px;border-radius:2.5px;border:1.1px solid #141412;background:${done?"#141412":"transparent"};color:#efeee8;display:inline-flex;align-items:center;justify-content:center;font-size:7.5px;flex-shrink:0;">${done?"✓":""}</span><span style="${done?"text-decoration:line-through;":""}">${formatInlineMd(body)}</span></button>`);
+        } else if (line.startsWith("- ")) {
+          const body = line.slice(2);
+          const isTagsOnly = /^(#[\u4e00-\u9fa5A-Za-z0-9_-]+\s*)+$/.test(body.trim());
+          const isQaQ = body.startsWith("**Q");
+          const isQaA = body.startsWith("**A");
+          if (isTagsOnly) {
+            blocks.push(`<div style="display:flex;flex-wrap:wrap;gap:4px;padding-top:2px;">${formatInlineMd(body)}</div>`);
+          } else if (isQaQ) {
+            blocks.push(`<div style="font-size:9.2px;line-height:1.45;margin-top:3px;color:#141412;">${formatInlineMd(body)}</div>`);
+          } else if (isQaA) {
+            blocks.push(`<div style="font-size:9.1px;line-height:1.45;padding-left:8px;border-left:1.5px solid rgba(20,20,18,0.22);color:#2c2b27;margin-bottom:3px;">${formatInlineMd(body)}</div>`);
+          } else {
+            blocks.push(`<div style="display:flex;align-items:flex-start;gap:5px;font-size:9.2px;line-height:1.48;color:#141412;"><span style="font-size:9px;line-height:1.48;flex-shrink:0;">•</span><span>${formatInlineMd(body)}</span></div>`);
+          }
+        } else {
+          blocks.push(`<p style="font-size:9.2px;line-height:1.5;color:#141412;">${formatInlineMd(line)}</p>`);
+        }
+      }
+      return blocks.join("");
+    }
+
+    function buildSceneMarkdown(mode, dur) {
+      if (mode === "灵感速记") {
+        return [
+          `> 已完成 ${dur} 口述速记：已自动去除口水话并提炼为结构化想法卡片。`,
+          "",
+          "## 整理要点",
+          "- **核心想法**：优先保障高频 AI 入口与单屏极简读感，避免多余层级",
+          "- **体验边界**：离线也能一键盲录，回连 Wi-Fi 自动补齐云端笔记",
+          "",
+          "## 主题标签",
+          "- #灵感速记 #产品随想 #SoniNote"
+        ].join("\n");
+      }
+      if (mode === "访谈转写") {
+        return [
+          `> 已完成 ${dur} 现场访谈转写：自动区分采访者与受访人核心观点。`,
+          "",
+          "## 核心问答 Q&A",
+          "- **Q：目前工作中最希望这款设备解决什么问题？**",
+          "- **A：** 闭门沟通一键开录不打扰，会后直接拿到重点问答。",
+          "",
+          "## 高光原话",
+          "- 「不用解锁手机就能静默记录并同步纪要，确实省心很多。」"
+        ].join("\n");
+      }
+      return [
+        `> 已完成 ${dur} 现场录音与整句转写，核心结论与行动项已自动提取。`,
+        "",
+        "## 关键决议",
+        "- **联调口径**：详情页统一走后端精简 Markdown 子集渲染",
+        "- **下步节奏**：基于 v3.0.91 体验包收集真机实测问题",
+        "",
+        "## 行动待办",
+        "- [ ] 同步本条会议纪要并跟进关键行动项",
+        "- [ ] 确认首批样机软硬件联调验收节点"
+      ].join("\n");
+    }
+
     function renderRecord() {
       const top = `<div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;"><span style="font-size:12px;font-weight:700;">声云录音</span><span class="mono" style="font-size:8.5px;color:#585750;">${state.isRecording ? "● REC · 16KHZ" : "SONINOTE · 16KHZ"}</span></div>`;
       if (state.isRecording && state.recView === "live") {
@@ -1708,11 +1843,11 @@
             <span style="display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;"><span style="width:6px;height:6px;border-radius:50%;background:#141412;"></span><span id="liveRecTimer" class="tnum">${formatDur(state.recSeconds)}</span></span>
             <div style="display:flex;gap:5px;"><button data-rec-view="timer" style="padding:2px 7px;border-radius:999px;border:1px solid rgba(20,20,18,0.25);font-size:8.5px;">计时态</button><button data-act="toggle-rec" style="padding:2px 8px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.5px;font-weight:600;">■ 停录</button></div>
           </div>
-          <div style="padding:5px 14px;background:rgba(20,20,18,0.045);border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;align-items:center;font-size:8px;color:#585750;flex-shrink:0;"><span>整句停顿落屏（3–5s/次）· 防残影</span><button data-act="toggle-offline" style="font-size:8.2px;font-weight:600;color:#141412;border-bottom:1px solid rgba(20,20,18,0.35);">${state.networkOffline ? "切回在线" : "测离线态"}</button></div>
+          <div style="padding:5px 14px;background:rgba(20,20,18,0.045);border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;align-items:center;font-size:8px;color:#585750;flex-shrink:0;"><span>${state.recMode} · 整句停顿落屏（3–5s）</span><button data-act="toggle-offline" style="font-size:8.2px;font-weight:600;color:#141412;border-bottom:1px solid rgba(20,20,18,0.35);">${state.networkOffline ? "切回在线" : "测离线态"}</button></div>
           <div class="ek-body" style="padding-top:10px;padding-bottom:8px;justify-content:space-between;">
             ${state.networkOffline ? `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;border:1px dashed rgba(20,20,18,0.3);border-radius:10px;padding:18px;margin:10px 0;"><div style="font-size:12px;font-weight:700;">当前离线 · 本地持续高清录音</div><div style="font-size:9px;color:#585750;">恢复 Wi-Fi 后自动补齐转写与摘要</div></div>` : `
               <div style="flex:1;display:flex;flex-direction:column;gap:9px;overflow:hidden;">${items.map((s, i) => `<div style="${i>0?"border-top:1px solid rgba(20,20,18,0.1);padding-top:8px;":""}"><div style="display:flex;justify-content:space-between;font-size:8px;color:#585750;margin-bottom:2px;"><span style="font-weight:600;color:#141412;">${s.spk}</span><span class="mono">${s.ts}</span></div><p style="font-size:10px;line-height:1.5;">${s.text}</p></div>`).join("")}</div>
-              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:7px;border-top:1px solid rgba(20,20,18,0.14);"><button data-act="append-sentence" style="font-size:8.8px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid rgba(20,20,18,0.28);">+ 模拟下一整句</button><span style="font-size:8.2px;color:#585750;">停录出 AI 摘要</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-top:7px;border-top:1px solid rgba(20,20,18,0.14);"><button data-act="append-sentence" style="font-size:8.8px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid rgba(20,20,18,0.28);">+ 模拟下一整句</button><span style="font-size:8.2px;color:#585750;">停录按「${state.recMode}」出稿</span></div>
             `}
           </div>
           <div class="ek-foot"><span>● 菜单:首页 · 右上键:停录</span><span>实时转写</span></div>
@@ -1720,7 +1855,44 @@
       }
       if (state.recDetailId) {
         const r = state.recordings.find(x => x.id === state.recDetailId) || state.recordings[0];
-        return statusBarHtml() + top + `<div class="ek-body" style="padding-top:10px;padding-bottom:10px;justify-content:space-between;"><div style="display:flex;flex-direction:column;gap:10px;"><div style="display:flex;justify-content:space-between;padding-bottom:7px;border-bottom:1px solid rgba(20,20,18,0.14);"><button data-act="close-rec" style="font-size:10.5px;font-weight:600;">‹ 纪要列表</button><span class="tnum" style="font-size:9.5px;color:#585750;">${r.dur}</span></div><div style="font-size:13.5px;font-weight:700;">${r.title}</div><div style="border-left:2px solid #141412;padding-left:10px;"><p style="font-size:10px;line-height:1.6;">${r.summary}</p></div><div><div style="font-size:9.5px;font-weight:700;margin-bottom:4px;">行动待办</div>${r.todos.map(t => `<div style="font-size:9.5px;line-height:1.6;">□ ${t}</div>`).join("")}</div></div></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+        const scene = r.scene || "会议纪要";
+        const unchecked = parseUncheckedTodos(r.markdown);
+        const safeRaw = (r.markdown || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        return statusBarHtml() + top + `
+          <div class="ek-body" style="padding-top:8px;padding-bottom:8px;justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:7px;overflow:hidden;">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid rgba(20,20,18,0.14);">
+                <button data-act="close-rec" style="font-size:10px;font-weight:600;">‹ 纪要列表</button>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <span style="padding:1.5px 6px;border-radius:4px;background:#141412;color:#efeee8;font-size:7.8px;font-weight:600;">${scene}</span>
+                  <button data-act="toggle-rec-md-raw" style="padding:1.5px 6px;border-radius:4px;border:1px solid rgba(20,20,18,0.32);font-size:7.8px;font-weight:600;${state.recShowMdRaw?"background:#141412;color:#efeee8;":""}">${state.recShowMdRaw ? "渲染视图" : "MD 原文"}</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
+                <div style="font-size:12.5px;font-weight:700;line-height:1.3;">${r.title}</div>
+                <span class="tnum" style="font-size:8.2px;color:#585750;flex-shrink:0;">${r.dur}</span>
+              </div>
+              ${state.recShowMdRaw ? `
+                <div style="padding:8px 9px;border-radius:8px;background:rgba(20,20,18,0.05);border:1px solid rgba(20,20,18,0.18);">
+                  <div class="mono" style="font-size:7.4px;color:#585750;margin-bottom:4px;padding-bottom:3px;border-bottom:1px dashed rgba(20,20,18,0.2);">SoniNote API · detail_markdown (${scene})</div>
+                  <pre class="mono" style="margin:0;white-space:pre-wrap;word-break:break-word;font-size:7.8px;line-height:1.45;color:#141412;">${safeRaw}</pre>
+                </div>
+              ` : `
+                <div style="display:flex;flex-direction:column;gap:4.5px;">
+                  ${renderEinkMarkdown(r.markdown, r.id)}
+                </div>
+              `}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:1px solid rgba(20,20,18,0.12);">
+              ${!state.recShowMdRaw && unchecked.length > 0 ? `<button data-rec-sync-todos="${r.id}" style="width:100%;padding:6.5px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.8px;font-weight:600;">+ 将 ${unchecked.length} 条待办同步到每日清单</button>` : ""}
+              <div style="display:flex;justify-content:space-between;font-size:7.8px;color:#585750;">
+                <span>${r.synced ? `完整逐字稿已同步至 ${state.account.name} 的 SoniNote` : "离线暂存 · 联网后自动补齐云端纪要"}</span>
+                <span class="mono">MD</span>
+              </div>
+            </div>
+          </div>
+          <div class="ek-foot"><span>● 菜单:首页 · 通用 MD 渲染</span><span>‹ 返回</span></div>
+        `;
       }
       return statusBarHtml() + top + `
         <div class="ek-body" style="padding-top:11px;padding-bottom:8px;justify-content:space-between;">
@@ -1731,9 +1903,9 @@
             <button data-act="toggle-rec" style="width:44px;height:44px;border-radius:50%;border:1.5px solid #141412;background:${state.isRecording?"#141412":"#fff"};display:flex;align-items:center;justify-content:center;"><span style="width:${state.isRecording?13:15}px;height:${state.isRecording?13:15}px;border-radius:${state.isRecording?3:99}px;background:${state.isRecording?"#efeee8":"#141412"};"></span></button>
           </div>
           <div style="flex:1;display:flex;flex-direction:column;margin-top:10px;">
-            <div style="display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid rgba(20,20,18,0.16);font-size:9.2px;"><span style="font-weight:700;">近期 AI 纪要与双语记录</span><span style="color:#585750;">点选速览 ›</span></div>
+            <div style="display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid rgba(20,20,18,0.16);font-size:9.2px;"><span style="font-weight:700;">近期 AI 纪要 · 3 场景差异模板</span><span style="color:#585750;">点选看详情 ›</span></div>
             <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;">
-              ${state.recordings.slice(0, 3).map((r, i) => `<button data-open-rec="${r.id}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:7px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}"><div style="text-align:left;max-width:68%;"><div style="font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div><div style="font-size:8.2px;color:#585750;margin-top:2px;">${r.time}</div></div><div style="text-align:right;"><div class="tnum" style="font-size:10.5px;font-weight:600;">${r.dur}</div><div style="font-size:8px;color:#585750;">${r.synced?"已同步 ✓":"待上传"}</div></div></button>`).join("")}
+              ${state.recordings.slice(0, 3).map((r, i) => `<button data-open-rec="${r.id}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:6.5px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}"><div style="text-align:left;max-width:72%;"><div style="font-size:10.2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div><div style="display:flex;align-items:center;gap:5px;margin-top:2px;"><span style="font-size:7.4px;padding:0.5px 4.5px;border-radius:3px;border:1px solid rgba(20,20,18,0.28);font-weight:600;color:#141412;">${r.scene || "会议纪要"}</span><span style="font-size:8px;color:#585750;">${r.time}</span></div></div><div style="text-align:right;"><div class="tnum" style="font-size:10.2px;font-weight:600;">${r.dur}</div><div style="font-size:7.8px;color:#585750;">${r.synced?"已同步 ✓":"待上传"}</div></div></button>`).join("")}
             </div>
           </div>
         </div>
@@ -1880,6 +2052,15 @@
                     <div class="v3-top"><span class="v3-n">4. 文本翻译（一步语音直译）</span><span class="v3-tag">V3 NEW</span></div>
                     <div class="v3-d">干掉繁琐半屏键盘两步操作：按右上橙键说完一步出译文 + 朗读，一键存为备忘。</div>
                   </button>
+                </div>
+                <div class="state-bar" style="margin-bottom:6px;">
+                  <span>3 场景录音详情（Markdown 联调）：</span>
+                  <div class="chip-row">
+                    <button data-act="jump-rec-meeting" class="chip ${state.screen==="record" && state.recDetailId===1 && !state.recShowMdRaw ? "dark" : ""}">会议纪要</button>
+                    <button data-act="jump-rec-memo" class="chip ${state.screen==="record" && state.recDetailId===2 && !state.recShowMdRaw ? "dark" : ""}">灵感速记</button>
+                    <button data-act="jump-rec-interview" class="chip ${state.screen==="record" && state.recDetailId===3 && !state.recShowMdRaw ? "dark" : ""}">访谈转写</button>
+                    <button data-act="jump-rec-mdraw" class="chip ${state.screen==="record" && state.recDetailId && state.recShowMdRaw ? "dark" : ""}">查看 MD 源码</button>
+                  </div>
                 </div>
                 <div class="state-bar">
                   <span>快速复核 V2 流程：</span>
@@ -2134,7 +2315,27 @@
       setTimeout(() => {
         state.chatListening = false;
         const sess = getActiveSession();
-        const ans = [`已按「${sess.role}」模式为您梳理「${q}」：`, "1. 核心结论已整理为纸感短条目；", "2. 已自动写入「历史会话」随时可查。"];
+        const role = sess.role || state.chatRole || "通用";
+        let ans;
+        if (role === "英语") {
+          ans = [
+            "Here's a concise, natural English take:",
+            "\"Sonicloud E-Ink keeps your meetings and live stock alerts calm and distraction-free.\"",
+            "表达建议：口语推荐用 distraction-free 替代 no disturbance，更地道。"
+          ];
+        } else if (role === "会议") {
+          ans = [
+            `【会议模式 · 行动拆解】针对「${q}」：`,
+            "1. 核心结论：先锁定 MVP 范围与本周里程碑；",
+            "2. 下步动作：明确责任人与验收时间，已写入历史会话。"
+          ];
+        } else {
+          ans = [
+            `已按「${role}」模式为您梳理「${q}」：`,
+            "1. 核心结论已提炼为纸感短条目，抬头一瞥即可掌握；",
+            "2. 对话已自动存入「历史会话」，随时可翻页回看或追问。"
+          ];
+        }
         if (sess.turns.length === 0) sess.title = q.slice(0, 16);
         sess.time = "刚刚";
         sess.turns.push({ q, a: ans });
@@ -2164,8 +2365,14 @@
       const dur = formatDur(Math.max(state.recSeconds, 8));
       state.isRecording = false; state.recSeconds = 0; state.recView = "timer";
       const id = Date.now();
-      state.recordings.unshift({ id, title: `${state.recMode} · 现场实录`, dur, time: "刚刚", synced: !state.networkOffline, summary: `已完成 ${dur} 现场录音与实时整句转写。`, todos: ["跟进会后行动项"] });
-      state.recDetailId = id; render(true); showToast("录音已保存并生成 AI 纪要");
+      const scene = state.recMode || "会议纪要";
+      state.recordings.unshift({
+        id, scene, title: `${scene} · 现场实录`, dur, time: "刚刚",
+        synced: !state.networkOffline,
+        markdown: buildSceneMarkdown(scene, dur)
+      });
+      state.recDetailId = id; state.recShowMdRaw = false; render(true);
+      showToast(`已按「${scene}」Markdown 模板生成详情页`);
     }
 
     function simScanBind() {
@@ -2274,7 +2481,37 @@
       if (el.dataset.demoVoice) { runStockVoice(el.dataset.demoVoice); return; }
       if (el.dataset.recMode) { state.recMode = el.dataset.recMode; render(true); return; }
       if (el.dataset.recView) { state.recView = el.dataset.recView; render(true); return; }
-      if (el.dataset.openRec) { state.recDetailId = Number(el.dataset.openRec); render(true); return; }
+      if (el.dataset.openRec) { state.recDetailId = Number(el.dataset.openRec); state.recShowMdRaw = false; render(true); return; }
+      if (el.dataset.mdCheck) {
+        const [ridStr, idxStr] = el.dataset.mdCheck.split(":");
+        const r = state.recordings.find(x => x.id === Number(ridStr));
+        if (r && r.markdown) {
+          let cur = 0;
+          const targetIdx = Number(idxStr);
+          r.markdown = r.markdown.split("\n").map(ln => {
+            if (/^- \[( |x|X)\] /.test(ln.trim())) {
+              if (cur++ === targetIdx) {
+                return /^- \[(x|X)\] /.test(ln.trim()) ? ln.replace(/^- \[(x|X)\] /, "- [ ] ") : ln.replace(/^- \[ \] /, "- [x] ");
+              }
+            }
+            return ln;
+          }).join("\n");
+          render(true);
+        }
+        return;
+      }
+      if (el.dataset.recSyncTodos) {
+        const r = state.recordings.find(x => x.id === Number(el.dataset.recSyncTodos));
+        if (r) {
+          const items = parseUncheckedTodos(r.markdown);
+          items.reverse().forEach((t, k) => {
+            if (!state.todos.some(x => x.text === t)) state.todos.unshift({ id: Date.now() + k, text: t, done: false });
+          });
+          render(true);
+          showToast(`已将 ${items.length} 条会议待办同步至「每日清单」`);
+        }
+        return;
+      }
       if (el.dataset.toggleTodo) { const t = state.todos.find(x => x.id === Number(el.dataset.toggleTodo)); if (t) t.done = !t.done; render(true); return; }
       if (el.dataset.setWp) { state.standbyStyle = el.dataset.setWp; render(true); return; }
 
@@ -2321,8 +2558,21 @@
       else if (act === "tr-save-memo") {
         const lp = LANG_PACKS[state.translate.langIdx];
         const id = Date.now();
-        state.recordings.unshift({ id, title: `中${lp.short}面对面双语沟通纪要`, dur: `${state.translate.dialogTurns.length} 轮`, time: "刚刚", synced: true, summary: `已归档 ${state.translate.dialogTurns.length} 轮中-${lp.label}面对面翻译记录，双方确认先寄送样机并核对报价单。`, todos: ["整理样机英文报价单并发送客户"] });
-        state.recDetailId = id; state.screen = "record"; render(true); showToast("已保存为 SoniNote 双语纪要");
+        const turns = state.translate.dialogTurns.length;
+        state.recordings.unshift({
+          id, scene: "访谈转写", title: `中${lp.short}面对面双语沟通纪要`, dur: `${turns} 轮`, time: "刚刚", synced: true,
+          markdown: [
+            `> 已归档 ${turns} 轮中-${lp.label}面对面双语沟通记录，双方确认寄送样机与英文报价单。`,
+            "",
+            "## 核心问答 Q&A",
+            "- **Q：设备是否支持离线翻译与纪要保存？**",
+            "- **A：** 支持离线录音，双语对话可一键归档至 SoniNote。",
+            "",
+            "## 高光原话",
+            "- 「The paper-like screen is super clean!」"
+          ].join("\n")
+        });
+        state.recDetailId = id; state.recShowMdRaw = false; state.screen = "record"; render(true); showToast("已保存为 SoniNote 双语纪要");
       }
       else if (act === "tr-save-text-memo") {
         state.todos.unshift({ id: Date.now(), text: `译文备忘：${state.translate.textDst}`, done: false });
@@ -2332,7 +2582,12 @@
       else if (act === "jump-tr-text") { state.screen = "translate"; state.translate.tab = "text"; state.translate.faceFlip = false; render(true); }
       // V2 actions preserved
       else if (act === "toggle-rec") { if (!state.isRecording) startRecording(false); else stopRecording(); }
-      else if (act === "close-rec") { state.recDetailId = null; render(true); }
+      else if (act === "close-rec") { state.recDetailId = null; state.recShowMdRaw = false; render(true); }
+      else if (act === "toggle-rec-md-raw") { state.recShowMdRaw = !state.recShowMdRaw; render(true); }
+      else if (act === "jump-rec-meeting") { state.account.bound = true; state.isRecording = false; state.screen = "record"; state.recDetailId = 1; state.recShowMdRaw = false; render(true); }
+      else if (act === "jump-rec-memo") { state.account.bound = true; state.isRecording = false; state.screen = "record"; state.recDetailId = 2; state.recShowMdRaw = false; render(true); }
+      else if (act === "jump-rec-interview") { state.account.bound = true; state.isRecording = false; state.screen = "record"; state.recDetailId = 3; state.recShowMdRaw = false; render(true); }
+      else if (act === "jump-rec-mdraw") { state.account.bound = true; state.isRecording = false; state.screen = "record"; if (!state.recDetailId) state.recDetailId = 1; state.recShowMdRaw = true; render(true); }
       else if (act === "append-sentence") appendNextLiveSentence();
       else if (act === "sim-scan-bind") simScanBind();
       else if (act === "guest-skip") { state.account.guestSkipped = true; state.screen = state.account.pendingApp || "record"; render(true); }
@@ -2389,6 +2644,14 @@
     } else if (qs === "trText") {
       state.screen = "translate";
       state.translate.tab = "text";
+    } else if (qs === "recMeeting") {
+      state.screen = "record"; state.recDetailId = 1; state.recShowMdRaw = false;
+    } else if (qs === "recMemo") {
+      state.screen = "record"; state.recDetailId = 2; state.recShowMdRaw = false;
+    } else if (qs === "recInterview") {
+      state.screen = "record"; state.recDetailId = 3; state.recShowMdRaw = false;
+    } else if (qs === "recMdRaw") {
+      state.screen = "record"; state.recDetailId = 1; state.recShowMdRaw = true;
     } else if (["shutdown","standby","home","bind","account","stock","chat","chatList","record","phone","phoneDial","phoneDetail","translate","checklist","reader","wallpaper","transfer","settings"].includes(qs)) {
       state.screen = qs;
     }
