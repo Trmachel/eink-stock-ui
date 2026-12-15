@@ -375,6 +375,21 @@
       box-shadow: 0 8px 20px rgba(20, 20, 18, 0.22);
       display: flex; flex-direction: column; gap: 7px;
     }
+    .ek-modal-backdrop {
+      position: absolute; inset: 0; z-index: 45;
+      background: rgba(20, 20, 18, 0.36);
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .ek-modal-card {
+      width: 100%; background: #efeee8;
+      border: 1.6px solid #141412; border-radius: 12px;
+      padding: 13px 13px 12px;
+      box-shadow: 0 12px 28px rgba(20, 20, 18, 0.28);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .rec-row-btn { transition: background 0.15s ease; border-radius: 6px; user-select: none; -webkit-user-select: none; }
+    .rec-row-btn.holding { background: rgba(20, 20, 18, 0.12); }
 
     .toast {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(10px);
@@ -760,6 +775,7 @@
       recSentenceInterval: null,
       liveTranscript: [],
       recDetailId: null,
+      recDeleteConfirmId: null,
       recordings: [
         {
           id: 1, scene: "会议纪要", title: "券商渠道产品路演沟通会", dur: "14:28", time: "今天 10:18", synced: true,
@@ -926,6 +942,35 @@
           <span style="display:flex;align-items:center;gap:5px;font-weight:600;color:#141412;">${state.networkOffline ? ICO.wifiOff : ICO.wifi}${state.phone.btConnected ? ICO.bt : ""}<span>${state.networkOffline ? "离线" : "Sonicloud"}</span></span>
           <span class="tnum" style="font-weight:600;color:#141412;">16:29</span>
           <span class="tnum" style="display:flex;align-items:center;gap:4px;">${state.frontlight ? "☀ " : ""}95%${ICO.bat}</span>
+        </div>
+      `;
+    }
+
+    function recDeleteModalHtml() {
+      if (!state.recDeleteConfirmId || state.screen !== "record") return "";
+      const r = state.recordings.find(x => x.id === state.recDeleteConfirmId);
+      if (!r) return "";
+      return `
+        <div class="ek-modal-backdrop" data-backdrop-cancel="1">
+          <div class="ek-modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);padding-bottom:6px;">
+              <span style="font-size:10.5px;font-weight:700;">删除录音确认</span>
+              <span style="font-size:7.6px;padding:1px 6px;border-radius:999px;background:#141412;color:#efeee8;font-weight:600;">端云同删</span>
+            </div>
+            <div style="padding:7px 8px;border-radius:7px;background:rgba(20,20,18,0.05);border:1px solid rgba(20,20,18,0.14);">
+              <div style="font-size:10px;font-weight:700;color:#141412;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div>
+              <div style="font-size:8px;color:#585750;margin-top:2px;">${r.scene || "会议纪要"} · ${r.dur} · ${r.synced ? "已同步 SoniNote" : "本地未同步"}</div>
+            </div>
+            <div style="font-size:8.6px;line-height:1.5;color:#141412;border-left:2px solid #141412;padding-left:8px;">
+              ${r.synced
+                ? "确认删除后，将<b>同步删除本机录音文件及 SoniNote 云端记录</b>，删除后无法恢复。"
+                : "<b>注意：本条尚未同步至 SoniNote 云端</b>，删除后本地录音将永久丢失，无法找回。"}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-top:2px;">
+              <button data-act="rec-del-cancel" style="padding:7px;border-radius:999px;border:1px solid rgba(20,20,18,0.3);background:#fff;font-size:9.2px;font-weight:600;">取消</button>
+              <button data-act="rec-del-confirm" style="padding:7px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.2px;font-weight:700;">确认删除</button>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -1969,6 +2014,7 @@
                 <div style="display:flex;align-items:center;gap:5px;">
                   <span style="padding:1.5px 6px;border-radius:4px;background:#141412;color:#efeee8;font-size:7.8px;font-weight:600;">${scene}</span>
                   <button data-act="toggle-rec-md-raw" style="padding:1.5px 6px;border-radius:4px;border:1px solid rgba(20,20,18,0.32);font-size:7.8px;font-weight:600;${state.recShowMdRaw?"background:#141412;color:#efeee8;":""}">${state.recShowMdRaw ? "渲染视图" : "MD 原文"}</button>
+                  <button data-rec-ask-del="${r.id}" style="padding:1.5px 6px;border-radius:4px;border:1px solid rgba(20,20,18,0.32);font-size:7.8px;font-weight:600;color:#141412;">删除</button>
                 </div>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
@@ -2006,13 +2052,13 @@
             <button data-act="toggle-rec" style="width:44px;height:44px;border-radius:50%;border:1.5px solid #141412;background:${state.isRecording?"#141412":"#fff"};display:flex;align-items:center;justify-content:center;"><span style="width:${state.isRecording?13:15}px;height:${state.isRecording?13:15}px;border-radius:${state.isRecording?3:99}px;background:${state.isRecording?"#efeee8":"#141412"};"></span></button>
           </div>
           <div style="flex:1;display:flex;flex-direction:column;margin-top:10px;">
-            <div style="display:flex;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid rgba(20,20,18,0.16);font-size:9.2px;"><span style="font-weight:700;">近期 AI 纪要 · 3 场景差异模板</span><span style="color:#585750;">点选看详情 ›</span></div>
-            <div style="flex:1;display:flex;flex-direction:column;justify-content:space-evenly;">
-              ${state.recordings.slice(0, 3).map((r, i) => `<button data-open-rec="${r.id}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:6.5px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}"><div style="text-align:left;max-width:72%;"><div style="font-size:10.2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div><div style="display:flex;align-items:center;gap:5px;margin-top:2px;"><span style="font-size:7.4px;padding:0.5px 4.5px;border-radius:3px;border:1px solid rgba(20,20,18,0.28);font-weight:600;color:#141412;">${r.scene || "会议纪要"}</span><span style="font-size:8px;color:#585750;">${r.time}</span></div></div><div style="text-align:right;"><div class="tnum" style="font-size:10.2px;font-weight:600;">${r.dur}</div><div style="font-size:7.8px;color:#585750;">${r.synced?"已同步 ✓":"待上传"}</div></div></button>`).join("")}
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid rgba(20,20,18,0.16);font-size:9px;"><span style="font-weight:700;">近期 AI 纪要 (${state.recordings.length})</span><span style="font-size:8px;color:#585750;">长按 0.8s 删 · 点选详情</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:${state.recordings.length ? "space-evenly" : "center"};">
+              ${state.recordings.length ? state.recordings.slice(0, 3).map((r, i) => `<button class="rec-row-btn" data-open-rec="${r.id}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:6.5px 3px;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}"><div style="text-align:left;max-width:72%;"><div style="font-size:10.2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div><div style="display:flex;align-items:center;gap:5px;margin-top:2px;"><span style="font-size:7.4px;padding:0.5px 4.5px;border-radius:3px;border:1px solid rgba(20,20,18,0.28);font-weight:600;color:#141412;">${r.scene || "会议纪要"}</span><span style="font-size:8px;color:#585750;">${r.time}</span></div></div><div style="text-align:right;"><div class="tnum" style="font-size:10.2px;font-weight:600;">${r.dur}</div><div style="font-size:7.8px;color:#585750;">${r.synced?"已同步 ✓":"未同步"}</div></div></button>`).join("") : `<div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;"><div style="font-size:9.5px;color:#585750;">暂无录音纪要 · 按右上键一键开录</div><button data-act="rec-restore-demo" style="padding:4px 12px;border-radius:999px;border:1px solid #141412;font-size:8.6px;font-weight:600;">恢复 3 条示例纪要</button></div>`}
             </div>
           </div>
         </div>
-        <div class="ek-foot"><span>● 菜单:首页 · 右上键:开录/停录</span><span>‹ 返回</span></div>
+        <div class="ek-foot"><span>● 菜单:首页 · 长按列表删录音</span><span>‹ 返回</span></div>
       `;
     }
 
@@ -2226,6 +2272,7 @@
               <div id="einkViewport" class="eink-viewport ${state.frontlight ? "frontlight" : ""}">
                 ${renderCurrentScreen()}
                 ${incomingBannerHtml()}
+                ${recDeleteModalHtml()}
                 ${state.showVolOsd ? `<div class="vol-osd tnum">音量 ${state.volume}%</div>` : ""}
               </div>
 
@@ -2294,6 +2341,7 @@
                   <span>快捷验机入口：</span>
                   <div class="chip-row">
                     <button data-act="jump-live-transcript" class="chip">录音实时转写</button>
+                    <button data-act="jump-rec-del" class="chip">长按删录音</button>
                     <button data-act="quick-unbind" class="chip">设置页解绑</button>
                     <button data-act="toggle-bind-state" class="chip">${state.account.bound ? "切未绑定态" : "设为已绑定"}</button>
                     <button data-act="sim-incoming" class="chip">AI电话(后置)</button>
@@ -2679,9 +2727,62 @@
       else { state.screen = "standby"; render(true, true); }
     }
 
+    const INITIAL_RECORDINGS_SNAPSHOT = state.recordings.map(r => ({ ...r }));
+    let recHoldTimer = null;
+    let recHoldOrigin = null;
+    let recHoldEl = null;
+    let recLongPressFired = false;
+
+    function cancelRecHold() {
+      if (recHoldTimer) { clearTimeout(recHoldTimer); recHoldTimer = null; }
+      if (recHoldEl) { recHoldEl.classList.remove("holding"); recHoldEl = null; }
+      recHoldOrigin = null;
+    }
+
+    document.addEventListener("pointerdown", e => {
+      const row = e.target.closest("[data-open-rec]");
+      if (!row || state.recDeleteConfirmId) return;
+      cancelRecHold();
+      recLongPressFired = false;
+      recHoldEl = row;
+      recHoldOrigin = { x: e.clientX, y: e.clientY };
+      row.classList.add("holding");
+      const recId = Number(row.dataset.openRec);
+      recHoldTimer = setTimeout(() => {
+        recHoldTimer = null;
+        if (recHoldEl) recHoldEl.classList.remove("holding");
+        recHoldEl = null;
+        recLongPressFired = true;
+        state.recDeleteConfirmId = recId;
+        render(true);
+        showToast("已触发 800ms 长按删除确认（端云同删）");
+      }, 800);
+    });
+
+    document.addEventListener("pointermove", e => {
+      if (!recHoldTimer || !recHoldOrigin) return;
+      if (Math.hypot(e.clientX - recHoldOrigin.x, e.clientY - recHoldOrigin.y) > 10) cancelRecHold();
+    });
+
+    document.addEventListener("pointerup", cancelRecHold);
+    document.addEventListener("pointercancel", cancelRecHold);
+    document.addEventListener("contextmenu", e => {
+      if (e.target.closest("[data-open-rec]")) e.preventDefault();
+    });
+
     document.addEventListener("click", e => {
-      const el = e.target.closest("button, [data-go]");
+      if (recLongPressFired && e.target.closest("[data-open-rec]")) {
+        recLongPressFired = false;
+        e.preventDefault();
+        return;
+      }
+      recLongPressFired = false;
+      const el = e.target.closest("button, [data-go], [data-act], [data-backdrop-cancel]");
       if (!el) return;
+      if (el.dataset.backdropCancel) {
+        if (e.target === el) { state.recDeleteConfirmId = null; render(true); }
+        return;
+      }
 
       if (el.dataset.mode) { state.viewMode = el.dataset.mode; render(false); return; }
       if (el.dataset.go) { navigateToApp(el.dataset.go); return; }
@@ -2709,7 +2810,8 @@
       if (el.dataset.demoVoice) { runStockVoice(el.dataset.demoVoice); return; }
       if (el.dataset.recMode) { state.recMode = el.dataset.recMode; render(true); return; }
       if (el.dataset.recView) { state.recView = el.dataset.recView; render(true); return; }
-      if (el.dataset.openRec) { state.recDetailId = Number(el.dataset.openRec); state.recShowMdRaw = false; render(true); return; }
+      if (el.dataset.openRec) { state.recDetailId = Number(el.dataset.openRec); state.recShowMdRaw = false; state.recDeleteConfirmId = null; render(true); return; }
+      if (el.dataset.recAskDel) { state.recDeleteConfirmId = Number(el.dataset.recAskDel); render(true); return; }
       if (el.dataset.mdCheck) {
         const [ridStr, idxStr] = el.dataset.mdCheck.split(":");
         const r = state.recordings.find(x => x.id === Number(ridStr));
@@ -2812,7 +2914,28 @@
       else if (act === "jump-tr-text") { state.screen = "translate"; state.translate.tab = "text"; state.translate.faceFlip = false; render(true); }
       // V2 actions preserved
       else if (act === "toggle-rec") { if (!state.isRecording) startRecording(false); else stopRecording(); }
-      else if (act === "close-rec") { state.recDetailId = null; state.recShowMdRaw = false; render(true); }
+      else if (act === "close-rec") { state.recDetailId = null; state.recShowMdRaw = false; state.recDeleteConfirmId = null; render(true); }
+      else if (act === "rec-del-cancel") { state.recDeleteConfirmId = null; render(true); }
+      else if (act === "rec-del-confirm") {
+        const target = state.recordings.find(x => x.id === state.recDeleteConfirmId);
+        state.recordings = state.recordings.filter(x => x.id !== state.recDeleteConfirmId);
+        if (state.recDetailId === state.recDeleteConfirmId) state.recDetailId = null;
+        state.recDeleteConfirmId = null;
+        render(true, true);
+        showToast(target && !target.synced ? "已永久删除本地未同步录音" : "已同步删除本机文件及 SoniNote 云端记录");
+      }
+      else if (act === "rec-restore-demo") {
+        state.recordings = INITIAL_RECORDINGS_SNAPSHOT.map(r => ({ ...r }));
+        state.recDeleteConfirmId = null;
+        render(true);
+        showToast("已恢复 3 条示例录音纪要");
+      }
+      else if (act === "jump-rec-del") {
+        state.account.bound = true; state.isRecording = false; state.screen = "record"; state.recDetailId = null;
+        if (!state.recordings.length) state.recordings = INITIAL_RECORDINGS_SNAPSHOT.map(r => ({ ...r }));
+        state.recDeleteConfirmId = state.recordings[0].id;
+        render(true);
+      }
       else if (act === "toggle-rec-md-raw") { state.recShowMdRaw = !state.recShowMdRaw; render(true); }
       else if (act === "jump-rec-meeting") { state.account.bound = true; state.isRecording = false; state.screen = "record"; state.recDetailId = 1; state.recShowMdRaw = false; render(true); }
       else if (act === "jump-rec-memo") { state.account.bound = true; state.isRecording = false; state.screen = "record"; state.recDetailId = 2; state.recShowMdRaw = false; render(true); }
@@ -2890,6 +3013,8 @@
       state.screen = "settings"; state.account.bound = true;
     } else if (qs === "bindH5") {
       state.screen = "bind"; state.account.bound = false; state.account.pendingApp = "translate";
+    } else if (qs === "recDelConfirm") {
+      state.screen = "record"; state.recDetailId = null; state.recDeleteConfirmId = state.recordings[0].id;
     } else if (["shutdown","standby","home","bind","account","stock","chat","chatList","record","phone","phoneDial","phoneDetail","translate","checklist","reader","wallpaper","transfer","settings"].includes(qs)) {
       state.screen = qs;
     }
