@@ -615,6 +615,8 @@
       screen: "home",          // shutdown | standby | home | bind | account | stock | chat | chatList | record | phone | phoneLive | phoneDial | phoneDetail | translate | checklist | reader | wallpaper | transfer | settings
       realPng: false,
       standbyStyle: "swiss",
+      shutdownStyle: "guide_zh",
+      wallpaperTab: "standby",
       frontlight: false,
       networkOffline: false,
       gc16Every: 8,
@@ -953,11 +955,11 @@
       state.recDetailId = null;
       state.realPng = false;
       state.confirmUnbind = false;
-      if (!bypassGate && (target === "record" || target === "chat") && !state.account.bound && !state.account.guestSkipped) {
+      if (!bypassGate && ["record", "chat", "translate"].includes(target) && !state.account.bound && !state.account.guestSkipped) {
         state.account.pendingApp = target;
         state.screen = "bind";
         render(true);
-        showToast("首次进入：请扫码注册/登录并绑定设备（一次绑定全机通用）");
+        showToast("按需触发绑定：请微信扫码进 H5 输入手机号验证码");
         return;
       }
       state.screen = target;
@@ -1428,44 +1430,45 @@
 
     /* ==================== PRESERVED V2 SCREENS (BIND / ACCOUNT / STOCK / CHAT / RECORD / UTILITIES) ==================== */
     function renderBind() {
-      const targetName = state.account.pendingApp === "chat" ? "声云聊天助手" : "声云录音 · SoniNote";
+      const targetName = state.account.pendingApp === "chat" ? "声云聊天助手" : (state.account.pendingApp === "translate" ? "声云翻译" : "声云录音 · SoniNote");
       return statusBarHtml() + `
         <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
           <button data-go="home" style="font-size:10.5px;font-weight:600;">‹ 返回</button>
-          <span style="font-size:11px;font-weight:700;">注册登录 · 绑定设备</span>
-          <span class="mono" style="font-size:8.5px;color:#585750;">47A2</span>
+          <span style="font-size:11px;font-weight:700;">微信扫码 · 绑定设备</span>
+          <span class="mono" style="font-size:8.5px;color:#585750;">按需触发</span>
         </div>
-        <div class="ek-body" style="padding-top:14px;padding-bottom:10px;justify-content:space-between;text-align:center;">
+        <div class="ek-body" style="padding-top:12px;padding-bottom:10px;justify-content:space-between;text-align:center;">
           ${state.account.bindScanning ? `
-            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;">
-              ${dotRippleSvg(84)}
-              <div style="font-size:13.5px;font-weight:700;">手机已扫码 · 正在绑定设备</div>
-              <div class="mono" style="font-size:9.5px;color:#585750;">${state.account.sn} ↔ 138****6620</div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">
+              ${dotRippleSvg(80)}
+              <div style="font-size:13px;font-weight:700;">手机已打开 H5 授权页</div>
+              <div style="font-size:9.2px;color:#585750;">正在校验手机号 ${state.account.phone} 验证码…</div>
+              <div class="mono" style="font-size:9px;color:#585750;">${state.account.sn} ↔ ${state.account.phone}</div>
             </div>
           ` : `
             <div>
-              <div style="font-size:16px;font-weight:700;">扫码一键开启 ${targetName}</div>
-              <div style="font-size:9px;color:#585750;margin-top:4px;">一次绑定全机通用 · 同步云端纪要与对话历史</div>
+              <div style="font-size:15px;font-weight:700;">微信扫码开启 ${targetName}</div>
+              <div style="font-size:8.8px;color:#585750;margin-top:3px;">触达核心业务按需弹出 · 一次绑定全机互通</div>
             </div>
-            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0;">
-              <button data-act="sim-scan-bind" style="padding:10px;border-radius:12px;background:#fff;border:1.2px solid #141412;display:flex;flex-direction:column;align-items:center;gap:6px;">
-                ${miniQrSvg(114, 1)}
-                <span class="mono" style="font-size:8.5px;color:#585750;">设备码 ${state.account.sn}</span>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:7px;margin:4px 0;">
+              <button data-act="sim-scan-bind" style="padding:9px;border-radius:12px;background:#fff;border:1.2px solid #141412;display:flex;flex-direction:column;align-items:center;gap:5px;">
+                ${miniQrSvg(110, 1)}
+                <span class="mono" style="font-size:8.2px;color:#585750;">设备码 ${state.account.sn}</span>
               </button>
-              <button data-act="sim-scan-bind" style="padding:5.5px 16px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">模拟手机扫码 · 完成注册绑定</button>
+              <button data-act="sim-scan-bind" style="padding:5.5px 15px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.2px;font-weight:600;">模拟微信扫码 → H5 输验证码绑定</button>
             </div>
-            <div style="text-align:left;border-top:1px solid rgba(20,20,18,0.14);border-bottom:1px solid rgba(20,20,18,0.14);padding:9px 2px;display:flex;flex-direction:column;gap:5px;font-size:9px;">
-              <div style="display:flex;gap:8px;"><span class="mono" style="color:#585750;">01</span><span>打开微信或手机浏览器扫描上方二维码</span></div>
-              <div style="display:flex;gap:8px;"><span class="mono" style="color:#585750;">02</span><span>手机号一键注册/登录声云账号（免墨水屏打字）</span></div>
-              <div style="display:flex;gap:8px;"><span class="mono" style="color:#585750;">03</span><span>自动绑定本机 SN，录音与聊天助手全机互通</span></div>
+            <div style="text-align:left;border-top:1px solid rgba(20,20,18,0.14);border-bottom:1px solid rgba(20,20,18,0.14);padding:8px 2px;display:flex;flex-direction:column;gap:4.5px;font-size:8.8px;">
+              <div style="display:flex;gap:7px;"><span class="mono" style="color:#585750;">01</span><span>打开<b>微信扫一扫</b>扫描上方二维码进入绑定 H5</span></div>
+              <div style="display:flex;gap:7px;"><span class="mono" style="color:#585750;">02</span><span>在手机 H5 页面输入<b>手机号 + 验证码</b>完成授权</span></div>
+              <div style="display:flex;gap:7px;"><span class="mono" style="color:#585750;">03</span><span>录音、聊天、翻译全机生效，随时可在设置页解绑</span></div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;">
-              <span style="font-size:8.5px;color:#585750;">暂不登录？</span>
-              <button data-act="guest-skip" style="font-size:9.2px;font-weight:600;border-bottom:1px solid #141412;padding-bottom:1px;">稍后绑定 · 离线试用 ›</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:3px;">
+              <span style="font-size:8.2px;color:#585750;">暂不绑定？</span>
+              <button data-act="guest-skip" style="font-size:9px;font-weight:600;border-bottom:1px solid #141412;padding-bottom:1px;">先返回浏览 ›</button>
             </div>
           `}
         </div>
-        <div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>
+        <div class="ek-foot"><span>● 菜单:首页 · H5验证码绑定</span><span>‹ 返回</span></div>
       `;
     }
 
@@ -1473,36 +1476,38 @@
       return statusBarHtml() + `
         <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
           <button data-go="settings" style="font-size:10.5px;font-weight:600;">‹ 设置</button>
-          <span style="font-size:11.5px;font-weight:700;">账号与设备绑定</span>
+          <span style="font-size:11.5px;font-weight:700;">账号绑定与解绑</span>
           <span style="width:28px;"></span>
         </div>
         <div class="ek-body" style="padding-top:14px;padding-bottom:12px;justify-content:space-between;">
           ${state.account.bound ? `
-            <div style="display:flex;flex-direction:column;gap:14px;">
-              <div style="padding:14px;border-radius:12px;background:rgba(20,20,18,0.045);border:1px solid rgba(20,20,18,0.14);display:flex;justify-content:space-between;align-items:center;">
-                <div><div style="font-size:15px;font-weight:700;">${state.account.name}</div><div class="tnum" style="font-size:10px;color:#585750;margin-top:2px;">${state.account.phone}</div></div>
-                <span style="padding:2.5px 9px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.8px;font-weight:600;">已绑定 ✓</span>
+            <div style="display:flex;flex-direction:column;gap:13px;">
+              <div style="padding:13px;border-radius:12px;background:rgba(20,20,18,0.045);border:1px solid rgba(20,20,18,0.14);display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:14.5px;font-weight:700;" class="tnum">${state.account.phone}</div><div style="font-size:9.2px;color:#585750;margin-top:2px;">已通过微信 H5 验证码绑定 · ${state.account.name}</div></div>
+                <span style="padding:2.5px 9px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.6px;font-weight:600;">已绑定 ✓</span>
               </div>
               <div>
+                <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;font-size:10px;"><span style="color:#585750;">绑定手机号</span><span class="tnum" style="font-weight:700;">${state.account.phone}</span></div>
                 <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;font-size:10px;"><span style="color:#585750;">设备序列号</span><span class="mono" style="font-weight:600;">${state.account.sn}</span></div>
-                <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;font-size:10px;"><span style="color:#585750;">SoniNote / 聊天 / 翻译纪要</span><span style="font-weight:600;">全机互通 ✓</span></div>
-                <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;font-size:10px;"><span style="color:#585750;">蓝牙联动手机</span><span style="font-weight:600;">iPhone 16 Pro ✓</span></div>
+                <div style="padding:10px 0;border-bottom:1px solid rgba(20,20,18,0.12);display:flex;justify-content:space-between;font-size:10px;"><span style="color:#585750;">已开通核心服务</span><span style="font-weight:600;">录音 / 聊天 / 翻译 ✓</span></div>
               </div>
             </div>
             ${state.confirmUnbind ? `
               <div style="padding:12px;border-radius:10px;border:1.5px solid #141412;background:#fff;display:flex;flex-direction:column;gap:8px;">
-                <div style="font-size:10px;font-weight:700;">确认解除当前设备绑定？</div>
+                <div style="font-size:10px;font-weight:700;">确认解绑手机号 ${state.account.phone}？</div>
+                <div style="font-size:8.4px;color:#585750;line-height:1.45;">解绑后本机将清除登录态，下次进入录音/聊天/翻译时重新微信扫码绑定即可（云端历史不丢失）。</div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                  <button data-act="cancel-unbind" style="padding:6px;border-radius:999px;border:1px solid rgba(20,20,18,0.25);font-size:9.5px;">取消</button>
-                  <button data-act="do-unbind" style="padding:6px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">确认解绑</button>
+                  <button data-act="cancel-unbind" style="padding:6.5px;border-radius:999px;border:1px solid rgba(20,20,18,0.25);font-size:9.5px;">取消</button>
+                  <button data-act="do-unbind" style="padding:6.5px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">确认解绑</button>
                 </div>
               </div>
-            ` : `<button data-act="ask-unbind" style="width:100%;padding:9px;border-radius:999px;border:1px solid #141412;font-size:10px;font-weight:600;">解除设备绑定（切换账号）</button>`}
+            ` : `<button data-act="ask-unbind" style="width:100%;padding:9.5px;border-radius:999px;border:1.2px solid #141412;font-size:10px;font-weight:700;">解绑当前账号（切换手机号）</button>`}
           ` : `
             <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;">
               ${dotRippleSvg(68)}
-              <div style="font-size:13.5px;font-weight:700;">尚未绑定声云账号</div>
-              <button data-act="open-bind-now" style="padding:8px 20px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">立即扫码绑定 ›</button>
+              <div style="font-size:13.5px;font-weight:700;">当前设备未绑定账号</div>
+              <div style="font-size:9px;color:#585750;">微信扫码进 H5 输入手机号验证码即可绑定</div>
+              <button data-act="open-bind-now" style="padding:8px 20px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">立即微信扫码绑定 ›</button>
             </div>
           `}
         </div>
@@ -1511,28 +1516,56 @@
     }
 
     function renderShutdown() {
-      if (state.realPng && HAS_FW_ASSETS) {
-        return `<div style="flex:1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="../fw-assets/bg_shutdown_zh.png" alt="bg_shutdown_zh.png" style="width:100%;height:100%;object-fit:contain;display:block;"/></div>`;
+      const style = state.shutdownStyle || "guide_zh";
+      if (state.realPng && HAS_FW_ASSETS && style !== "brand_qr") {
+        const imgName = style === "guide_en" ? "bg_shutdown_en.png" : "bg_shutdown_zh.png";
+        return `<div style="flex:1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="../fw-assets/${imgName}" alt="${imgName}" style="width:100%;height:100%;object-fit:contain;display:block;"/></div>`;
       }
-      const sideCallouts = [
-        { y: 127, n: "01", t: "AI 唤醒", s: "问股/对话/翻译", ic: ICO.mic("#141412"), act: "hw-ai" },
-        { y: 213, n: "02", t: "加音量", s: "播报音量 +", ic: ICO.volUp, act: "hw-volup" },
-        { y: 306, n: "03", t: "减音量", s: "播报音量 −", ic: ICO.volDn, act: "hw-voldn" },
-        { y: 387, n: "04", t: "电源键", s: "待机 / 关机", ic: ICO.pwr, act: "hw-pwr" }
+      if (style === "brand_qr") {
+        return `
+          <div data-go="home" style="flex:1;padding:24px 22px 20px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;cursor:pointer;">
+            <div style="width:100%;display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1.2px solid #141412;">
+              <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:0.16em;">${ICO.emblem(13,"#141412")}SONICLOUD</span>
+              <span style="font-size:8.5px;color:#585750;">POWER OFF</span>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+              ${dotRippleSvg(110)}
+              <div style="font-size:20px;font-weight:200;line-height:1.3;">纸感专注 · <b style="font-weight:700;">开口即达</b></div>
+              <div style="font-size:8.8px;color:#585750;">录音 · 聊天 · 翻译 · 零功耗常亮关机壁纸</div>
+            </div>
+            <div style="width:100%;border-top:1px solid rgba(20,20,18,0.16);padding-top:14px;display:flex;justify-content:center;gap:22px;">
+              <div style="display:flex;flex-direction:column;align-items:center;">${miniQrSvg(58,1)}<div style="font-size:8.5px;font-weight:600;margin-top:5px;">声云官网</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div>
+              <div style="display:flex;flex-direction:column;align-items:center;">${miniQrSvg(58,2)}<div style="font-size:8.5px;font-weight:600;margin-top:5px;">获取 SoniNote</div><div style="font-size:7px;color:#585750;">soninote.com</div></div>
+            </div>
+            <div style="font-size:8px;color:#585750;">长按右侧电源键开机 · 关机壁纸可在「壁纸」页切换</div>
+          </div>
+        `;
+      }
+      const isEn = style === "guide_en";
+      const sideCallouts = isEn ? [
+        { y: 127, n: "01", t: "Hold AI", s: "Voice to Text", ic: ICO.mic("#141412"), act: "hw-ai" },
+        { y: 213, n: "02", t: "Vol +", s: "Volume Up", ic: ICO.volUp, act: "hw-volup" },
+        { y: 306, n: "03", t: "Vol −", s: "Volume Down", ic: ICO.volDn, act: "hw-voldn" },
+        { y: 387, n: "04", t: "Power", s: "Sleep / Off", ic: ICO.pwr, act: "hw-pwr" }
+      ] : [
+        { y: 127, n: "01", t: "AI 按键", s: "按住说话转文本", ic: ICO.mic("#141412"), act: "hw-ai" },
+        { y: 213, n: "02", t: "加音量", s: "音量 +", ic: ICO.volUp, act: "hw-volup" },
+        { y: 306, n: "03", t: "减音量", s: "音量 −", ic: ICO.volDn, act: "hw-voldn" },
+        { y: 387, n: "04", t: "电源键", s: "待机 / 长按关机", ic: ICO.pwr, act: "hw-pwr" }
       ];
       return `
         <div style="flex:1;position:relative;overflow:hidden;">
           <div style="padding:20px 18px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1.2px solid #141412;margin:0 18px;">
             <span style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:0.16em;">${ICO.emblem(13,"#141412")}SONICLOUD</span>
-            <span style="font-size:8.5px;color:#585750;">声云 · AI 墨水屏</span>
+            <span style="font-size:8.5px;color:#585750;">${isEn ? "AI E-Ink Guide" : "声云 · 按键引导"}</span>
           </div>
           <div style="position:absolute;left:18px;top:92px;width:154px;">
-            <div style="font-size:25px;font-weight:200;line-height:1.22;">纸感专注<br/><b style="font-weight:700;">开口即达</b></div>
-            <div style="font-size:8.2px;color:#585750;margin-top:8px;">看股 · 录音 · AI 电话 · 翻译</div>
+            <div style="font-size:${isEn?21:25}px;font-weight:200;line-height:1.22;">${isEn ? `Calm Focus<br/><b style="font-weight:700;">Instant AI</b>` : `纸感专注<br/><b style="font-weight:700;">开口即达</b>`}</div>
+            <div style="font-size:8.2px;color:#585750;margin-top:8px;">${isEn ? "Record · Chat · Translate" : "声云录音 · 聊天助手 · 翻译"}</div>
             <div style="margin:24px 0 26px;padding-left:14px;">${dotRippleSvg(96)}</div>
             <div style="display:flex;gap:12px;">
-              <div>${miniQrSvg(50,1)}<div style="font-size:8.5px;font-weight:600;margin-top:4px;">声云指南</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div>
-              <div>${miniQrSvg(50,2)}<div style="font-size:8.5px;font-weight:600;margin-top:4px;">SoniNote</div><div style="font-size:7px;color:#585750;">soninote.com</div></div>
+              <div>${miniQrSvg(50,1)}<div style="font-size:8.5px;font-weight:600;margin-top:4px;">${isEn ? "Official Site" : "声云官网"}</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div>
+              <div>${miniQrSvg(50,2)}<div style="font-size:8.5px;font-weight:600;margin-top:4px;">${isEn ? "Get App" : "获取应用"}</div><div style="font-size:7px;color:#585750;">soninote.com</div></div>
             </div>
           </div>
           <div style="position:absolute;left:186px;top:98px;bottom:92px;width:1px;background:rgba(20,20,18,0.22);"></div>
@@ -1544,16 +1577,59 @@
             </button>
           `).join("")}
           <div style="position:absolute;left:18px;right:18px;bottom:56px;height:1px;background:rgba(20,20,18,0.18);"></div>
-          <button data-act="hw-menu" style="position:absolute;bottom:0;left:0;width:42px;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:8.5px;font-weight:500;">菜单</span><span style="width:24px;height:22px;border:1px solid #141412;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;">${ICO.menu}</span><span style="width:2px;height:8px;background:#141412;"></span></button>
-          <button data-act="hw-prev" style="position:absolute;bottom:0;right:78px;width:56px;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:8px;font-weight:500;">返回 · 上页</span><span style="width:26px;height:22px;border:1px solid #141412;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">‹</span><span style="width:2px;height:8px;background:#141412;"></span></button>
-          <button data-act="hw-next" style="position:absolute;bottom:0;right:8px;width:56px;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:8px;font-weight:500;">前进 · 下页</span><span style="width:26px;height:22px;border:1px solid #141412;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">›</span><span style="width:2px;height:8px;background:#141412;"></span></button>
+          <button data-act="hw-menu" style="position:absolute;bottom:0;left:0;width:42px;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:8.5px;font-weight:500;">${isEn?"Home":"菜单"}</span><span style="width:24px;height:22px;border:1px solid #141412;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;">${ICO.menu}</span><span style="width:2px;height:8px;background:#141412;"></span></button>
+          <button data-act="hw-prev" style="position:absolute;bottom:0;right:78px;width:56px;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:8px;font-weight:500;">${isEn?"Back / Prev":"返回 · 上页"}</span><span style="width:26px;height:22px;border:1px solid #141412;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">‹</span><span style="width:2px;height:8px;background:#141412;"></span></button>
+          <button data-act="hw-next" style="position:absolute;bottom:0;right:8px;width:56px;display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:8px;font-weight:500;">${isEn?"Next":"前进 · 下页"}</span><span style="width:26px;height:22px;border:1px solid #141412;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">›</span><span style="width:2px;height:8px;background:#141412;"></span></button>
         </div>
       `;
     }
 
     function renderStandby() {
-      if (state.realPng && HAS_FW_ASSETS) {
+      if (state.realPng && HAS_FW_ASSETS && state.standbyStyle === "swiss") {
         return `<div style="flex:1;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="../fw-assets/standby_sonicloud_684x1216.png" alt="standby.png" style="width:100%;height:100%;object-fit:contain;display:block;"/></div>`;
+      }
+      if (state.standbyStyle === "guide") {
+        return `
+          <div data-go="home" style="flex:1;padding:22px 20px 18px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1.2px solid #141412;">
+              <span style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.16em;">${ICO.emblem(12,"#141412")}SONICLOUD</span>
+              <span style="font-size:8.5px;color:#585750;">按键速览待机</span>
+            </div>
+            <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+              ${dotRippleSvg(92)}
+              <div style="font-size:19px;font-weight:200;">纸感专注 · <b style="font-weight:700;">按住说话</b></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;border-top:1.2px solid #141412;border-bottom:1px solid rgba(20,20,18,0.16);padding:10px 0;font-size:9.2px;">
+              <div style="display:flex;justify-content:space-between;"><b>右上橙键</b><span style="color:#585750;">按住说话转文本 / 开停录音</span></div>
+              <div style="display:flex;justify-content:space-between;"><b>左下橙圆键</b><span style="color:#585750;">任意页面一键回声云首页</span></div>
+              <div style="display:flex;justify-content:space-between;"><b>右下 ‹ / › 键</b><span style="color:#585750;">返回翻页 / 面对面外语采集</span></div>
+              <div style="display:flex;justify-content:space-between;"><b>右侧电源键</b><span style="color:#585750;">短按待机唤醒 / 长按关机</span></div>
+            </div>
+            <div style="display:flex;justify-content:center;gap:20px;align-items:center;">
+              <div style="display:flex;align-items:center;gap:7px;">${miniQrSvg(40,1)}<div style="text-align:left;"><div style="font-size:8.5px;font-weight:600;">声云官网</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div></div>
+              <div style="display:flex;align-items:center;gap:7px;">${miniQrSvg(40,2)}<div style="text-align:left;"><div style="font-size:8.5px;font-weight:600;">获取应用</div><div style="font-size:7px;color:#585750;">soninote.com</div></div></div>
+            </div>
+          </div>
+        `;
+      }
+      if (state.standbyStyle === "kyoto") {
+        return `
+          <div data-go="home" style="flex:1;padding:24px 22px 20px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(20,20,18,0.2);">
+              <span style="font-family:var(--font-serif);font-size:12px;font-weight:700;letter-spacing:0.12em;">声云 · 纸墨</span>
+              <span style="font-size:8.5px;color:#585750;">冬月初七</span>
+            </div>
+            <div style="text-align:center;margin:12px 0;">
+              <div class="tnum" style="font-family:var(--font-serif);font-size:66px;font-weight:400;letter-spacing:0.04em;line-height:1;">16:29</div>
+              <div style="font-family:var(--font-serif);font-size:11px;color:#585750;margin-top:10px;letter-spacing:0.14em;">二〇二六年 · 十二月十五日</div>
+            </div>
+            <div style="display:flex;justify-content:center;">${dotRippleSvg(78)}</div>
+            <div style="border-top:1px solid rgba(20,20,18,0.2);padding-top:10px;text-align:center;">
+              <div style="font-family:var(--font-serif);font-size:11px;">「 静思于纸，落字成章 」</div>
+              <div style="font-size:8px;color:#585750;margin-top:6px;">右上键按住说话 · 电源键唤醒</div>
+            </div>
+          </div>
+        `;
       }
       return `
         <div data-go="home" style="flex:1;padding:22px 20px 18px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;">
@@ -1569,22 +1645,22 @@
             </div>
             <div style="text-align:right;padding-bottom:10px;">
               <div style="width:68px;height:1.2px;background:#141412;margin-left:auto;margin-bottom:10px;"></div>
-              <div class="tnum" style="font-size:12px;">2026.12.11</div>
-              <div style="font-size:13.5px;font-weight:600;margin-top:3px;">冬月初三</div>
-              <div style="font-size:9px;color:#585750;margin-top:4px;">星期五 · 深圳 18°C</div>
+              <div class="tnum" style="font-size:12px;">2026.12.15</div>
+              <div style="font-size:13.5px;font-weight:600;margin-top:3px;">冬月初七</div>
+              <div style="font-size:9px;color:#585750;margin-top:4px;">星期二 · 深圳 18°C</div>
             </div>
           </div>
           <div style="display:flex;justify-content:center;">${dotRippleSvg(90)}</div>
           <div>
             <div style="border-top:1.5px solid #141412;padding:9px 0 7px;display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:10px;font-weight:600;">高能看股 · 上证指数</span>
-              <span class="tnum" style="display:flex;align-items:center;gap:6px;font-size:10.5px;">3667.76 ${badge("+0.40%", 1)}</span>
+              <span style="font-size:10px;font-weight:600;">SoniNote · 声云录音</span>
+              <span style="font-size:9.2px;color:#585750;">已同步 ${state.recordings.length} 条纪要 · 就绪</span>
             </div>
             <div style="border-top:1px solid rgba(20,20,18,0.16);border-bottom:1px solid rgba(20,20,18,0.16);padding:7px 0;display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:10px;font-weight:600;">AI 电话助理</span>
-              <span style="font-size:9.2px;color:#585750;">${state.phone.autoAnswer ? `蓝牙待命 · ${state.phone.autoDelaySec}s 自动代接` : "蓝牙待命 · 手动代接"}</span>
+              <span style="font-size:10px;font-weight:600;">豆包聊天 · 面对面翻译</span>
+              <span style="font-size:9.2px;color:#585750;">按住右上橙键说话即达</span>
             </div>
-            <div style="text-align:center;font-size:8.2px;color:#585750;margin-top:9px;">右上橙键唤醒 AI · 轻触屏幕或按电源键进入</div>
+            <div style="text-align:center;font-size:8.2px;color:#585750;margin-top:9px;">右上键说话转文本 · 左下菜单回首页 · 电源键唤醒</div>
           </div>
         </div>
       `;
@@ -1721,24 +1797,51 @@
       return statusBarHtml() + `
         <div style="padding:8px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
           <button data-act="open-chat-list" style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;">${ICO.hist}<span>历史 (${state.chatSessions.length})</span></button>
-          <div style="display:flex;align-items:center;gap:5px;">
-            ${["通用","会议","英语"].map(r => `<button data-chat-role="${r}" style="padding:2px 6.5px;border-radius:999px;font-size:8.5px;${sess.role===r?"background:#141412;color:#efeee8;font-weight:600;":"color:#585750;"}">${r}</button>`).join("")}
-            <button data-act="new-chat" style="width:20px;height:20px;border-radius:50%;border:1px solid #141412;display:flex;align-items:center;justify-content:center;">${ICO.plus}</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="padding:2px 7px;border-radius:999px;background:rgba(20,20,18,0.06);border:1px solid rgba(20,20,18,0.16);font-size:8px;font-weight:600;color:#141412;">豆包大模型 · 纯文本</span>
+            <button data-act="new-chat" title="新建会话" style="width:21px;height:21px;border-radius:50%;border:1px solid #141412;display:flex;align-items:center;justify-content:center;">${ICO.plus}</button>
           </div>
         </div>
+        <div style="padding:4.5px 14px;background:rgba(20,20,18,0.04);border-bottom:1px solid rgba(20,20,18,0.1);display:flex;justify-content:space-between;align-items:center;font-size:7.8px;color:#585750;flex-shrink:0;">
+          <span>仅返纯文本 · 静音无语音播报</span>
+          <span>后台可配模型 · 多轮</span>
+        </div>
         <div class="ek-body" style="padding-top:10px;padding-bottom:10px;justify-content:space-between;">
-          ${state.chatListening ? `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;">${dotRippleSvg(72)}<div style="font-size:12.5px;font-weight:650;">声云 AI 聆听中…</div></div>` : !turn ? `
-            <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;"><div style="font-size:18px;font-weight:200;">你好，<br/><b style="font-weight:700;">随时开口提问。</b></div><button data-chat-ask="帮我写一段发给券商客户的跟进话术" style="text-align:left;padding:8px 10px;border-radius:8px;border:1px solid rgba(20,20,18,0.16);font-size:9.5px;background:#f7f6f1;">01 · 写一段券商客户跟进话术 ›</button></div>
-            <button data-act="hw-ai" style="width:100%;padding:9px;border-radius:9px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">按右上橙键 · 语音提问</button>
-          ` : `
-            <div style="display:flex;flex-direction:column;gap:11px;">
-              <div style="align-self:flex-end;max-width:88%;background:#141412;color:#efeee8;padding:8px 11px;border-radius:11px 11px 3px 11px;font-size:10px;line-height:1.45;">${turn.q}</div>
-              <div style="border-left:1.5px solid #141412;padding-left:10px;display:flex;flex-direction:column;gap:5px;"><div style="font-size:8.2px;letter-spacing:0.1em;color:#585750;">SONICLOUD AI · ${sess.role}</div>${turn.a.map(l => `<p style="font-size:10.2px;line-height:1.55;">${l}</p>`).join("")}</div>
+          ${state.chatListening ? `
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;text-align:center;">
+              ${dotRippleSvg(72)}
+              <div style="font-size:12.5px;font-weight:700;">正在按住说话转文本…</div>
+              <div style="font-size:8.6px;color:#585750;">松手发送至豆包大模型，纯文本直答不播报</div>
             </div>
-            <button data-act="hw-ai" style="width:100%;padding:9px;border-radius:9px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;">${ICO.mic("#efeee8")}按右上橙键 · 继续语音对话</button>
+          ` : !turn ? `
+            <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;">
+              <div style="font-size:18px;font-weight:200;">新建多轮会话，<br/><b style="font-weight:700;">按住说话转文本。</b></div>
+              <button data-chat-ask="帮我写一段发给券商客户的跟进话术" style="text-align:left;padding:8px 10px;border-radius:8px;border:1px solid rgba(20,20,18,0.16);font-size:9.5px;background:#f7f6f1;">01 · 写一段券商客户跟进话术 ›</button>
+              <button data-chat-ask="帮我把今天会议结论精简成 3 条要点" style="text-align:left;padding:8px 10px;border-radius:8px;border:1px solid rgba(20,20,18,0.16);font-size:9.5px;background:#f7f6f1;">02 · 把会议结论精简成 3 条要点 ›</button>
+            </div>
+            <button data-act="hw-ai" style="width:100%;padding:9.5px;border-radius:9px;background:#141412;color:#efeee8;font-size:9.6px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;">${ICO.mic("#efeee8")}按住右上橙键说话（松手转文本）</button>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:8px;color:#585750;">
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74%;">${sess.title}</span>
+                <span class="tnum">第 ${Math.min(state.chatTurnIdx + 1, sess.turns.length)} / ${sess.turns.length} 轮</span>
+              </div>
+              <div style="align-self:flex-end;max-width:88%;background:#141412;color:#efeee8;padding:8px 11px;border-radius:11px 11px 3px 11px;font-size:10px;line-height:1.45;">${turn.q}</div>
+              <div style="border-left:1.5px solid #141412;padding-left:10px;display:flex;flex-direction:column;gap:5px;">
+                <div style="font-size:8px;letter-spacing:0.06em;color:#585750;">豆包大模型 · 纯文本直答（无播报）</div>
+                ${turn.a.map(l => `<p style="font-size:10px;line-height:1.55;">${l}</p>`).join("")}
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                <button data-chat-ask="帮我提炼成 3 条更简短的要点" style="padding:6px;border-radius:7px;border:1px solid rgba(20,20,18,0.22);font-size:8.5px;background:#f7f6f1;">多轮追问：精简要点</button>
+                <button data-act="new-chat" style="padding:6px;border-radius:7px;border:1px solid rgba(20,20,18,0.22);font-size:8.5px;background:#f7f6f1;">+ 新建空白会话</button>
+              </div>
+              <button data-act="hw-ai" style="width:100%;padding:9px;border-radius:9px;background:#141412;color:#efeee8;font-size:9.6px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;">${ICO.mic("#efeee8")}按住右上橙键说话（松手转文本）</button>
+            </div>
           `}
         </div>
-        <div class="ek-foot"><span>● 菜单:首页 · 右上键:对话</span><span>‹ › 翻历史</span></div>
+        <div class="ek-foot"><span>● 菜单:首页 · 按住右上键转文本</span><span>‹ › 翻轮次</span></div>
       `;
     }
 
@@ -1919,17 +2022,142 @@
     }
     function renderReader() {
       const pg = BOOK_PAGES[state.bookPage % BOOK_PAGES.length];
-      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:10.5px;font-weight:700;">${pg.title}</span><span class="tnum" style="font-size:9px;color:#585750;">${state.bookPage+1} / ${BOOK_PAGES.length}</span></div><div class="ek-body" style="padding-top:16px;padding-bottom:14px;justify-content:space-between;"><div><div style="font-family:var(--font-serif);font-size:14px;font-weight:700;padding-bottom:10px;border-bottom:1px solid rgba(20,20,18,0.14);margin-bottom:12px;">${pg.chapter}</div><div style="display:flex;flex-direction:column;gap:11px;">${pg.body.map(p=>`<p style="font-family:var(--font-serif);font-size:11px;line-height:1.85;text-indent:2em;">${p}</p>`).join("")}</div></div><div style="display:flex;justify-content:space-between;"><button data-act="hw-prev" style="padding:4px 12px;border-radius:999px;border:1px solid rgba(20,20,18,0.22);font-size:9.5px;">‹ 上一页</button><button data-act="hw-next" style="padding:4px 12px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;">下一页 ›</button></div></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ › 翻页</span></div>`;
+      return statusBarHtml() + `
+        <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <span style="font-size:10.5px;font-weight:700;">${pg.title}</span>
+          <span class="tnum" style="font-size:8.5px;color:#585750;">${state.bookPage+1} / ${BOOK_PAGES.length}</span>
+        </div>
+        <div style="padding:4.5px 15px;background:rgba(20,20,18,0.04);border-bottom:1px solid rgba(20,20,18,0.1);display:flex;justify-content:space-between;font-size:7.6px;color:#585750;flex-shrink:0;">
+          <span>复用第三方阅读接口 · 后置排期</span>
+          <span>支持 U 盘 / 网络传书</span>
+        </div>
+        <div class="ek-body" style="padding-top:14px;padding-bottom:12px;justify-content:space-between;">
+          <div>
+            <div style="font-family:var(--font-serif);font-size:14px;font-weight:700;padding-bottom:9px;border-bottom:1px solid rgba(20,20,18,0.14);margin-bottom:11px;">${pg.chapter}</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">${pg.body.map(p=>`<p style="font-family:var(--font-serif);font-size:10.8px;line-height:1.82;text-indent:2em;">${p}</p>`).join("")}</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <button data-act="hw-prev" style="padding:4px 12px;border-radius:999px;border:1px solid rgba(20,20,18,0.22);font-size:9.2px;">‹ 上一页</button>
+            <button data-go="transfer" style="font-size:8.2px;color:#585750;border-bottom:1px solid rgba(20,20,18,0.3);">导入书源 ›</button>
+            <button data-act="hw-next" style="padding:4px 12px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.2px;">下一页 ›</button>
+          </div>
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页 · 极简阅读占位</span><span>‹ › 翻页</span></div>
+      `;
     }
+
     function renderWallpaper() {
-      const opts = [{k:"swiss",n:"瑞士精密斜切时钟",d:"默认商务桌搭 · 超细斜切数字 + 行情与 AI 电话状态"},{k:"kyoto",n:"东方留白纸墨画报",d:"高端礼品风格 · 衬线大时钟 + 农历节气"}];
-      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:12px;font-weight:700;">桌搭壁纸</span><span style="font-size:9px;color:#585750;">零功耗常亮</span></div><div class="ek-body" style="padding-top:12px;padding-bottom:12px;justify-content:space-between;"><div style="display:flex;flex-direction:column;gap:10px;">${opts.map(o=>{const a=state.standbyStyle===o.k;return `<button data-set-wp="${o.k}" style="width:100%;text-align:left;padding:13px;border-radius:12px;border:${a?"1.5px solid #141412":"1px solid rgba(20,20,18,0.18)"};background:${a?"#141412":"#f7f6f1"};color:${a?"#efeee8":"#141412"};"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;"><span>${o.n}</span><span style="font-size:9px;">${a?"使用中 ✓":"选用"}</span></div><div style="font-size:9px;opacity:0.75;margin-top:4px;">${o.d}</div></button>`;}).join("")}</div><button data-go="standby" style="width:100%;padding:9px;border-radius:999px;border:1px solid #141412;font-size:10px;font-weight:600;">立即预览待机画报 ›</button></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+      const isSd = state.wallpaperTab === "shutdown";
+      const standbyOpts = [
+        { k: "swiss", n: "瑞士精密斜切时钟", d: "默认商务桌搭 · 动态时钟 + 录音/翻译按键提示" },
+        { k: "guide", n: "声云按键导览画报", d: "静态预制 · 侧键功能引导 + 官网与应用二维码" },
+        { k: "kyoto", n: "东方留白纸墨画报", d: "高端礼品风格 · 衬线大时钟 + 农历节气" }
+      ];
+      const shutdownOpts = [
+        { k: "guide_zh", n: "声云中文按键引导图", d: "默认关机图 · 6 键物理标尺 + sinicloud / soninote 二维码" },
+        { k: "guide_en", n: "声云英文按键引导图", d: "国际版关机图 · 英文键位标注 + 官网/应用二维码" },
+        { k: "brand_qr", n: "声云极简品牌二维码", d: "纯净纸感声波标 · 扫码跳转官网与获取应用" }
+      ];
+      const list = isSd ? shutdownOpts : standbyOpts;
+      const cur = isSd ? state.shutdownStyle : state.standbyStyle;
+      return statusBarHtml() + `
+        <div style="padding:7px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.14);flex-shrink:0;">
+          <span style="font-size:12px;font-weight:700;">预制壁纸</span>
+          <span style="font-size:8.5px;color:#585750;">待机 & 关机双选</span>
+        </div>
+        <div class="ek-tabs cols-2">
+          <button data-wp-tab="standby" class="ek-tab ${!isSd ? "active" : ""}">待机壁纸</button>
+          <button data-wp-tab="shutdown" class="ek-tab ${isSd ? "active" : ""}">关机壁纸</button>
+        </div>
+        <div class="ek-body" style="padding-top:10px;padding-bottom:10px;justify-content:space-between;">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:8.4px;color:#585750;">前端预制多款供选择，内置按键引导与已验证二维码：</div>
+            ${list.map(o => {
+              const a = cur === o.k;
+              return `<button ${isSd ? `data-set-sd-wp="${o.k}"` : `data-set-wp="${o.k}"`} style="width:100%;text-align:left;padding:10.5px 12px;border-radius:11px;border:${a?"1.5px solid #141412":"1px solid rgba(20,20,18,0.18)"};background:${a?"#141412":"#f7f6f1"};color:${a?"#efeee8":"#141412"};">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;">
+                  <span>${o.n}</span>
+                  <span style="font-size:8.5px;">${a ? "使用中 ✓" : "选用"}</span>
+                </div>
+                <div style="font-size:8.4px;opacity:0.78;margin-top:3px;line-height:1.4;">${o.d}</div>
+              </button>`;
+            }).join("")}
+          </div>
+          <button data-go="${isSd ? "shutdown" : "standby"}" style="width:100%;padding:9px;border-radius:999px;border:1.2px solid #141412;background:#fff;font-size:9.8px;font-weight:700;">立即预览当前${isSd ? "关机" : "待机"}壁纸 ›</button>
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页 · 前端预制 .a2i1</span><span>‹ 返回</span></div>
+      `;
     }
+
     function renderTransfer() {
-      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:12px;font-weight:700;">声云传书</span><span style="font-size:9px;color:#585750;">Wi-Fi 直传</span></div><div class="ek-body" style="padding-top:18px;padding-bottom:14px;align-items:center;justify-content:space-between;text-align:center;"><div><div style="display:flex;justify-content:center;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.14em;">${ICO.emblem(13,"#141412")}SONICLOUD</div><div style="font-size:9.2px;color:#585750;margin-top:6px;">手机扫码推送研报与壁纸</div></div><div>${miniQrSvg(110,1)}</div><div style="width:100%;border-top:1px solid rgba(20,20,18,0.14);padding-top:10px;font-size:9.5px;"><div style="display:flex;justify-content:space-between;"><span style="color:#585750;">局域网地址</span><span class="mono" style="font-weight:600;">http://192.168.4.1</span></div></div></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+      return statusBarHtml() + `
+        <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <span style="font-size:12px;font-weight:700;">文件传输</span>
+          <span style="font-size:8.5px;color:#585750;">U 盘 + 网络传输</span>
+        </div>
+        <div class="ek-body" style="padding-top:12px;padding-bottom:10px;justify-content:space-between;">
+          <div style="padding:11px;border-radius:11px;background:#fff;border:1px solid rgba(20,20,18,0.16);text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px;">
+            <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:9px;">
+              <span style="font-weight:700;">① 网络直传（Wi-Fi 局域网）</span>
+              <span style="font-size:7.8px;color:#585750;">免装 App</span>
+            </div>
+            ${miniQrSvg(96, 1)}
+            <div style="width:100%;display:flex;justify-content:space-between;font-size:8.8px;padding-top:5px;border-top:1px solid rgba(20,20,18,0.12);">
+              <span style="color:#585750;">浏览器地址</span><span class="mono" style="font-weight:600;">http://192.168.4.1</span>
+            </div>
+          </div>
+          <div style="padding:10px 11px;border-radius:10px;background:rgba(20,20,18,0.045);border:1px solid rgba(20,20,18,0.14);display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;">
+              <span style="font-weight:700;">② 本地 U 盘直拷</span>
+              <span style="font-size:7.8px;padding:1px 6px;border-radius:999px;border:1px solid rgba(20,20,18,0.28);">Type-C</span>
+            </div>
+            <div style="font-size:8.4px;color:#585750;line-height:1.45;">数据线连电脑挂载为 U 盘，直接拖入电子书（TXT/EPUB）或自定义 .a2i1 壁纸。</div>
+          </div>
+          <div style="font-size:7.8px;color:#585750;text-align:center;">阅读功能暂复用第三方接口，复杂书架交互后置排期</div>
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>
+      `;
     }
+
     function renderSettings() {
-      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:12px;font-weight:700;">终端设置</span><span class="mono" style="font-size:8.8px;color:#585750;">OS 2.2.0</span></div><div class="ek-body" style="padding-top:4px;padding-bottom:12px;justify-content:space-between;"><div><button data-go="account" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.14);"><div style="text-align:left;"><div style="font-size:11px;font-weight:700;">账号与设备绑定</div><div style="font-size:8.5px;color:#585750;margin-top:2px;">${state.account.bound?`${state.account.name} (${state.account.phone})`:"未绑定 · 去扫码"}</div></div><span style="font-size:9.2px;font-weight:600;">${state.account.bound?"已绑定 ›":"去绑定 ›"}</span></button><button data-go="phone" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.12);"><div style="text-align:left;"><div style="font-size:11px;font-weight:600;">蓝牙通话联动</div><div style="font-size:8.5px;color:#585750;margin-top:2px;">iPhone 16 Pro · 通话音频已开</div></div><span style="font-size:9.2px;font-weight:600;">规则 ›</span></button><button data-act="toggle-light" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.12);"><div style="text-align:left;"><div style="font-size:11px;font-weight:600;">暖光阅读前光</div><div style="font-size:8.5px;color:#585750;margin-top:2px;">暗光环境护眼补光</div></div><span style="padding:2px 9px;border-radius:999px;font-size:9px;border:1px solid #141412;${state.frontlight?"background:#141412;color:#efeee8;":""}">${state.frontlight?"已开启":"关闭"}</span></button><button data-act="toggle-gc-rule" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid rgba(20,20,18,0.12);"><div style="text-align:left;"><div style="font-size:11px;font-weight:600;">残影清刷周期</div><div style="font-size:8.5px;color:#585750;margin-top:2px;">自动 GC16 全刷间隔</div></div><span class="tnum" style="font-size:9.5px;font-weight:600;">每 ${state.gc16Every} 次 ›</span></button></div><button data-act="gc16" style="width:100%;padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">立即执行 GC16 全屏清残影</button></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+      return statusBarHtml() + `
+        <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <span style="font-size:12px;font-weight:700;">终端设置</span>
+          <span class="mono" style="font-size:8.8px;color:#585750;">OS 2.2.0</span>
+        </div>
+        <div class="ek-body" style="padding-top:6px;padding-bottom:12px;justify-content:space-between;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1.2px solid rgba(20,20,18,0.18);gap:8px;">
+              <button data-go="account" style="flex:1;text-align:left;">
+                <div style="font-size:11px;font-weight:700;">账号绑定与解绑</div>
+                <div class="tnum" style="font-size:8.6px;color:#585750;margin-top:2px;">${state.account.bound ? `已绑手机 ${state.account.phone} · ${state.account.name}` : "未绑定 · 微信扫码 H5 验证码登录"}</div>
+              </button>
+              ${state.account.bound ? `
+                <button data-act="quick-unbind" style="padding:3px 10px;border-radius:999px;border:1.2px solid #141412;background:#fff;font-size:8.6px;font-weight:700;flex-shrink:0;">解绑</button>
+              ` : `
+                <button data-act="open-bind-now" style="padding:3px 10px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.6px;font-weight:600;flex-shrink:0;">去绑定</button>
+              `}
+            </div>
+            <button data-go="wallpaper" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10.5px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+              <div style="text-align:left;"><div style="font-size:11px;font-weight:600;">待机与关机壁纸</div><div style="font-size:8.4px;color:#585750;margin-top:2px;">前端预制多款可选 · 含按键引导图</div></div>
+              <span style="font-size:9px;font-weight:600;">选择 ›</span>
+            </button>
+            <button data-act="toggle-light" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10.5px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+              <div style="text-align:left;"><div style="font-size:11px;font-weight:600;">暖光阅读前光</div><div style="font-size:8.4px;color:#585750;margin-top:2px;">暗光环境护眼补光</div></div>
+              <span style="padding:2px 9px;border-radius:999px;font-size:8.8px;border:1px solid #141412;${state.frontlight?"background:#141412;color:#efeee8;":""}">${state.frontlight?"已开启":"关闭"}</span>
+            </button>
+            <button data-act="toggle-gc-rule" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10.5px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+              <div style="text-align:left;"><div style="font-size:11px;font-weight:600;">残影清刷周期</div><div style="font-size:8.4px;color:#585750;margin-top:2px;">自动 GC16 全刷间隔</div></div>
+              <span class="tnum" style="font-size:9.2px;font-weight:600;">每 ${state.gc16Every} 次 ›</span>
+            </button>
+            <div style="padding:10px 0;display:flex;justify-content:space-between;font-size:9.5px;">
+              <span style="color:#585750;">设备序列号</span><span class="mono" style="font-weight:600;">${state.account.sn}</span>
+            </div>
+          </div>
+          <button data-act="gc16" style="width:100%;padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">立即执行 GC16 全屏清残影</button>
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>
+      `;
     }
 
     function renderCurrentScreen() {
@@ -1961,21 +2189,21 @@
       document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === state.viewMode));
 
       const coreScreens = [
-        { k: "home", n: "01", t: "声云首页", s: "2×2 AI 矩阵" },
-        { k: "phone", n: "02", t: "AI 电话", s: "代接 · 代打" },
-        { k: "translate", n: "03", t: "AI 翻译", s: "面对面 · 文本" },
-        { k: "stock", n: "04", t: "高能看股", s: "盯盘 · 信号" },
-        { k: "record", n: "05", t: "声云录音", s: "实时转写" },
-        { k: "chat", n: "06", t: "聊天助手", s: "历史会话" },
-        { k: "standby", n: "07", t: "待机画报", s: "斜切时钟" },
-        { k: "shutdown", n: "08", t: "关机键位", s: "瑞士标尺" }
+        { k: "home", n: "01", t: "声云首页", s: "2×2 AI 矩阵", p: "P1" },
+        { k: "record", n: "02", t: "声云录音", s: "实时转写 · MD", p: "P1" },
+        { k: "chat", n: "03", t: "聊天助手", s: "豆包纯文本", p: "P1" },
+        { k: "translate", n: "04", t: "AI 翻译", s: "面对面 · 文本", p: "P1" },
+        { k: "stock", n: "05", t: "高能看股", s: "扫码待定", p: "待定" },
+        { k: "phone", n: "06", t: "AI 电话", s: "代接 · 代打", p: "后置" },
+        { k: "standby", n: "07", t: "待机壁纸", s: "预制 3 款", p: "P1" },
+        { k: "shutdown", n: "08", t: "关机壁纸", s: "按键引导", p: "P1" }
       ];
       const utilScreens = [
-        { k: "checklist", t: "每日清单" },
-        { k: "reader", t: "纸感阅读" },
-        { k: "wallpaper", t: "桌搭壁纸" },
-        { k: "transfer", t: "声云传书" },
-        { k: "settings", t: "终端设置" }
+        { k: "settings", t: "终端设置 (解绑)" },
+        { k: "wallpaper", t: "预制壁纸 (双选)" },
+        { k: "transfer", t: "U盘/网络传书" },
+        { k: "reader", t: "阅读 (后置)" },
+        { k: "checklist", t: "每日清单" }
       ];
       const canPng = HAS_FW_ASSETS && ["shutdown", "standby"].includes(state.screen);
       const presentOnly = state.viewMode === "present";
@@ -2027,30 +2255,30 @@
 
           ${presentOnly ? "" : `
             <div class="director-panel">
-              <!-- 1. V3.0 NEW KILLER SCENARIOS -->
+              <!-- 1. P1 PRIORITY SCOPE (DEC 15 REVIEW LOCK) -->
               <div class="card">
                 <div class="c-head">
                   <div>
-                    <div class="c-kicker">V3.0 New Features · 首页升级 2×2 矩阵 + 两大 AI 场景一键实演</div>
-                    <div class="c-title">独立发版 /v3/（V1、V2 均已冻结），点下方卡片直接体验 AI 电话与翻译</div>
+                    <div class="c-kicker">P1 Priority Scope · 12/15 评审定稿：录音 / 聊天 / 翻译 / 绑定解绑 / 预制壁纸</div>
+                    <div class="c-title">本期优先交付 4 大核心链路（看股扫码待定，阅读复用第三方后置排期）</div>
                   </div>
                 </div>
                 <div class="v3-grid">
-                  <button data-act="sim-incoming" class="v3-btn ${state.phone.incomingBanner || (state.screen==="phoneLive" && state.phone.activeMode==="inbound") ? "active" : ""}">
-                    <div class="v3-top"><span class="v3-n">1. 模拟来电 → AI 自动代接</span><span class="v3-tag">V3 NEW</span></div>
-                    <div class="v3-d">任意页面顶部弹来电条，15s 倒计时自动代接，静音看对话并可随时「我来接听」人工接管。</div>
+                  <button data-act="jump-bind-flow" class="v3-btn ${["bind","account"].includes(state.screen) ? "active" : ""}">
+                    <div class="v3-top"><span class="v3-n">1. 按需微信扫码绑定 & 解绑</span><span class="v3-tag">P1 必做</span></div>
+                    <div class="v3-d">触达录音/聊天/翻译时触发微信扫码进 H5 输验证码；设置一级页直显手机号与解绑入口。</div>
                   </button>
-                  <button data-go="phoneDial" class="v3-btn ${state.screen==="phoneDial" || (state.screen==="phoneLive" && state.phone.activeMode==="outbound") ? "active" : ""}">
-                    <div class="v3-top"><span class="v3-n">2. AI 帮我打电话（外呼代打）</span><span class="v3-tag">V3 NEW</span></div>
-                    <div class="v3-d">选订餐厅 / 查快递 / 通知改期，蓝牙联动手机拨出并汇报结果，一键转每日清单待办。</div>
+                  <button data-go="chat" class="v3-btn ${["chat","chatList"].includes(state.screen) ? "active" : ""}">
+                    <div class="v3-top"><span class="v3-n">2. 聊天助手（按住转文本）</span><span class="v3-tag">P1 必做</span></div>
+                    <div class="v3-d">按住右上键说话转文本，默认豆包大模型（后台可配），仅返纯文本不播报，支持新建与多轮。</div>
                   </button>
-                  <button data-act="jump-tr-flip" class="v3-btn ${state.screen==="translate" && state.translate.tab==="dialog" && state.translate.faceFlip ? "active" : ""}">
-                    <div class="v3-top"><span class="v3-n">3. 双向翻译 · 面对面 180° 翻转</span><span class="v3-tag">V3 NEW</span></div>
-                    <div class="v3-d">放桌面两人中间：上半屏倒置给外宾看英文，下半屏正显中文；双物理键免切语种。</div>
+                  <button data-act="jump-wp-shutdown" class="v3-btn ${["wallpaper","standby","shutdown"].includes(state.screen) ? "active" : ""}">
+                    <div class="v3-top"><span class="v3-n">3. 预制壁纸（待机 + 关机）</span><span class="v3-tag">P1 必做</span></div>
+                    <div class="v3-d">待机与关机壁纸均前端预制可选，内置物理按键引导与已验证官网/应用二维码。</div>
                   </button>
-                  <button data-act="jump-tr-text" class="v3-btn ${state.screen==="translate" && state.translate.tab==="text" ? "active" : ""}">
-                    <div class="v3-top"><span class="v3-n">4. 文本翻译（一步语音直译）</span><span class="v3-tag">V3 NEW</span></div>
-                    <div class="v3-d">干掉繁琐半屏键盘两步操作：按右上橙键说完一步出译文 + 朗读，一键存为备忘。</div>
+                  <button data-act="jump-tr-flip" class="v3-btn ${state.screen==="translate" ? "active" : ""}">
+                    <div class="v3-top"><span class="v3-n">4. 声云翻译（面对面 + 文本）</span><span class="v3-tag">P1 必做</span></div>
+                    <div class="v3-d">支持 180° 面对面桌面翻转、双物理键免切语种与一步文本语音直译，对话可存双语纪要。</div>
                   </button>
                 </div>
                 <div class="state-bar" style="margin-bottom:6px;">
@@ -2063,12 +2291,12 @@
                   </div>
                 </div>
                 <div class="state-bar">
-                  <span>快速复核 V2 流程：</span>
+                  <span>快捷验机入口：</span>
                   <div class="chip-row">
-                    <button data-act="jump-bind-flow" class="chip">首次扫码绑定</button>
                     <button data-act="jump-live-transcript" class="chip">录音实时转写</button>
-                    <button data-act="jump-chat-history" class="chip">聊天历史列表</button>
+                    <button data-act="quick-unbind" class="chip">设置页解绑</button>
                     <button data-act="toggle-bind-state" class="chip">${state.account.bound ? "切未绑定态" : "设为已绑定"}</button>
+                    <button data-act="sim-incoming" class="chip">AI电话(后置)</button>
                   </div>
                 </div>
               </div>
@@ -2077,15 +2305,15 @@
               <div class="card">
                 <div class="c-head">
                   <div>
-                    <div class="c-kicker">All 13 Screens · 全机五合一 AI 终端走查</div>
-                    <div class="c-title">点击切换任意核心功能或底部 5 项工具（已升级 1 宽卡 + 2×2 矩阵首页）</div>
+                    <div class="c-kicker">All Screens & Roadmap · 全机页面与 P1 / 后置排期标识</div>
+                    <div class="c-title">点击切换任意核心页面或工具页（已按 12/15 评审标注优先级）</div>
                   </div>
                   ${canPng ? `<button data-act="toggle-png" class="chip ${state.realPng ? "dark" : ""}">${state.realPng ? "真机 PNG：开" : "查看真机 PNG"}</button>` : ""}
                 </div>
                 <div class="scr-grid">
                   ${coreScreens.map(sc => `
                     <button data-go="${sc.k}" class="scr-btn ${state.screen === sc.k || (sc.k==="phone" && ["phoneLive","phoneDial","phoneDetail"].includes(state.screen)) || (sc.k==="chat" && state.screen==="chatList") ? "active" : ""}">
-                      <div class="scr-head"><span class="scr-num">${sc.n}</span></div>
+                      <div class="scr-head"><span class="scr-num">${sc.n}</span><span class="mono" style="font-size:9px;padding:1px 5px;border-radius:4px;${sc.p==="P1"?"background:rgba(223,91,41,0.12);color:#c24416;font-weight:700;":"background:rgba(22,22,20,0.06);color:#827e75;"}">${sc.p}</span></div>
                       <div class="scr-n">${sc.t}</div>
                       <div class="scr-s">${sc.s}</div>
                     </button>
@@ -2103,18 +2331,18 @@
               <div class="card">
                 <div class="c-head">
                   <div>
-                    <div class="c-kicker">Live Voice Input & UX Design Spec · 实时语音指令与方案设计要点</div>
-                    <div class="c-title">输入指令直达任意场景（如「翻译一下…」「帮我打给顺丰」「随缘科技涨停」）</div>
+                    <div class="c-kicker">Live Voice Input & 12/15 Review Spec · 语音指令与评审定稿口径</div>
+                    <div class="c-title">输入指令直达任意场景（如「翻译：下午三点开会」「总结今天会议要点」）</div>
                   </div>
                 </div>
                 <div class="ask-row">
-                  <input id="liveAskInput" class="ask-input" value="${state.askInput.replace(/"/g, "&quot;")}" placeholder="试试：「翻译：下午三点开会」「帮我打电话订今晚餐厅」「随缘科技为什么涨停？」"/>
+                  <input id="liveAskInput" class="ask-input" value="${state.askInput.replace(/"/g, "&quot;")}" placeholder="试试：「翻译：下午三点开会」「帮我提炼会议要点」「随缘科技为什么涨停？」"/>
                   <button data-act="submit-ask" class="ask-btn">发送</button>
                 </div>
                 <div class="spec-list">
-                  <div class="spec-item"><span class="spec-idx">01</span><div><b>AI 电话蓝牙免提架构：</b>零 SIM 卡成本，配对手机蓝牙通话音频即可自动代接/外呼，中途「我来接听」无缝安全移交手机听筒。</div></div>
-                  <div class="spec-item"><span class="spec-idx">02</span><div><b>双物理键翻译对话：</b>右上橙键说中文、右下 › 键对方说外语，支持 180° 面对面桌面翻转分屏，对话一键转存 SoniNote 双语纪要。</div></div>
-                  <div class="spec-item"><span class="spec-idx">03</span><div><b>五合一高转化首页：</b>高能看股宽卡 + 2×2 四大 AI 矩阵（录音/聊天/AI电话/AI翻译）一屏直达，原厂 5 项底栏工具完整保留。</div></div>
+                  <div class="spec-item"><span class="spec-idx">01</span><div><b>用户体系闭环：</b>仅在触达录音/聊天/翻译时按需弹扫码；微信扫码进 H5 输手机号验证码绑定；设置一级页显示手机号与解绑入口。</div></div>
+                  <div class="spec-item"><span class="spec-idx">02</span><div><b>语音助手 & 预制壁纸：</b>按住说话转文本，默认豆包大模型（后台可配）仅返纯文本不播报；待机与关机壁纸前端预制可选，含按键引导与已验证二维码。</div></div>
+                  <div class="spec-item"><span class="spec-idx">03</span><div><b>排期边界：</b>本期优先交付录音、聊天、翻译、用户体系与预制壁纸；阅读复用第三方接口（支持 U 盘/网络传书）后置排期，看股扫码登录方案由后台另行评估。</div></div>
                 </div>
               </div>
             </div>
@@ -2513,7 +2741,9 @@
         return;
       }
       if (el.dataset.toggleTodo) { const t = state.todos.find(x => x.id === Number(el.dataset.toggleTodo)); if (t) t.done = !t.done; render(true); return; }
-      if (el.dataset.setWp) { state.standbyStyle = el.dataset.setWp; render(true); return; }
+      if (el.dataset.wpTab) { state.wallpaperTab = el.dataset.wpTab; render(true); return; }
+      if (el.dataset.setWp) { state.standbyStyle = el.dataset.setWp; render(true); showToast("已切换待机预制壁纸"); return; }
+      if (el.dataset.setSdWp) { state.shutdownStyle = el.dataset.setSdWp; render(true); showToast("已切换关机预制壁纸"); return; }
 
       const act = el.dataset.act;
       if (!act) return;
@@ -2592,6 +2822,8 @@
       else if (act === "sim-scan-bind") simScanBind();
       else if (act === "guest-skip") { state.account.guestSkipped = true; state.screen = state.account.pendingApp || "record"; render(true); }
       else if (act === "open-bind-now") { state.account.pendingApp = "account"; state.screen = "bind"; render(true); }
+      else if (act === "quick-unbind") { state.account.bound = true; state.confirmUnbind = true; state.screen = "account"; render(true); }
+      else if (act === "jump-wp-shutdown") { state.wallpaperTab = "shutdown"; state.screen = "wallpaper"; render(true); }
       else if (act === "ask-unbind") { state.confirmUnbind = true; render(true); }
       else if (act === "cancel-unbind") { state.confirmUnbind = false; render(true); }
       else if (act === "do-unbind") { state.account.bound = false; state.confirmUnbind = false; render(true, true); }
@@ -2652,6 +2884,12 @@
       state.screen = "record"; state.recDetailId = 3; state.recShowMdRaw = false;
     } else if (qs === "recMdRaw") {
       state.screen = "record"; state.recDetailId = 1; state.recShowMdRaw = true;
+    } else if (qs === "wpShutdown") {
+      state.screen = "wallpaper"; state.wallpaperTab = "shutdown";
+    } else if (qs === "settingsUnbind") {
+      state.screen = "settings"; state.account.bound = true;
+    } else if (qs === "bindH5") {
+      state.screen = "bind"; state.account.bound = false; state.account.pendingApp = "translate";
     } else if (["shutdown","standby","home","bind","account","stock","chat","chatList","record","phone","phoneDial","phoneDetail","translate","checklist","reader","wallpaper","transfer","settings"].includes(qs)) {
       state.screen = qs;
     }
