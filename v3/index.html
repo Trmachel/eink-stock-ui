@@ -603,7 +603,7 @@
         chapter: "01 · 为什么是五合一类纸 AI 终端",
         body: [
           "当高频信息流不断侵占主屏注意力，职场与金融人群需要一块「静谧、零蓝光、随时可读」的第二桌面终端。",
-          "声云 4.7 寸 AI 墨水屏将看股、SoniNote 录音、AI 电话助理、面对面翻译与问答助手融为一体，不掏手机即可处理 80% 职场高频微任务。",
+          "声云 4.7 寸 AI 墨水屏将看股、声云录音、AI 电话助理、面对面翻译与问答助手融为一体，不掏手机即可处理 80% 职场高频微任务。",
           "瑞士极简排版与物理实体键直觉，让 AI 硬件真正成为长久陪伴的效率仪器。"
         ]
       },
@@ -634,6 +634,20 @@
       wallpaperTab: "standby",
       frontlight: false,
       networkOffline: false,
+      quickPanel: false,
+      wifi: {
+        enabled: true,
+        connectedSsid: "Sonicloud-Office",
+        ip: "192.168.1.108",
+        pwdTargetSsid: null,
+        pwdValue: "88886666",
+        networks: [
+          { ssid: "Sonicloud-Office", band: "2.4GHz", rssi: 3, saved: true, secured: true },
+          { ssid: "MeetingRoom-2.4G", band: "2.4GHz", rssi: 3, saved: true, secured: true },
+          { ssid: "Sonicloud-Guest", band: "2.4GHz", rssi: 2, saved: false, secured: false },
+          { ssid: "iPhone-Hotspot", band: "2.4GHz", rssi: 2, saved: false, secured: true }
+        ]
+      },
       gc16Every: 8,
       duCount: 0,
       volume: 70,
@@ -700,7 +714,7 @@
         ]
       },
 
-      // V3 NEW: Sonicloud Translate (Face-to-Face Bidirectional + Text)
+      // V3 NEW: Sonicloud Translate (Face-to-Face Bidirectional + Text + Bilingual Memos)
       translate: {
         tab: "dialog",         // dialog | text
         langIdx: 0,            // 0=en, 1=ja, 2=ko
@@ -708,6 +722,9 @@
         faceFlip: false,       // 180° rotated top pane for person sitting across desk!
         listeningSide: null,   // null | "me" | "other"
         showSoftKb: false,
+        showMemoList: false,
+        memoDetailId: null,
+        savedMemoModalId: null,
         meTurnCursor: 0,
         otherTurnCursor: 0,
         textSrc: "杭州有哪些热门的旅游景点？",
@@ -716,6 +733,18 @@
         dialogTurns: [
           { side: "me", srcLang: "中文", dstLang: "English", src: "您好，欢迎体验声云 4.7 寸 AI 墨水屏。", dst: "Hello, welcome to try the 4.7-inch Sonicloud AI E-Ink." },
           { side: "other", srcLang: "English", dstLang: "中文", src: "The paper-like screen is super clean! Can it translate offline or save notes?", dst: "这块类纸屏非常清晰！它支持保存翻译成双语纪要吗？" }
+        ],
+        memos: [
+          {
+            id: 301,
+            title: "中英面对面双语沟通纪要",
+            langPair: "中文 ⇄ English",
+            time: "今天 15:20",
+            turns: [
+              { side: "me", srcLang: "中文", dstLang: "English", src: "您好，欢迎体验声云 4.7 寸 AI 墨水屏。", dst: "Hello, welcome to try the 4.7-inch Sonicloud AI E-Ink." },
+              { side: "other", srcLang: "English", dstLang: "中文", src: "The paper-like screen is super clean! Can it translate offline or save notes?", dst: "这块类纸屏非常清晰！它支持保存翻译成双语纪要吗？" }
+            ]
+          }
         ]
       },
 
@@ -738,17 +767,18 @@
         { code: "603986", tag: "观察" }
       ],
 
-      // Chat Assistant + Multi-Session History (V2 preserved)
+      // Chat Assistant + Multi-Session History (V2 preserved + full multi-turn flip)
       chatRole: "通用",
       chatListening: false,
       chatListPage: 0,
       activeChatId: 101,
-      chatTurnIdx: 0,
+      chatTurnIdx: 1,
       chatSessions: [
         {
-          id: 101, role: "通用", title: "声云 AI 墨水屏五大核心卖点", time: "今天 16:29",
+          id: 101, role: "通用", title: "声云 AI 墨水屏核心卖点", time: "今天 16:29",
           turns: [
-            { q: "总结声云 AI 墨水屏作为全能商务副屏的卖点", a: ["1. 五合一高频刚需：看股 + SoniNote 录音 + AI 电话代接 + 面对面翻译 + AI 问答；", "2. 16 级灰阶类纸零蓝光，静态零功耗续航按周计；", "3. 物理键一按即问，工作会议零打扰。"] }
+            { q: "总结声云 AI 墨水屏作为全能商务副屏的卖点", a: ["1. 五合一高频刚需：声云录音 + 豆包纯文本聊天 + 面对面翻译 + 看股 + 蓝牙 AI 电话；", "2. 16 级灰阶类纸零蓝光，静态零功耗续航按周计；", "3. 物理键一按即问，工作会议零打扰。"] },
+            { q: "帮我提炼成 3 条对外汇报的简短金句", a: ["1. 纸感无蓝光，桌面第二屏随时可读；", "2. 按住橙键开口即达，录音翻译零打扰；", "3. 独立云端同步，按周续航出差无忧。"] }
           ]
         },
         {
@@ -760,12 +790,12 @@
         {
           id: 103, role: "英语", title: "用英语简洁介绍声云墨水屏", time: "昨天 18:40",
           turns: [
-            { q: "用英语简洁介绍声云 AI 墨水屏", a: ["Sonicloud 4.7\" AI E-Ink combines market tracking, SoniNote transcription, AI call handling, and face-to-face translation in one distraction-free paper terminal."] }
+            { q: "用英语简洁介绍声云 AI 墨水屏", a: ["Sonicloud 4.7\" AI E-Ink combines market tracking, real-time transcription, AI call handling, and face-to-face translation in one distraction-free paper terminal."] }
           ]
         }
       ],
 
-      // SoniNote Recorder + Live Sentence Transcription + 3-Scene Markdown Detail (V3.1)
+      // Sonicloud Recorder + Live Sentence Transcription + 3-Scene Markdown Detail
       recMode: "会议纪要",
       recView: "timer",
       recShowMdRaw: false,
@@ -784,12 +814,12 @@
             "",
             "## 关键决议",
             "- **首批交付**：下周五前锁定瘦身固件与 200 台样机报价",
-            "- **详情联调**：统一采用 SoniNote 安全 Markdown 子集下发",
+            "- **详情联调**：统一采用声云云端安全 Markdown 子集下发",
             "",
             "## 行动待办",
             "- [ ] **方涛**：补齐 3 场景详情页原型并同步规范（今日）",
             "- [ ] **大海**：核查裁剪阅读/壁纸后的 5MB ROM 余量（本周）",
-            "- [x] **朱工**：确认 SoniNote 详情接口返回 Markdown 格式"
+            "- [x] **朱工**：确认录音详情接口返回 Markdown 格式"
           ].join("\n")
         },
         {
@@ -829,9 +859,21 @@
         { id: 3, text: "今晚 19:00 松鹤楼「竹韵」4 人包间", done: false },
         { id: 4, text: "评审 V3 原型：AI 电话与面对面翻译", done: false }
       ],
+      todoPage: 0,
+      todoVoiceStage: "idle", // idle | listening | confirm
+      todoDraftText: "",
+      todoSampleCursor: 0,
+      todoVoiceTimer: null,
       bookPage: 0,
       askInput: ""
     };
+
+    const TODO_VOICE_SAMPLES = [
+      "明天上午十点跟进 200 台样机测试反馈",
+      "下午三点把 V3 操作手册发给产品与测试群",
+      "周五前核对首批墨水屏外壳丝印细节",
+      "下周一安排渠道客户现场样机演示"
+    ];
 
     const ICO = {
       emblem: (s=14, c="currentColor") => `<svg width="${s}" height="${s}" viewBox="0 0 24 22" fill="none"><rect x="2" y="7" width="2.5" height="8" rx="1.25" fill="${c}"/><rect x="6.5" y="4" width="2.5" height="14" rx="1.25" fill="${c}"/><rect x="11" y="1" width="2.5" height="20" rx="1.25" fill="${c}"/><rect x="15.5" y="4.5" width="2.5" height="13" rx="1.25" fill="${c}"/><rect x="20" y="8" width="2.5" height="6" rx="1.25" fill="${c}"/></svg>`,
@@ -937,11 +979,127 @@
     }
 
     function statusBarHtml() {
+      const wifiLabel = !state.wifi.enabled ? "Wi-Fi 关" : (state.networkOffline || !state.wifi.connectedSsid ? "离线" : state.wifi.connectedSsid);
       return `
-        <div class="ek-status">
-          <span style="display:flex;align-items:center;gap:5px;font-weight:600;color:#141412;">${state.networkOffline ? ICO.wifiOff : ICO.wifi}${state.phone.btConnected ? ICO.bt : ""}<span>${state.networkOffline ? "离线" : "Sonicloud"}</span></span>
+        <button data-act="toggle-quick-panel" title="轻点状态栏呼出快捷控制栏（Wi-Fi / 前光）" class="ek-status" style="width:100%;">
+          <span style="display:flex;align-items:center;gap:5px;font-weight:600;color:#141412;max-width:44%;overflow:hidden;">${(state.networkOffline || !state.wifi.enabled || !state.wifi.connectedSsid) ? ICO.wifiOff : ICO.wifi}${state.phone.btConnected ? ICO.bt : ""}<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${wifiLabel}</span></span>
           <span class="tnum" style="font-weight:600;color:#141412;">16:29</span>
           <span class="tnum" style="display:flex;align-items:center;gap:4px;">${state.frontlight ? "☀ " : ""}95%${ICO.bat}</span>
+        </button>
+      `;
+    }
+
+    function quickPanelHtml() {
+      if (!state.quickPanel) return "";
+      const connected = state.wifi.enabled && !state.networkOffline && state.wifi.connectedSsid;
+      return `
+        <div class="ek-modal-backdrop" data-backdrop-cancel="1" style="align-items:flex-start;padding:24px 10px 10px;">
+          <div class="ek-modal-card" style="padding:11px 12px;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.14);padding-bottom:6px;">
+              <span style="font-size:10px;font-weight:700;">快捷控制栏</span>
+              <button data-act="close-quick-panel" style="font-size:8.6px;color:#585750;font-weight:600;">收起 ✕</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button data-act="wifi-toggle" style="padding:8px 9px;border-radius:8px;text-align:left;border:1.2px solid #141412;${state.wifi.enabled ? "background:#141412;color:#efeee8;" : "background:#fff;color:#141412;"}">
+                <div style="font-size:9.5px;font-weight:700;">Wi-Fi ${state.wifi.enabled ? "已开启" : "已关闭"}</div>
+                <div style="font-size:7.6px;opacity:0.75;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${connected ? state.wifi.connectedSsid : "点击开启联网"}</div>
+              </button>
+              <button data-act="toggle-light" style="padding:8px 9px;border-radius:8px;text-align:left;border:1.2px solid #141412;${state.frontlight ? "background:#141412;color:#efeee8;" : "background:#fff;color:#141412;"}">
+                <div style="font-size:9.5px;font-weight:700;">护眼前光 ${state.frontlight ? "已开" : "已关"}</div>
+                <div style="font-size:7.6px;opacity:0.75;margin-top:2px;">冷暖双色温补光</div>
+              </button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button data-act="open-wifi-from-quick" style="padding:6.5px;border-radius:7px;border:1px solid rgba(20,20,18,0.28);background:#fff;font-size:8.6px;font-weight:600;">进入 Wi-Fi 设置 ›</button>
+              <button data-act="gc16" style="padding:6.5px;border-radius:7px;border:1px solid rgba(20,20,18,0.28);background:#fff;font-size:8.6px;font-weight:600;">立即全刷清残影</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function wifiPwdModalHtml() {
+      if (!state.wifi.pwdTargetSsid || state.screen !== "wifi") return "";
+      const ssid = state.wifi.pwdTargetSsid;
+      return `
+        <div class="ek-modal-backdrop" data-backdrop-cancel="1">
+          <div class="ek-modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);padding-bottom:6px;">
+              <span style="font-size:10.5px;font-weight:700;">连接 2.4GHz Wi-Fi</span>
+              <span class="mono" style="font-size:7.6px;color:#585750;">WPA2</span>
+            </div>
+            <div style="font-size:9.8px;font-weight:700;color:#141412;">${ssid}</div>
+            <input id="wifiPwdInput" type="text" value="${state.wifi.pwdValue.replace(/"/g, "&quot;")}" placeholder="请输入 Wi-Fi 密码（8-63 位）" style="width:100%;padding:7px 9px;border-radius:7px;border:1.2px solid #141412;background:#fff;font-size:9.5px;outline:none;"/>
+            <div style="font-size:7.6px;color:#585750;">连接成功后自动保存至本机（最多记住 10 个网络）</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button data-act="wifi-pwd-cancel" style="padding:7px;border-radius:999px;border:1px solid rgba(20,20,18,0.3);background:#fff;font-size:9.2px;font-weight:600;">取消</button>
+              <button data-act="wifi-pwd-confirm" style="padding:7px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.2px;font-weight:700;">立即连接</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function trSavedModalHtml() {
+      if (!state.translate.savedMemoModalId || state.screen !== "translate") return "";
+      const m = state.translate.memos.find(x => x.id === state.translate.savedMemoModalId);
+      if (!m) return "";
+      return `
+        <div class="ek-modal-backdrop" data-backdrop-cancel="1">
+          <div class="ek-modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);padding-bottom:6px;">
+              <span style="font-size:10.5px;font-weight:700;">双语纪要已保存</span>
+              <span style="font-size:7.6px;padding:1px 6px;border-radius:999px;background:#141412;color:#efeee8;font-weight:600;">翻译纪要</span>
+            </div>
+            <div style="padding:7px 8px;border-radius:7px;background:rgba(20,20,18,0.05);border:1px solid rgba(20,20,18,0.14);">
+              <div style="font-size:10px;font-weight:700;color:#141412;">${m.title}</div>
+              <div style="font-size:8px;color:#585750;margin-top:2px;">${m.langPair} · 已归档 ${m.turns.length} 轮真实双语内容</div>
+            </div>
+            <div style="font-size:8.4px;line-height:1.5;color:#585750;">已保存在「声云翻译 → 纪要」中，不会中断当前翻译对话。</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button data-act="tr-saved-continue" style="padding:7px;border-radius:999px;border:1px solid rgba(20,20,18,0.3);background:#fff;font-size:9.2px;font-weight:600;">继续翻译</button>
+              <button data-act="tr-saved-view" style="padding:7px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.2px;font-weight:700;">查看纪要 ›</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function todoVoiceModalHtml() {
+      if (state.todoVoiceStage === "idle" || state.screen !== "checklist") return "";
+      if (state.todoVoiceStage === "listening") {
+        return `
+          <div class="ek-modal-backdrop" data-backdrop-cancel="1">
+            <div class="ek-modal-card" style="text-align:center;align-items:center;">
+              <div style="width:100%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.14);padding-bottom:6px;">
+                <span style="font-size:10px;font-weight:700;">语音速记新待办</span>
+                <span class="mono" style="font-size:7.6px;color:#585750;">● REC</span>
+              </div>
+              <div style="padding:6px 0;">${dotRippleSvg(54)}</div>
+              <div style="font-size:11px;font-weight:700;">正在聆听待办内容…</div>
+              <div style="font-size:8.2px;color:#585750;">直接说出事项和时间，例如“明天十点开评审会”</div>
+              <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px;">
+                <button data-act="todo-voice-cancel" style="padding:7px;border-radius:999px;border:1px solid rgba(20,20,18,0.3);background:#fff;font-size:9.2px;font-weight:600;">取消</button>
+                <button data-act="todo-voice-finish" style="padding:7px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.2px;font-weight:700;">说完 · 识别</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="ek-modal-backdrop" data-backdrop-cancel="1">
+          <div class="ek-modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);padding-bottom:6px;">
+              <span style="font-size:10.5px;font-weight:700;">确认语音识别待办</span>
+              <button data-act="todo-voice-next-sample" style="font-size:8px;font-weight:600;color:#141412;border-bottom:1px solid rgba(20,20,18,0.35);">换一句识别</button>
+            </div>
+            <input id="todoDraftInput" type="text" value="${state.todoDraftText.replace(/"/g, "&quot;")}" placeholder="可微调识别出的待办文字" style="width:100%;padding:7.5px 9px;border-radius:7px;border:1.2px solid #141412;background:#fff;font-size:9.4px;outline:none;"/>
+            <div style="font-size:7.6px;color:#585750;">确认无误后加入「每日清单」，支持再次重录或微调文字</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button data-act="todo-voice-cancel" style="padding:7px;border-radius:999px;border:1px solid rgba(20,20,18,0.3);background:#fff;font-size:9.2px;font-weight:600;">取消</button>
+              <button data-act="todo-voice-confirm" style="padding:7px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.2px;font-weight:700;">确认添加</button>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -959,12 +1117,12 @@
             </div>
             <div style="padding:7px 8px;border-radius:7px;background:rgba(20,20,18,0.05);border:1px solid rgba(20,20,18,0.14);">
               <div style="font-size:10px;font-weight:700;color:#141412;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div>
-              <div style="font-size:8px;color:#585750;margin-top:2px;">${r.scene || "会议纪要"} · ${r.dur} · ${r.synced ? "已同步 SoniNote" : "本地未同步"}</div>
+              <div style="font-size:8px;color:#585750;margin-top:2px;">${r.scene || "会议纪要"} · ${r.dur} · ${r.synced ? "已同步云端" : "本地未同步"}</div>
             </div>
             <div style="font-size:8.6px;line-height:1.5;color:#141412;border-left:2px solid #141412;padding-left:8px;">
               ${r.synced
-                ? "确认删除后，将<b>同步删除本机录音文件及 SoniNote 云端记录</b>，删除后无法恢复。"
-                : "<b>注意：本条尚未同步至 SoniNote 云端</b>，删除后本地录音将永久丢失，无法找回。"}
+                ? "确认删除后，将<b>同步删除本机录音文件及声云云端记录</b>，删除后无法恢复。"
+                : "<b>注意：本条尚未同步至声云云端</b>，删除后本地录音将永久丢失，无法找回。"}
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-top:2px;">
               <button data-act="rec-del-cancel" style="padding:7px;border-radius:999px;border:1px solid rgba(20,20,18,0.3);background:#fff;font-size:9.2px;font-weight:600;">取消</button>
@@ -1056,10 +1214,10 @@
             </button>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-              <!-- 1. SoniNote Record (Black Anchor) -->
+              <!-- 1. Sonicloud Record (Black Anchor) -->
               <button data-go="record" style="text-align:left;padding:10px 11px;border-radius:11px;background:#141412;color:#efeee8;height:88px;display:flex;flex-direction:column;justify-content:space-between;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  ${ICO.mic("#efeee8")}<span style="font-size:7.6px;letter-spacing:0.08em;opacity:0.75;">SONINOTE</span>
+                  ${ICO.mic("#efeee8")}<span style="font-size:7.6px;letter-spacing:0.08em;opacity:0.75;">AI 录音</span>
                 </div>
                 <div>
                   <div style="font-size:12px;font-weight:650;">声云录音</div>
@@ -1336,12 +1494,72 @@
       `;
     }
 
-    /* ==================== V3 NEW FEATURE 2: SONICLOUD TRANSLATE (FACE-TO-FACE + TEXT) ==================== */
+    /* ==================== V3 NEW FEATURE 2: SONICLOUD TRANSLATE (FACE-TO-FACE + TEXT + IN-APP BILINGUAL MEMOS) ==================== */
     function renderTranslate() {
       const tr = state.translate;
       const lp = LANG_PACKS[tr.langIdx];
       const leftL = tr.swapped ? lp.label : "中文";
       const rightL = tr.swapped ? "中文" : lp.label;
+
+      // In-app Bilingual Memo Detail View (stays cleanly inside Translate!)
+      if (tr.memoDetailId) {
+        const m = tr.memos.find(x => x.id === tr.memoDetailId) || tr.memos[0];
+        return statusBarHtml() + `
+          <div style="padding:8px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+            <button data-act="tr-back-memos" style="font-size:10px;font-weight:600;">‹ 翻译纪要</button>
+            <span style="font-size:10.5px;font-weight:700;">双语纪要详情</span>
+            <span class="tnum" style="font-size:8.2px;color:#585750;">${m.turns.length} 轮</span>
+          </div>
+          <div class="ek-body" style="padding-top:9px;padding-bottom:9px;justify-content:space-between;">
+            <div style="display:flex;flex-direction:column;gap:7px;overflow:hidden;">
+              <div>
+                <div style="font-size:12px;font-weight:700;">${m.title}</div>
+                <div style="font-size:8px;color:#585750;margin-top:2px;">${m.langPair} · ${m.time} · 已保存在声云翻译纪要</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                ${m.turns.slice(0, 4).map((t, i) => `
+                  <div style="padding:7px 9px;border-radius:8px;background:${t.side==="me"?"rgba(20,20,18,0.06)":"#fff"};border:1px solid rgba(20,20,18,0.14);">
+                    <div style="font-size:7.4px;color:#585750;margin-bottom:2px;">${t.srcLang} → ${t.dstLang}</div>
+                    <div style="font-size:8.8px;color:#585750;line-height:1.4;">${t.src}</div>
+                    <div style="font-size:9.6px;font-weight:650;color:#141412;line-height:1.45;margin-top:2px;">${t.dst}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <button data-act="tr-close-memos" style="width:100%;padding:8.5px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">返回继续翻译 ›</button>
+          </div>
+          <div class="ek-foot"><span>● 菜单:首页 · 声云翻译</span><span>‹ 返回</span></div>
+        `;
+      }
+
+      // In-app Bilingual Memo List View
+      if (tr.showMemoList) {
+        return statusBarHtml() + `
+          <div style="padding:8px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+            <button data-act="tr-close-memos" style="font-size:10px;font-weight:600;">‹ 返回翻译</button>
+            <span style="font-size:11px;font-weight:700;">双语纪要 · ${tr.memos.length}</span>
+            <span style="width:28px;"></span>
+          </div>
+          <div class="ek-body" style="padding-top:6px;padding-bottom:8px;justify-content:space-between;">
+            <div style="flex:1;display:flex;flex-direction:column;">
+              ${tr.memos.slice(0, 5).map((m, i) => `
+                <button data-tr-open-memo="${m.id}" style="width:100%;text-align:left;padding:10px 2px;${i>0?"border-top:1px solid rgba(20,20,18,0.12);":""}display:flex;flex-direction:column;gap:3px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:10.8px;font-weight:650;">${m.title}</span>
+                    <span class="tnum" style="font-size:8px;color:#585750;">${m.time}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:8.3px;color:#585750;">
+                    <span>${m.langPair} · ${m.turns.length} 条记录</span>
+                    <span>查看详情 ›</span>
+                  </div>
+                </button>
+              `).join("")}
+            </div>
+            <div style="font-size:8px;color:#585750;text-align:center;padding-top:6px;border-top:1px solid rgba(20,20,18,0.12);">双语纪要独立保存在「声云翻译」中，随时回看</div>
+          </div>
+          <div class="ek-foot"><span>● 菜单:首页 · 翻译纪要</span><span>‹ 返回</span></div>
+        `;
+      }
 
       const tabs = `<div class="ek-tabs cols-2">
         <button data-tr-tab="dialog" class="ek-tab ${tr.tab==="dialog"?"active":""}">双向对话</button>
@@ -1468,14 +1686,14 @@
       return statusBarHtml() + `
         <div style="padding:7px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.14);flex-shrink:0;">
           <span style="font-size:12px;font-weight:700;">声云翻译</span>
-          <span style="font-size:8.5px;color:#585750;">语音一步直译</span>
+          <button data-act="tr-open-memos" style="display:inline-flex;align-items:center;gap:4px;font-size:8.8px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid rgba(20,20,18,0.28);background:#fff;">${ICO.hist}<span>纪要 (${tr.memos.length})</span></button>
         </div>
       ` + tabs + langBar + `<div class="ek-body">${inner}</div><div class="ek-foot"><span>● 菜单:首页 · 右上键:说中文</span><span>› 键:对方说外语</span></div>`;
     }
 
     /* ==================== PRESERVED V2 SCREENS (BIND / ACCOUNT / STOCK / CHAT / RECORD / UTILITIES) ==================== */
     function renderBind() {
-      const targetName = state.account.pendingApp === "chat" ? "声云聊天助手" : (state.account.pendingApp === "translate" ? "声云翻译" : "声云录音 · SoniNote");
+      const targetName = state.account.pendingApp === "chat" ? "声云聊天助手" : (state.account.pendingApp === "translate" ? "声云翻译" : "声云录音");
       return statusBarHtml() + `
         <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
           <button data-go="home" style="font-size:10.5px;font-weight:600;">‹ 返回</button>
@@ -1580,7 +1798,7 @@
             </div>
             <div style="width:100%;border-top:1px solid rgba(20,20,18,0.16);padding-top:14px;display:flex;justify-content:center;gap:22px;">
               <div style="display:flex;flex-direction:column;align-items:center;">${miniQrSvg(58,1)}<div style="font-size:8.5px;font-weight:600;margin-top:5px;">声云官网</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div>
-              <div style="display:flex;flex-direction:column;align-items:center;">${miniQrSvg(58,2)}<div style="font-size:8.5px;font-weight:600;margin-top:5px;">获取 SoniNote</div><div style="font-size:7px;color:#585750;">soninote.com</div></div>
+              <div style="display:flex;flex-direction:column;align-items:center;">${miniQrSvg(58,2)}<div style="font-size:8.5px;font-weight:600;margin-top:5px;">使用指南</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div>
             </div>
             <div style="font-size:8px;color:#585750;">长按右侧电源键开机 · 关机壁纸可在「壁纸」页切换</div>
           </div>
@@ -1610,7 +1828,7 @@
             <div style="margin:24px 0 26px;padding-left:14px;">${dotRippleSvg(96)}</div>
             <div style="display:flex;gap:12px;">
               <div>${miniQrSvg(50,1)}<div style="font-size:8.5px;font-weight:600;margin-top:4px;">${isEn ? "Official Site" : "声云官网"}</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div>
-              <div>${miniQrSvg(50,2)}<div style="font-size:8.5px;font-weight:600;margin-top:4px;">${isEn ? "Get App" : "获取应用"}</div><div style="font-size:7px;color:#585750;">soninote.com</div></div>
+              <div>${miniQrSvg(50,2)}<div style="font-size:8.5px;font-weight:600;margin-top:4px;">${isEn ? "Quick Guide" : "使用指南"}</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div>
             </div>
           </div>
           <div style="position:absolute;left:186px;top:98px;bottom:92px;width:1px;background:rgba(20,20,18,0.22);"></div>
@@ -1652,7 +1870,7 @@
             </div>
             <div style="display:flex;justify-content:center;gap:20px;align-items:center;">
               <div style="display:flex;align-items:center;gap:7px;">${miniQrSvg(40,1)}<div style="text-align:left;"><div style="font-size:8.5px;font-weight:600;">声云官网</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div></div>
-              <div style="display:flex;align-items:center;gap:7px;">${miniQrSvg(40,2)}<div style="text-align:left;"><div style="font-size:8.5px;font-weight:600;">获取应用</div><div style="font-size:7px;color:#585750;">soninote.com</div></div></div>
+              <div style="display:flex;align-items:center;gap:7px;">${miniQrSvg(40,2)}<div style="text-align:left;"><div style="font-size:8.5px;font-weight:600;">使用指南</div><div style="font-size:7px;color:#585750;">sinicloud.com</div></div></div>
             </div>
           </div>
         `;
@@ -1698,7 +1916,7 @@
           <div style="display:flex;justify-content:center;">${dotRippleSvg(90)}</div>
           <div>
             <div style="border-top:1.5px solid #141412;padding:9px 0 7px;display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:10px;font-weight:600;">SoniNote · 声云录音</span>
+              <span style="font-size:10px;font-weight:600;">声云录音 · 实时转写</span>
               <span style="font-size:9.2px;color:#585750;">已同步 ${state.recordings.length} 条纪要 · 就绪</span>
             </div>
             <div style="border-top:1px solid rgba(20,20,18,0.16);border-bottom:1px solid rgba(20,20,18,0.16);padding:7px 0;display:flex;justify-content:space-between;align-items:center;">
@@ -1867,9 +2085,13 @@
             <button data-act="hw-ai" style="width:100%;padding:9.5px;border-radius:9px;background:#141412;color:#efeee8;font-size:9.6px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;">${ICO.mic("#efeee8")}按住右上橙键说话（松手转文本）</button>
           ` : `
             <div style="display:flex;flex-direction:column;gap:10px;">
-              <div style="display:flex;justify-content:space-between;font-size:8px;color:#585750;">
-                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:74%;">${sess.title}</span>
-                <span class="tnum">第 ${Math.min(state.chatTurnIdx + 1, sess.turns.length)} / ${sess.turns.length} 轮</span>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:8px;color:#585750;">
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56%;">${sess.title}</span>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button data-act="chat-prev-turn" ${state.chatTurnIdx <= 0 ? "disabled" : ""} style="width:17px;height:17px;border-radius:4px;border:1px solid rgba(20,20,18,${state.chatTurnIdx<=0?"0.14":"0.35"});font-size:10px;line-height:1;opacity:${state.chatTurnIdx<=0?"0.35":"1"};">‹</button>
+                  <span class="tnum" style="font-size:8.2px;font-weight:600;color:#141412;">第 ${Math.min(state.chatTurnIdx + 1, sess.turns.length)} / ${sess.turns.length} 轮</span>
+                  <button data-act="chat-next-turn" ${state.chatTurnIdx >= sess.turns.length - 1 ? "disabled" : ""} style="width:17px;height:17px;border-radius:4px;border:1px solid rgba(20,20,18,${state.chatTurnIdx>=sess.turns.length-1?"0.14":"0.35"});font-size:10px;line-height:1;opacity:${state.chatTurnIdx>=sess.turns.length-1?"0.35":"1"};">›</button>
+                </div>
               </div>
               <div style="align-self:flex-end;max-width:88%;background:#141412;color:#efeee8;padding:8px 11px;border-radius:11px 11px 3px 11px;font-size:10px;line-height:1.45;">${turn.q}</div>
               <div style="border-left:1.5px solid #141412;padding-left:10px;display:flex;flex-direction:column;gap:5px;">
@@ -1954,7 +2176,7 @@
           "- **体验边界**：离线也能一键盲录，回连 Wi-Fi 自动补齐云端笔记",
           "",
           "## 主题标签",
-          "- #灵感速记 #产品随想 #SoniNote"
+          "- #灵感速记 #产品随想 #声云录音"
         ].join("\n");
       }
       if (mode === "访谈转写") {
@@ -1983,7 +2205,7 @@
     }
 
     function renderRecord() {
-      const top = `<div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;"><span style="font-size:12px;font-weight:700;">声云录音</span><span class="mono" style="font-size:8.5px;color:#585750;">${state.isRecording ? "● REC · 16KHZ" : "SONINOTE · 16KHZ"}</span></div>`;
+      const top = `<div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;"><span style="font-size:12px;font-weight:700;">声云录音</span><span class="mono" style="font-size:8.5px;color:#585750;">${state.isRecording ? "● REC · 16KHZ" : "AI 录音 · 16KHZ"}</span></div>`;
       if (state.isRecording && state.recView === "live") {
         const items = state.liveTranscript.slice(-4);
         return statusBarHtml() + `
@@ -2023,7 +2245,7 @@
               </div>
               ${state.recShowMdRaw ? `
                 <div style="padding:8px 9px;border-radius:8px;background:rgba(20,20,18,0.05);border:1px solid rgba(20,20,18,0.18);">
-                  <div class="mono" style="font-size:7.4px;color:#585750;margin-bottom:4px;padding-bottom:3px;border-bottom:1px dashed rgba(20,20,18,0.2);">SoniNote API · detail_markdown (${scene})</div>
+                  <div class="mono" style="font-size:7.4px;color:#585750;margin-bottom:4px;padding-bottom:3px;border-bottom:1px dashed rgba(20,20,18,0.2);">声云云端 API · detail_markdown (${scene})</div>
                   <pre class="mono" style="margin:0;white-space:pre-wrap;word-break:break-word;font-size:7.8px;line-height:1.45;color:#141412;">${safeRaw}</pre>
                 </div>
               ` : `
@@ -2035,7 +2257,7 @@
             <div style="display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:1px solid rgba(20,20,18,0.12);">
               ${!state.recShowMdRaw && unchecked.length > 0 ? `<button data-rec-sync-todos="${r.id}" style="width:100%;padding:6.5px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.8px;font-weight:600;">+ 将 ${unchecked.length} 条待办同步到每日清单</button>` : ""}
               <div style="display:flex;justify-content:space-between;font-size:7.8px;color:#585750;">
-                <span>${r.synced ? `完整逐字稿已同步至 ${state.account.name} 的 SoniNote` : "离线暂存 · 联网后自动补齐云端纪要"}</span>
+                <span>${r.synced ? `完整逐字稿已同步至 ${state.account.name} 的声云云端` : "离线暂存 · 联网后自动补齐云端纪要"}</span>
                 <span class="mono">MD</span>
               </div>
             </div>
@@ -2064,7 +2286,40 @@
 
     function renderChecklist() {
       const done = state.todos.filter(t => t.done).length;
-      return statusBarHtml() + `<div style="padding:8px 15px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(20,20,18,0.16);"><span style="font-size:12px;font-weight:700;">每日清单</span><span class="tnum" style="font-size:9px;color:#585750;">${done} / ${state.todos.length}</span></div><div class="ek-body" style="padding-top:10px;padding-bottom:10px;justify-content:space-between;"><div>${state.todos.slice(0,6).map((t,i)=>`<button data-toggle-todo="${t.id}" style="width:100%;text-align:left;display:flex;align-items:flex-start;gap:9px;padding:9px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}"><span style="width:14px;height:14px;margin-top:1px;border-radius:3px;border:1.2px solid #141412;background:${t.done?"#141412":"transparent"};color:#efeee8;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;">${t.done?"✓":""}</span><span style="font-size:10.2px;line-height:1.45;${t.done?"text-decoration:line-through;color:#585750;":"font-weight:500;"}">${t.text}</span></button>`).join("")}</div><button data-act="add-demo-todo" style="width:100%;padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">+ 语音速记新待办</button></div><div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>`;
+      const perPage = 5;
+      const totalPages = Math.max(1, Math.ceil(state.todos.length / perPage));
+      state.todoPage = Math.min(state.todoPage, totalPages - 1);
+      const slice = state.todos.slice(state.todoPage * perPage, state.todoPage * perPage + perPage);
+      return statusBarHtml() + `
+        <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <span style="font-size:12px;font-weight:700;">每日清单</span>
+          <div style="display:flex;align-items:center;gap:7px;">
+            ${done > 0 ? `<button data-act="clear-done-todos" style="font-size:8px;color:#585750;border-bottom:1px solid rgba(20,20,18,0.3);">清已完成</button>` : ""}
+            <span class="tnum" style="font-size:9px;color:#585750;">${done} / ${state.todos.length}</span>
+          </div>
+        </div>
+        <div class="ek-body" style="padding-top:8px;padding-bottom:9px;justify-content:space-between;">
+          <div style="flex:1;display:flex;flex-direction:column;">
+            ${slice.length ? slice.map((t, i) => `
+              <button data-toggle-todo="${t.id}" style="width:100%;text-align:left;display:flex;align-items:flex-start;gap:9px;padding:9px 0;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}">
+                <span style="width:14px;height:14px;margin-top:1px;border-radius:3px;border:1.2px solid #141412;background:${t.done?"#141412":"transparent"};color:#efeee8;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;">${t.done?"✓":""}</span>
+                <span style="font-size:10.2px;line-height:1.45;${t.done?"text-decoration:line-through;color:#585750;":"font-weight:500;"}">${t.text}</span>
+              </button>
+            `).join("") : `<div style="flex:1;display:flex;align-items:center;justify-content:center;font-size:9.5px;color:#585750;">暂无待办 · 按右上橙键或下方按钮语音添加</div>`}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${totalPages > 1 ? `
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:8.4px;color:#585750;padding-top:4px;border-top:1px solid rgba(20,20,18,0.1);">
+                <button data-act="todo-prev-page" ${state.todoPage<=0?"disabled":""} style="font-size:8.4px;font-weight:600;opacity:${state.todoPage<=0?0.35:1};">‹ 上一页</button>
+                <span class="tnum">${state.todoPage + 1} / ${totalPages}</span>
+                <button data-act="todo-next-page" ${state.todoPage>=totalPages-1?"disabled":""} style="font-size:8.4px;font-weight:600;opacity:${state.todoPage>=totalPages-1?0.35:1};">下一页 ›</button>
+              </div>
+            ` : ""}
+            <button data-act="start-todo-voice" style="width:100%;padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px;">${ICO.mic("#efeee8")}语音速记新待办（支持确认微调）</button>
+          </div>
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页 · 右上键:语音记待办</span><span>${totalPages > 1 ? "‹ › 翻页" : "‹ 返回"}</span></div>
+      `;
     }
     function renderReader() {
       const pg = BOOK_PAGES[state.bookPage % BOOK_PAGES.length];
@@ -2100,9 +2355,9 @@
         { k: "kyoto", n: "东方留白纸墨画报", d: "高端礼品风格 · 衬线大时钟 + 农历节气" }
       ];
       const shutdownOpts = [
-        { k: "guide_zh", n: "声云中文按键引导图", d: "默认关机图 · 6 键物理标尺 + sinicloud / soninote 二维码" },
-        { k: "guide_en", n: "声云英文按键引导图", d: "国际版关机图 · 英文键位标注 + 官网/应用二维码" },
-        { k: "brand_qr", n: "声云极简品牌二维码", d: "纯净纸感声波标 · 扫码跳转官网与获取应用" }
+        { k: "guide_zh", n: "声云中文按键引导图", d: "默认关机图 · 6 键物理标尺 + 声云官网与使用指南二维码" },
+        { k: "guide_en", n: "声云英文按键引导图", d: "国际版关机图 · 英文键位标注 + 官网/指南二维码" },
+        { k: "brand_qr", n: "声云极简品牌二维码", d: "纯净纸感声波标 · 扫码跳转声云官网与使用指南" }
       ];
       const list = isSd ? shutdownOpts : standbyOpts;
       const cur = isSd ? state.shutdownStyle : state.standbyStyle;
@@ -2165,42 +2420,102 @@
       `;
     }
 
+    function renderWifi() {
+      const w = state.wifi;
+      const connected = w.enabled && !state.networkOffline && w.connectedSsid;
+      return statusBarHtml() + `
+        <div style="padding:8px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
+          <button data-go="settings" style="font-size:10.5px;font-weight:600;">‹ 设置</button>
+          <span style="font-size:11.5px;font-weight:700;">Wi-Fi 网络设置</span>
+          <button data-act="wifi-toggle" style="padding:2px 9px;border-radius:999px;font-size:8.4px;font-weight:600;border:1px solid #141412;${w.enabled?"background:#141412;color:#efeee8;":"background:#fff;color:#141412;"}">${w.enabled ? "已开启" : "已关闭"}</button>
+        </div>
+        <div class="ek-body" style="padding-top:10px;padding-bottom:9px;justify-content:space-between;">
+          ${!w.enabled ? `
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;">
+              <div style="font-size:12.5px;font-weight:700;">Wi-Fi 已关闭</div>
+              <div style="font-size:8.6px;color:#585750;line-height:1.5;">系统会记住关闭偏好，不会私自重开。<br/>离线状态仍可本地录音与阅读本地书库。</div>
+              <button data-act="wifi-toggle" style="padding:7.5px 18px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.5px;font-weight:600;">开启 2.4GHz Wi-Fi</button>
+            </div>
+          ` : `
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              ${connected ? `
+                <div style="padding:10px 11px;border-radius:10px;background:rgba(20,20,18,0.055);border:1.2px solid #141412;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <div style="font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;">${ICO.wifi}${w.connectedSsid}</div>
+                    <div class="mono" style="font-size:7.8px;color:#585750;margin-top:2px;">已连接 · 2.4GHz · ${w.ip}</div>
+                  </div>
+                  <button data-act="wifi-disconnect" style="padding:3px 9px;border-radius:999px;border:1px solid rgba(20,20,18,0.35);background:#fff;font-size:8.2px;font-weight:600;flex-shrink:0;">断开</button>
+                </div>
+              ` : `
+                <div style="padding:9px 11px;border-radius:10px;border:1px dashed rgba(20,20,18,0.3);font-size:8.8px;color:#585750;text-align:center;">当前未连接网络 · 点选下方 2.4GHz 热点连接</div>
+              `}
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:5px;border-bottom:1px solid rgba(20,20,18,0.14);font-size:8.6px;">
+                  <span style="font-weight:700;">附近 2.4GHz 网络</span>
+                  <button data-act="wifi-rescan" style="font-size:8.2px;color:#585750;border-bottom:1px solid rgba(20,20,18,0.3);">重新扫描</button>
+                </div>
+                ${w.networks.map((n, i) => {
+                  const isCur = connected && w.connectedSsid === n.ssid;
+                  return `
+                    <button data-wifi-pick="${n.ssid}" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:8.5px 2px;${i>0?"border-top:1px solid rgba(20,20,18,0.1);":""}">
+                      <div style="text-align:left;">
+                        <div style="font-size:10.4px;font-weight:${isCur?700:600};">${isCur ? "✓ " : ""}${n.ssid}</div>
+                        <div style="font-size:7.6px;color:#585750;margin-top:1px;">${n.band} · ${n.saved ? "已保存" : (n.secured ? "需密码" : "开放网络")}</div>
+                      </div>
+                      <span style="font-size:8.2px;color:${isCur?"#141412":"#585750"};font-weight:${isCur?700:500};">${isCur ? "使用中" : "连接 ›"}</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+            <div style="font-size:7.6px;color:#585750;text-align:center;padding-top:5px;border-top:1px solid rgba(20,20,18,0.1);">仅支持 2.4GHz · 最多记住 10 个网络 · 亦支持 SD 卡配置导入</div>
+          `}
+        </div>
+        <div class="ek-foot"><span>● 菜单:首页 · Wi-Fi 配网</span><span>‹ 返回设置</span></div>
+      `;
+    }
+
     function renderSettings() {
+      const wifiSummary = !state.wifi.enabled ? "已关闭 · 点击开启" : (state.networkOffline || !state.wifi.connectedSsid ? "未连接 · 点击选择 2.4GHz 网络" : `已连 ${state.wifi.connectedSsid} · 2.4GHz`);
       return statusBarHtml() + `
         <div style="padding:8px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(20,20,18,0.16);flex-shrink:0;">
           <span style="font-size:12px;font-weight:700;">终端设置</span>
           <span class="mono" style="font-size:8.8px;color:#585750;">OS 2.2.0</span>
         </div>
-        <div class="ek-body" style="padding-top:6px;padding-bottom:12px;justify-content:space-between;">
+        <div class="ek-body" style="padding-top:4px;padding-bottom:10px;justify-content:space-between;">
           <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1.2px solid rgba(20,20,18,0.18);gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8.5px 0;border-bottom:1.2px solid rgba(20,20,18,0.18);gap:8px;">
               <button data-go="account" style="flex:1;text-align:left;">
-                <div style="font-size:11px;font-weight:700;">账号绑定与解绑</div>
-                <div class="tnum" style="font-size:8.6px;color:#585750;margin-top:2px;">${state.account.bound ? `已绑手机 ${state.account.phone} · ${state.account.name}` : "未绑定 · 微信扫码 H5 验证码登录"}</div>
+                <div style="font-size:10.8px;font-weight:700;">账号绑定与解绑</div>
+                <div class="tnum" style="font-size:8.3px;color:#585750;margin-top:1.5px;">${state.account.bound ? `已绑手机 ${state.account.phone} · ${state.account.name}` : "未绑定 · 微信扫码 H5 验证码登录"}</div>
               </button>
               ${state.account.bound ? `
-                <button data-act="quick-unbind" style="padding:3px 10px;border-radius:999px;border:1.2px solid #141412;background:#fff;font-size:8.6px;font-weight:700;flex-shrink:0;">解绑</button>
+                <button data-act="quick-unbind" style="padding:3px 10px;border-radius:999px;border:1.2px solid #141412;background:#fff;font-size:8.5px;font-weight:700;flex-shrink:0;">解绑</button>
               ` : `
-                <button data-act="open-bind-now" style="padding:3px 10px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.6px;font-weight:600;flex-shrink:0;">去绑定</button>
+                <button data-act="open-bind-now" style="padding:3px 10px;border-radius:999px;background:#141412;color:#efeee8;font-size:8.5px;font-weight:600;flex-shrink:0;">去绑定</button>
               `}
             </div>
-            <button data-go="wallpaper" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10.5px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
-              <div style="text-align:left;"><div style="font-size:11px;font-weight:600;">待机与关机壁纸</div><div style="font-size:8.4px;color:#585750;margin-top:2px;">前端预制多款可选 · 含按键引导图</div></div>
-              <span style="font-size:9px;font-weight:600;">选择 ›</span>
+            <button data-go="wifi" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:8.8px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+              <div style="text-align:left;"><div style="font-size:10.8px;font-weight:600;">Wi-Fi 网络设置</div><div style="font-size:8.1px;color:#585750;margin-top:1.5px;">${wifiSummary}</div></div>
+              <span style="font-size:8.8px;font-weight:600;">网络 ›</span>
             </button>
-            <button data-act="toggle-light" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10.5px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
-              <div style="text-align:left;"><div style="font-size:11px;font-weight:600;">暖光阅读前光</div><div style="font-size:8.4px;color:#585750;margin-top:2px;">暗光环境护眼补光</div></div>
-              <span style="padding:2px 9px;border-radius:999px;font-size:8.8px;border:1px solid #141412;${state.frontlight?"background:#141412;color:#efeee8;":""}">${state.frontlight?"已开启":"关闭"}</span>
+            <button data-go="wallpaper" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:8.8px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+              <div style="text-align:left;"><div style="font-size:10.8px;font-weight:600;">待机与关机壁纸</div><div style="font-size:8.1px;color:#585750;margin-top:1.5px;">前端预制多款可选 · 含按键引导图</div></div>
+              <span style="font-size:8.8px;font-weight:600;">选择 ›</span>
             </button>
-            <button data-act="toggle-gc-rule" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:10.5px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
-              <div style="text-align:left;"><div style="font-size:11px;font-weight:600;">残影清刷周期</div><div style="font-size:8.4px;color:#585750;margin-top:2px;">自动 GC16 全刷间隔</div></div>
-              <span class="tnum" style="font-size:9.2px;font-weight:600;">每 ${state.gc16Every} 次 ›</span>
+            <button data-act="toggle-light" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:8.8px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+              <div style="text-align:left;"><div style="font-size:10.8px;font-weight:600;">暖光阅读前光</div><div style="font-size:8.1px;color:#585750;margin-top:1.5px;">暗光环境护眼补光</div></div>
+              <span style="padding:2px 9px;border-radius:999px;font-size:8.5px;border:1px solid #141412;${state.frontlight?"background:#141412;color:#efeee8;":""}">${state.frontlight?"已开启":"关闭"}</span>
             </button>
-            <div style="padding:10px 0;display:flex;justify-content:space-between;font-size:9.5px;">
+            <button data-act="toggle-gc-rule" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:8.8px 0;border-bottom:1px solid rgba(20,20,18,0.12);">
+              <div style="text-align:left;"><div style="font-size:10.8px;font-weight:600;">残影清刷周期</div><div style="font-size:8.1px;color:#585750;margin-top:1.5px;">自动 GC16 全刷间隔</div></div>
+              <span class="tnum" style="font-size:9px;font-weight:600;">每 ${state.gc16Every} 次 ›</span>
+            </button>
+            <div style="padding:8.5px 0;display:flex;justify-content:space-between;font-size:9.2px;">
               <span style="color:#585750;">设备序列号</span><span class="mono" style="font-weight:600;">${state.account.sn}</span>
             </div>
           </div>
-          <button data-act="gc16" style="width:100%;padding:9px;border-radius:999px;background:#141412;color:#efeee8;font-size:10px;font-weight:600;">立即执行 GC16 全屏清残影</button>
+          <button data-act="gc16" style="width:100%;padding:8.5px;border-radius:999px;background:#141412;color:#efeee8;font-size:9.8px;font-weight:600;">立即执行 GC16 全屏清残影</button>
         </div>
         <div class="ek-foot"><span>● 菜单:首页</span><span>‹ 返回</span></div>
       `;
@@ -2213,6 +2528,7 @@
         case "home": return renderHome();
         case "bind": return renderBind();
         case "account": return renderAccount();
+        case "wifi": return renderWifi();
         case "stock": return renderStock();
         case "chat": return renderChat();
         case "chatList": return renderChatList();
@@ -2245,7 +2561,8 @@
         { k: "shutdown", n: "08", t: "关机壁纸", s: "按键引导", p: "P1" }
       ];
       const utilScreens = [
-        { k: "settings", t: "终端设置 (解绑)" },
+        { k: "settings", t: "终端设置 (解绑/Wi-Fi)" },
+        { k: "wifi", t: "Wi-Fi 网络" },
         { k: "wallpaper", t: "预制壁纸 (双选)" },
         { k: "transfer", t: "U盘/网络传书" },
         { k: "reader", t: "阅读 (后置)" },
@@ -2272,6 +2589,10 @@
               <div id="einkViewport" class="eink-viewport ${state.frontlight ? "frontlight" : ""}">
                 ${renderCurrentScreen()}
                 ${incomingBannerHtml()}
+                ${quickPanelHtml()}
+                ${wifiPwdModalHtml()}
+                ${trSavedModalHtml()}
+                ${todoVoiceModalHtml()}
                 ${recDeleteModalHtml()}
                 ${state.showVolOsd ? `<div class="vol-osd tnum">音量 ${state.volume}%</div>` : ""}
               </div>
@@ -2406,6 +2727,67 @@
           if (e.key === "Enter" && state.askInput.trim()) { e.preventDefault(); handleSmartCommand(state.askInput); }
         });
       }
+      const wInp = document.getElementById("wifiPwdInput");
+      if (wInp) {
+        wInp.addEventListener("input", e => { state.wifi.pwdValue = e.target.value; });
+        wInp.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); connectWifiSsid(state.wifi.pwdTargetSsid); }
+        });
+      }
+      const tInp = document.getElementById("todoDraftInput");
+      if (tInp) {
+        tInp.addEventListener("input", e => { state.todoDraftText = e.target.value; });
+        tInp.addEventListener("keydown", e => {
+          if (e.key === "Enter") { e.preventDefault(); confirmTodoDraft(); }
+        });
+      }
+    }
+
+    function connectWifiSsid(ssid) {
+      if (!ssid) return;
+      const net = state.wifi.networks.find(n => n.ssid === ssid);
+      if (net) net.saved = true;
+      state.wifi.enabled = true;
+      state.wifi.connectedSsid = ssid;
+      state.wifi.pwdTargetSsid = null;
+      state.networkOffline = false;
+      render(true);
+      showToast(`已连接 2.4GHz Wi-Fi：${ssid}`);
+    }
+
+    function startTodoVoice() {
+      clearTimeout(state.todoVoiceTimer);
+      state.todoVoiceStage = "listening";
+      render(true);
+      state.todoVoiceTimer = setTimeout(() => {
+        if (state.todoVoiceStage === "listening") finishTodoVoice();
+      }, 700);
+    }
+
+    function finishTodoVoice() {
+      clearTimeout(state.todoVoiceTimer);
+      state.todoVoiceStage = "confirm";
+      const nextText = TODO_VOICE_SAMPLES[state.todoSampleCursor % TODO_VOICE_SAMPLES.length];
+      state.todoSampleCursor += 1;
+      state.todoDraftText = nextText;
+      render(true);
+    }
+
+    function confirmTodoDraft() {
+      const txt = (state.todoDraftText || "").trim();
+      if (!txt) { showToast("待办内容不能为空"); return; }
+      if (state.todos.some(t => t.text === txt && !t.done)) {
+        state.todoVoiceStage = "idle";
+        render(true);
+        showToast("清单中已存在相同未完成待办");
+        return;
+      }
+      state.todos.unshift({ id: Date.now(), text: txt, done: false });
+      state.todoPage = 0;
+      state.todoVoiceStage = "idle";
+      state.todoDraftText = "";
+      render(true);
+      showToast("✓ 已通过语音添加至「每日清单」");
     }
 
     /* ==================== LIVE CALL ENGINE (INBOUND & OUTBOUND) ==================== */
@@ -2684,8 +3066,16 @@
 
     function triggerAiKey() {
       state.realPng = false;
+      state.quickPanel = false;
       if (state.phone.incomingBanner) { startLiveCall("inbound"); return; }
-      if (state.screen === "translate") {
+      if (state.screen === "checklist") {
+        if (state.todoVoiceStage === "listening") finishTodoVoice();
+        else if (state.todoVoiceStage === "confirm") confirmTodoDraft();
+        else startTodoVoice();
+      } else if (state.screen === "translate") {
+        if (state.translate.showMemoList || state.translate.memoDetailId) {
+          state.translate.showMemoList = false; state.translate.memoDetailId = null;
+        }
         if (state.translate.tab === "dialog") simulateTranslateSpeak("me");
         else simulateTextTranslate();
       } else if (state.screen === "phone" || state.screen === "phoneDial") {
@@ -2697,27 +3087,82 @@
       } else if (state.screen === "bind") {
         simScanBind();
       } else {
-        runChatAsk("总结声云 AI 墨水屏五大核心卖点");
+        runChatAsk("帮我提炼声云 AI 墨水屏的 3 条核心卖点");
       }
     }
 
     function triggerPrev() {
-      if (state.screen === "translate") { state.translate.tab = state.translate.tab === "dialog" ? "text" : "dialog"; render(true); }
-      else if (state.screen === "phone") { const o = ["overview","logs","rules"]; state.phone.tab = o[(o.indexOf(state.phone.tab)+2)%3]; render(true); }
-      else if (["phoneDial","phoneDetail"].includes(state.screen)) { state.screen = "phone"; render(true); }
-      else if (state.screen === "stock") {
+      if (state.quickPanel) { state.quickPanel = false; render(false); return; }
+      if (state.screen === "chat") {
+        const sess = getActiveSession();
+        if (sess && sess.turns.length > 0 && state.chatTurnIdx > 0) {
+          state.chatTurnIdx -= 1;
+          render(true);
+          showToast(`已翻至第 ${state.chatTurnIdx + 1} / ${sess.turns.length} 轮`);
+        } else {
+          showToast("已是本会话第 1 轮（按左下橙圆键回首页）");
+        }
+      } else if (state.screen === "chatList") {
+        if (state.chatListPage > 0) { state.chatListPage -= 1; render(true); }
+        else { state.screen = "chat"; render(true); }
+      } else if (state.screen === "checklist") {
+        if (state.todoPage > 0) { state.todoPage -= 1; render(true); }
+        else { state.screen = "home"; render(true); }
+      } else if (state.screen === "wifi" || state.screen === "account") {
+        state.screen = "settings"; render(true);
+      } else if (state.screen === "translate") {
+        if (state.translate.memoDetailId) { state.translate.memoDetailId = null; state.translate.showMemoList = true; render(true); }
+        else if (state.translate.showMemoList) { state.translate.showMemoList = false; render(true); }
+        else { state.translate.tab = state.translate.tab === "dialog" ? "text" : "dialog"; render(true); }
+      } else if (state.screen === "phone") {
+        const o = ["overview","logs","rules"]; state.phone.tab = o[(o.indexOf(state.phone.tab)+2)%3]; render(true);
+      } else if (["phoneDial","phoneDetail"].includes(state.screen)) {
+        state.screen = "phone"; render(true);
+      } else if (state.screen === "record") {
+        if (state.recDetailId) { state.recDetailId = null; state.recShowMdRaw = false; render(true); }
+        else { state.screen = "home"; render(true); }
+      } else if (state.screen === "stock") {
         if (state.stockDetail) state.stockDetail = null;
+        else if (state.stockTab === "qa" && state.qaPage > 0) state.qaPage -= 1;
+        else if (state.stockTab === "rankings" && state.rankIdx > 0) state.rankIdx -= 1;
         else { const o = ["watch","rankings","qa","signals"]; state.stockTab = o[(o.indexOf(state.stockTab)+3)%4]; }
         render(true);
-      } else if (state.screen === "reader") { state.bookPage = Math.max(0, state.bookPage - 1); render(true); }
-      else if (state.screen !== "home") { state.screen = "home"; render(true); }
+      } else if (state.screen === "reader") {
+        state.bookPage = Math.max(0, state.bookPage - 1); render(true);
+      } else if (state.screen !== "home") {
+        state.screen = "home"; render(true);
+      }
     }
 
     function triggerNext() {
-      if (state.screen === "translate" && state.translate.tab === "dialog") { simulateTranslateSpeak("other"); }
-      else if (state.screen === "phone") { const o = ["overview","logs","rules"]; state.phone.tab = o[(o.indexOf(state.phone.tab)+1)%3]; render(true); }
-      else if (state.screen === "stock") { const o = ["watch","rankings","qa","signals"]; state.stockTab = o[(o.indexOf(state.stockTab)+1)%4]; render(true); }
-      else if (state.screen === "reader") { state.bookPage = Math.min(BOOK_PAGES.length - 1, state.bookPage + 1); render(true); }
+      if (state.quickPanel) { state.quickPanel = false; render(false); return; }
+      if (state.screen === "chat") {
+        const sess = getActiveSession();
+        if (sess && state.chatTurnIdx < sess.turns.length - 1) {
+          state.chatTurnIdx += 1;
+          render(true);
+          showToast(`已翻至第 ${state.chatTurnIdx + 1} / ${sess.turns.length} 轮`);
+        } else {
+          showToast("已是最新一轮对话");
+        }
+      } else if (state.screen === "chatList") {
+        const totalPages = Math.max(1, Math.ceil(state.chatSessions.length / 4));
+        if (state.chatListPage < totalPages - 1) { state.chatListPage += 1; render(true); }
+      } else if (state.screen === "checklist") {
+        const totalPages = Math.max(1, Math.ceil(state.todos.length / 5));
+        if (state.todoPage < totalPages - 1) { state.todoPage += 1; render(true); }
+      } else if (state.screen === "translate" && state.translate.tab === "dialog" && !state.translate.showMemoList && !state.translate.memoDetailId) {
+        simulateTranslateSpeak("other");
+      } else if (state.screen === "phone") {
+        const o = ["overview","logs","rules"]; state.phone.tab = o[(o.indexOf(state.phone.tab)+1)%3]; render(true);
+      } else if (state.screen === "stock") {
+        if (state.stockTab === "qa" && state.qaPage < (state.qaActive.pages.length - 1)) state.qaPage += 1;
+        else if (state.stockTab === "rankings" && state.rankIdx < RANKINGS.length - 1) state.rankIdx += 1;
+        else { const o = ["watch","rankings","qa","signals"]; state.stockTab = o[(o.indexOf(state.stockTab)+1)%4]; }
+        render(true);
+      } else if (state.screen === "reader") {
+        state.bookPage = Math.min(BOOK_PAGES.length - 1, state.bookPage + 1); render(true);
+      }
     }
 
     function triggerPower() {
@@ -2780,7 +3225,14 @@
       const el = e.target.closest("button, [data-go], [data-act], [data-backdrop-cancel]");
       if (!el) return;
       if (el.dataset.backdropCancel) {
-        if (e.target === el) { state.recDeleteConfirmId = null; render(true); }
+        if (e.target === el) {
+          state.recDeleteConfirmId = null;
+          state.quickPanel = false;
+          state.wifi.pwdTargetSsid = null;
+          state.translate.savedMemoModalId = null;
+          if (state.todoVoiceStage !== "idle") { clearTimeout(state.todoVoiceTimer); state.todoVoiceStage = "idle"; }
+          render(true);
+        }
         return;
       }
 
@@ -2806,7 +3258,28 @@
       }
       if (el.dataset.chatRole) { getActiveSession().role = el.dataset.chatRole; state.chatRole = el.dataset.chatRole; render(true); return; }
       if (el.dataset.chatAsk) { runChatAsk(el.dataset.chatAsk); return; }
-      if (el.dataset.openChat) { state.activeChatId = Number(el.dataset.openChat); state.chatTurnIdx = 0; state.screen = "chat"; render(true); return; }
+      if (el.dataset.openChat) {
+        state.activeChatId = Number(el.dataset.openChat);
+        const sess = getActiveSession();
+        state.chatTurnIdx = Math.max(0, (sess ? sess.turns.length : 1) - 1);
+        state.screen = "chat";
+        render(true);
+        return;
+      }
+      if (el.dataset.trOpenMemo) {
+        state.translate.memoDetailId = Number(el.dataset.trOpenMemo);
+        state.translate.showMemoList = false;
+        render(true);
+        return;
+      }
+      if (el.dataset.wifiPick) {
+        const ssid = el.dataset.wifiPick;
+        const net = state.wifi.networks.find(n => n.ssid === ssid);
+        if (!net) return;
+        if (net.saved || !net.secured) connectWifiSsid(ssid);
+        else { state.wifi.pwdTargetSsid = ssid; state.wifi.pwdValue = "88886666"; render(true); }
+        return;
+      }
       if (el.dataset.demoVoice) { runStockVoice(el.dataset.demoVoice); return; }
       if (el.dataset.recMode) { state.recMode = el.dataset.recMode; render(true); return; }
       if (el.dataset.recView) { state.recView = el.dataset.recView; render(true); return; }
@@ -2890,26 +3363,79 @@
       else if (act === "tr-save-memo") {
         const lp = LANG_PACKS[state.translate.langIdx];
         const id = Date.now();
-        const turns = state.translate.dialogTurns.length;
-        state.recordings.unshift({
-          id, scene: "访谈转写", title: `中${lp.short}面对面双语沟通纪要`, dur: `${turns} 轮`, time: "刚刚", synced: true,
-          markdown: [
-            `> 已归档 ${turns} 轮中-${lp.label}面对面双语沟通记录，双方确认寄送样机与英文报价单。`,
-            "",
-            "## 核心问答 Q&A",
-            "- **Q：设备是否支持离线翻译与纪要保存？**",
-            "- **A：** 支持离线录音，双语对话可一键归档至 SoniNote。",
-            "",
-            "## 高光原话",
-            "- 「The paper-like screen is super clean!」"
-          ].join("\n")
+        const turns = state.translate.dialogTurns.map(t => ({ ...t }));
+        state.translate.memos.unshift({
+          id,
+          title: `中${lp.short}面对面双语纪要`,
+          langPair: `中文 ⇄ ${lp.label}`,
+          time: "刚刚",
+          turns
         });
-        state.recDetailId = id; state.recShowMdRaw = false; state.screen = "record"; render(true); showToast("已保存为 SoniNote 双语纪要");
+        state.translate.savedMemoModalId = id;
+        render(true);
+        showToast("已保存至「声云翻译 → 双语纪要」");
       }
       else if (act === "tr-save-text-memo") {
-        state.todos.unshift({ id: Date.now(), text: `译文备忘：${state.translate.textDst}`, done: false });
-        render(true); showToast("已将译文保存至「每日清单」备忘");
+        const lp = LANG_PACKS[state.translate.langIdx];
+        const id = Date.now();
+        state.translate.memos.unshift({
+          id,
+          title: `文本直译备忘（${lp.label}）`,
+          langPair: `中文 → ${lp.label}`,
+          time: "刚刚",
+          turns: [{ side: "me", srcLang: "中文", dstLang: lp.label, src: state.translate.textSrc, dst: state.translate.textDst }]
+        });
+        state.translate.savedMemoModalId = id;
+        render(true);
+        showToast("已保存至「声云翻译 → 双语纪要」");
       }
+      else if (act === "tr-saved-continue") { state.translate.savedMemoModalId = null; render(true); }
+      else if (act === "tr-saved-view") {
+        state.translate.memoDetailId = state.translate.savedMemoModalId;
+        state.translate.savedMemoModalId = null;
+        state.translate.showMemoList = false;
+        render(true);
+      }
+      else if (act === "tr-open-memos") { state.translate.showMemoList = true; state.translate.memoDetailId = null; render(true); }
+      else if (act === "tr-back-memos") { state.translate.memoDetailId = null; state.translate.showMemoList = true; render(true); }
+      else if (act === "tr-close-memos") { state.translate.showMemoList = false; state.translate.memoDetailId = null; render(true); }
+      else if (act === "chat-prev-turn") triggerPrev();
+      else if (act === "chat-next-turn") triggerNext();
+      else if (act === "toggle-quick-panel") { state.quickPanel = !state.quickPanel; render(false); }
+      else if (act === "close-quick-panel") { state.quickPanel = false; render(false); }
+      else if (act === "open-wifi-from-quick") { state.quickPanel = false; state.screen = "wifi"; render(true); }
+      else if (act === "wifi-toggle") {
+        state.wifi.enabled = !state.wifi.enabled;
+        state.networkOffline = !state.wifi.enabled || !state.wifi.connectedSsid;
+        render(true);
+        showToast(state.wifi.enabled ? "已开启 2.4GHz Wi-Fi" : "已关闭 Wi-Fi（偏好已保存）");
+      }
+      else if (act === "wifi-disconnect") {
+        state.wifi.connectedSsid = "";
+        state.networkOffline = true;
+        render(true);
+        showToast("已断开当前 Wi-Fi");
+      }
+      else if (act === "wifi-rescan") { render(true); showToast("已刷新附近 2.4GHz Wi-Fi 列表"); }
+      else if (act === "wifi-pwd-cancel") { state.wifi.pwdTargetSsid = null; render(true); }
+      else if (act === "wifi-pwd-confirm") { connectWifiSsid(state.wifi.pwdTargetSsid); }
+      else if (act === "start-todo-voice") startTodoVoice();
+      else if (act === "todo-voice-finish") finishTodoVoice();
+      else if (act === "todo-voice-cancel") { clearTimeout(state.todoVoiceTimer); state.todoVoiceStage = "idle"; render(true); }
+      else if (act === "todo-voice-next-sample") {
+        state.todoDraftText = TODO_VOICE_SAMPLES[state.todoSampleCursor % TODO_VOICE_SAMPLES.length];
+        state.todoSampleCursor += 1;
+        render(false);
+      }
+      else if (act === "todo-voice-confirm") confirmTodoDraft();
+      else if (act === "clear-done-todos") {
+        state.todos = state.todos.filter(t => !t.done);
+        state.todoPage = 0;
+        render(true);
+        showToast("已清理已完成待办");
+      }
+      else if (act === "todo-prev-page") { state.todoPage = Math.max(0, state.todoPage - 1); render(true); }
+      else if (act === "todo-next-page") { state.todoPage += 1; render(true); }
       else if (act === "jump-tr-flip") { state.screen = "translate"; state.translate.tab = "dialog"; state.translate.faceFlip = true; render(true); }
       else if (act === "jump-tr-text") { state.screen = "translate"; state.translate.tab = "text"; state.translate.faceFlip = false; render(true); }
       // V2 actions preserved
@@ -2922,7 +3448,7 @@
         if (state.recDetailId === state.recDeleteConfirmId) state.recDetailId = null;
         state.recDeleteConfirmId = null;
         render(true, true);
-        showToast(target && !target.synced ? "已永久删除本地未同步录音" : "已同步删除本机文件及 SoniNote 云端记录");
+        showToast(target && !target.synced ? "已永久删除本地未同步录音" : "已同步删除本机文件及声云云端记录");
       }
       else if (act === "rec-restore-demo") {
         state.recordings = INITIAL_RECORDINGS_SNAPSHOT.map(r => ({ ...r }));
@@ -3015,7 +3541,11 @@
       state.screen = "bind"; state.account.bound = false; state.account.pendingApp = "translate";
     } else if (qs === "recDelConfirm") {
       state.screen = "record"; state.recDetailId = null; state.recDeleteConfirmId = state.recordings[0].id;
-    } else if (["shutdown","standby","home","bind","account","stock","chat","chatList","record","phone","phoneDial","phoneDetail","translate","checklist","reader","wallpaper","transfer","settings"].includes(qs)) {
+    } else if (qs === "trMemos") {
+      state.screen = "translate"; state.translate.showMemoList = true;
+    } else if (qs === "checklistVoice") {
+      state.screen = "checklist"; state.todoVoiceStage = "confirm"; state.todoDraftText = TODO_VOICE_SAMPLES[0];
+    } else if (["shutdown","standby","home","bind","account","wifi","stock","chat","chatList","record","phone","phoneDial","phoneDetail","translate","checklist","reader","wallpaper","transfer","settings"].includes(qs)) {
       state.screen = qs;
     }
 
